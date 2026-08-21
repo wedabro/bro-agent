@@ -55,7 +55,7 @@ Set up and manage a standardized and secure Docker system for the project.
 Published ports MUST always be configured via environment variables.
 
 ## 📥 Input
-- `.agents/memory/constitution.md` (port range, security rules)
+- `.agents/memory/constitution.md` (port configuration, security rules)
 - Existing `Dockerfile` , `docker-compose.yml` (if available)
 - `.env.example`
 

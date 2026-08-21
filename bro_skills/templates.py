@@ -306,7 +306,7 @@ def doc_infrastructure_template():
 ## 🔒 Security Protocol
 - Use `.env.example` for all sensitive variables.
 - Production images use Alpine/Slim versions.
-- Firewall rules: Only expose mapped ports 89XX.
+- Firewall rules: Only expose mapped ports configured in .env.
 """
 
 def doc_seo_standards_template():

@@ -52,15 +52,21 @@ def run_tests():
             return True
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         print(f"⚠️ Docker test runner error: {e}")
-        print("   Attempting fallback to local pytest...")
+        print("   Attempting fallback to uv pytest runner...")
         try:
-            res = subprocess.run([sys.executable, "-m", "pytest", "-q"], check=True, text=True)
+            res = subprocess.run(["uv", "run", "pytest", "-q", "-p", "no:cacheprovider"], check=True, text=True)
             if res.returncode == 0:
-                print("✅ Local pytest suite PASSED successfully!\n")
+                print("✅ uv pytest suite PASSED successfully!\n")
                 return True
-        except Exception as local_err:
-            print(f"❌ Test suite FAILED: {local_err}")
-            return False
+        except Exception:
+            try:
+                res = subprocess.run([sys.executable, "-m", "pytest", "-q"], check=True, text=True)
+                if res.returncode == 0:
+                    print("✅ Local pytest suite PASSED successfully!\n")
+                    return True
+            except Exception as local_err:
+                print(f"❌ Test suite FAILED: {local_err}")
+                return False
     return False
 
 

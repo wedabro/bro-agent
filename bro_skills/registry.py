@@ -49,7 +49,7 @@ PROJECT_TYPES = {
     },
     "custom_infra": {
         "label": "Custom Infrastructure",
-        "description": "The project has its own infrastructure — Do not force Docker standard 89XX",
+        "description": "The project has its own infrastructure — Do not force standard Docker setup",
         "includes_skills": ["all"],
         "use_docker": False,
         "is_soft_rules": True,

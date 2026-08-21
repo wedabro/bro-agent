@@ -8,4 +8,4 @@
 ## 🔒 Security Protocol
 - Use `.env.example` for all sensitive variables.
 - Production images use Alpine/Slim versions.
-- Firewall rules: Only expose mapped ports 89XX.
+- Firewall rules: Only expose mapped ports configured in .env.

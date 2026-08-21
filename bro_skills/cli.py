@@ -304,7 +304,7 @@ def _ask_project_type(lang="en"):
         "fullstack": ("Full-stack Web & API (Fullstack)", "Cả Frontend (Web) & Backend (API) — Nền tảng cho dự án có cả Web & Mobile App (Cần SEO + GEO + DevOps)"),
         "game": ("Phát triển Game (Game Dev)", "Game (Unity, Unreal, Godot, Phaser) — Game loop, ECS, netcode"),
         "simple_script": ("Script đơn giản / Tự động hóa", "Script Python/Bash/JS nhỏ — Không Docker, không Next.js"),
-        "custom_infra": ("Hạ tầng tùy chỉnh (Custom)", "Dự án có hạ tầng riêng — Không bắt buộc chuẩn Docker 89XX"),
+        "custom_infra": ("Hạ tầng tùy chỉnh (Custom)", "Dự án có hạ tầng riêng — Không bắt buộc chuẩn Docker mặc định"),
         "wordpress": ("Website WordPress (Theme/Plugin)", "Phát triển Theme & Plugin WordPress — PHP, Gutenberg blocks, Interactivity API"),
     }
     

@@ -47,9 +47,9 @@ Scan TCP bind availability on 127.0.0.1 for available ports.
 - Pattern: Public FE `N` → Admin FE `N+1` → Backend API `N+2`
 - Always write in `.env` :
   ```env
-  PUBLIC_PORT=8920
-  ADMIN_PORT=8921
-  API_PORT=8922
+  PUBLIC_PORT=3000
+  ADMIN_PORT=3001
+  API_PORT=8000
   ```
 
 ### Step 3: Docker Compose (Local)

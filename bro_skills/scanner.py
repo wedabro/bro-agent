@@ -855,7 +855,7 @@ class ProjectScanner:
         sections.append("\n## 🔒 Security Protocol")
         sections.append("- Use `.env.example` for all sensitive variables.")
         sections.append("- Production images use Alpine/Slim versions.")
-        sections.append("- Firewall rules: Only expose mapped ports 89XX.")
+        sections.append("- Firewall rules: Only expose mapped ports configured in .env.")
 
         return "\n".join(sections)
 
