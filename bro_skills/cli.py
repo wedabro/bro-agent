@@ -36,7 +36,6 @@ def _is_real_windows_console():
     except Exception:
         return True
 
-
 def select_menu(options, title="", lang="en", multi=False):
     """
     options: list of tuples (value, label_en, label_vi)
@@ -44,50 +43,8 @@ def select_menu(options, title="", lang="en", multi=False):
     """
     import sys
     import shutil
+    import time
     
-    selected_idx = 0
-    selected_indices = set()
-    is_windows = sys.platform.startswith('win')
-    
-    # Track the last printed visual lines count to move cursor back down
-    last_total_lines = [0]
-    
-    def print_menu():
-        cols = shutil.get_terminal_size().columns
-        
-        # Calculate visual lines with wrapping
-        visual_lines = 0
-        for i, opt in enumerate(options):
-            label = opt[2] if lang == "vi" else opt[1]
-            if multi and opt[0] not in ("back", "cancel"):
-                prefix = "[✓] " if i in selected_indices else "[ ] "
-            else:
-                prefix = ""
-            text_len = len(prefix) + len(label) + 4
-            visual_lines += max(1, (text_len + cols - 1) // cols)
-            
-        title_lines = max(1, (len(title) + cols - 1) // cols)
-        total_lines = visual_lines + title_lines
-        last_total_lines[0] = total_lines
-        
-        # Clear lines as we print
-        sys.stdout.write(f"\r\033[K{title}\n")
-        for i, opt in enumerate(options):
-            label = opt[2] if lang == "vi" else opt[1]
-            num_str = f"[{i + 1:2d}] " if opt[0] not in ("back", "cancel") else "     "
-            if multi and opt[0] not in ("back", "cancel"):
-                prefix = f"{num_str}[✓] " if i in selected_indices else f"{num_str}[ ] "
-            else:
-                prefix = num_str
-            
-            display_text = f"{prefix}{label}"
-            if i == selected_idx:
-                sys.stdout.write(f"\033[K\033[96m  ➔ {display_text}\033[0m\n")
-            else:
-                sys.stdout.write(f"\033[K    {display_text}\n")
-        sys.stdout.write(f"\033[{total_lines}A")
-        sys.stdout.flush()
-
     if not sys.stdout.isatty():
         return options[0][0]
 
@@ -141,32 +98,65 @@ def select_menu(options, title="", lang="en", multi=False):
             else:
                 print("❌ Invalid choice, please try again.")
 
-    cols = shutil.get_terminal_size().columns
-    initial_visual_lines = 0
-    for i, opt in enumerate(options):
-        label = opt[2] if lang == "vi" else opt[1]
-        num_str = f"[{i + 1:2d}] " if opt[0] not in ("back", "cancel") else "     "
-        if multi and opt[0] not in ("back", "cancel"):
-            prefix = f"{num_str}[✓] " if i in selected_indices else f"{num_str}[ ] "
-        else:
-            prefix = num_str
-        text_len = len(prefix) + len(label) + 4
-        initial_visual_lines += max(1, (text_len + cols - 1) // cols)
-    initial_title_lines = max(1, (len(title) + cols - 1) // cols)
-    initial_total_lines = initial_visual_lines + initial_title_lines
+    selected_idx = 0
+    selected_indices = set()
+    is_windows = sys.platform.startswith('win')
+    rendered_once = [False]
+    num_lines = len(options) + 1
 
-    sys.stdout.write("\033[?25l") # hide cursor
-    sys.stdout.write("\n" * initial_total_lines)
-    sys.stdout.write(f"\033[{initial_total_lines}A")
+    def print_menu():
+        cols = shutil.get_terminal_size((80, 24)).columns
+        max_width = max(30, cols - 1)
+        
+        # If we have already rendered, move cursor back up to the top of the menu
+        if rendered_once[0]:
+            sys.stdout.write(f"\r\033[{num_lines}A")
+        
+        # Render title
+        disp_title = title if len(title) <= max_width else title[:max_width - 3] + "..."
+        sys.stdout.write(f"\r\033[2K{disp_title}\n")
+        
+        for i, opt in enumerate(options):
+            label = opt[2] if lang == "vi" else opt[1]
+            num_str = f"[{i + 1:2d}] " if opt[0] not in ("back", "cancel") else "     "
+            if multi and opt[0] not in ("back", "cancel"):
+                prefix = f"{num_str}[✓] " if i in selected_indices else f"{num_str}[ ] "
+            else:
+                prefix = num_str
+            
+            display_text = f"{prefix}{label}"
+            # Ensure text fits on 1 terminal line to prevent any wrapping glitches
+            text_max = max(20, max_width - 6)
+            if len(display_text) > text_max:
+                display_text = display_text[:text_max - 3] + "..."
+            
+            if i == selected_idx:
+                sys.stdout.write(f"\r\033[2K\033[96m  ➔ {display_text}\033[0m\n")
+            else:
+                sys.stdout.write(f"\r\033[2K    {display_text}\n")
+        
+        sys.stdout.flush()
+        rendered_once[0] = True
+
+    sys.stdout.write("\033[?25l")  # hide cursor
     sys.stdout.flush()
 
     try:
         if is_windows:
             import msvcrt
+
+            def _get_win_char_timeout(timeout_ms=60):
+                start = time.time()
+                while (time.time() - start) * 1000 < timeout_ms:
+                    if msvcrt.kbhit():
+                        return msvcrt.getch()
+                    time.sleep(0.002)
+                return None
+
             while True:
                 print_menu()
                 ch = msvcrt.getch()
-                if ch == b'\r':
+                if ch in (b'\r', b'\n'):
                     break
                 elif ch == b' ':
                     if multi and options[selected_idx][0] not in ("back", "cancel"):
@@ -190,20 +180,6 @@ def select_menu(options, title="", lang="en", multi=False):
                                 selected_indices.add(idx)
                         elif not multi:
                             break
-                elif ch == b'\x1b':
-                    if msvcrt.kbhit():
-                        ch2 = msvcrt.getch()
-                        if ch2 in (b'[', b'O'):
-                            if msvcrt.kbhit():
-                                ch3 = msvcrt.getch()
-                                if ch3 in (b'A', b'H'):
-                                    selected_idx = (selected_idx - 1) % len(options)
-                                elif ch3 in (b'B', b'P'):
-                                    selected_idx = (selected_idx + 1) % len(options)
-                        elif ch2 in (b'A', b'H'):
-                            selected_idx = (selected_idx - 1) % len(options)
-                        elif ch2 in (b'B', b'P'):
-                            selected_idx = (selected_idx + 1) % len(options)
                 elif ch in (b'q', b'Q'):
                     return "cancel"
                 elif ch in (b'\xe0', b'\x00'):
@@ -211,6 +187,26 @@ def select_menu(options, title="", lang="en", multi=False):
                     if ch2 in (b'H', b'A'):
                         selected_idx = (selected_idx - 1) % len(options)
                     elif ch2 in (b'P', b'B'):
+                        selected_idx = (selected_idx + 1) % len(options)
+                elif ch == b'\x1b':
+                    ch2 = _get_win_char_timeout(60)
+                    if ch2 is None:
+                        # Standalone ESC key pressed
+                        return "cancel"
+                    if ch2 in (b'[', b'O'):
+                        ch3 = _get_win_char_timeout(60)
+                        if ch3 in (b'A', b'H'):
+                            selected_idx = (selected_idx - 1) % len(options)
+                        elif ch3 in (b'B', b'P'):
+                            selected_idx = (selected_idx + 1) % len(options)
+                        elif ch3 and ch3.isdigit():
+                            while True:
+                                ex = _get_win_char_timeout(20)
+                                if not ex or ex == b'~':
+                                    break
+                    elif ch2 in (b'A', b'H'):
+                        selected_idx = (selected_idx - 1) % len(options)
+                    elif ch2 in (b'B', b'P'):
                         selected_idx = (selected_idx + 1) % len(options)
         else:
             import tty
@@ -223,7 +219,7 @@ def select_menu(options, title="", lang="en", multi=False):
                 while True:
                     print_menu()
                     char1 = sys.stdin.read(1)
-                    if char1 == '\r' or char1 == '\n':
+                    if char1 in ('\r', '\n'):
                         break
                     elif char1 == ' ':
                         if multi and options[selected_idx][0] not in ("back", "cancel"):
@@ -250,38 +246,42 @@ def select_menu(options, title="", lang="en", multi=False):
                     elif char1 in ('q', 'Q'):
                         return "cancel"
                     elif char1 == '\x1b':
-                        rlist, _, _ = select.select([sys.stdin], [], [], 0.35)
-                        if rlist:
-                            char2 = sys.stdin.read(1)
-                            if char2 in ('[', 'O'):
-                                rlist3, _, _ = select.select([sys.stdin], [], [], 0.35)
-                                if rlist3:
-                                    char3 = sys.stdin.read(1)
-                                    if char3 in ('A', 'H'):
-                                        selected_idx = (selected_idx - 1) % len(options)
-                                    elif char3 in ('B', 'P'):
-                                        selected_idx = (selected_idx + 1) % len(options)
-                                    elif char3.isdigit():
-                                        while True:
-                                            rlist_ex, _, _ = select.select([sys.stdin], [], [], 0.1)
-                                            if not rlist_ex:
-                                                break
-                                            ex = sys.stdin.read(1)
-                                            if ex in ('A', 'H'):
-                                                selected_idx = (selected_idx - 1) % len(options)
-                                                break
-                                            elif ex in ('B', 'P'):
-                                                selected_idx = (selected_idx + 1) % len(options)
-                                                break
-                                            elif ex == '~':
-                                                break
+                        rlist, _, _ = select.select([sys.stdin], [], [], 0.06)
+                        if not rlist:
+                            return "cancel"
+                        char2 = sys.stdin.read(1)
+                        if char2 in ('[', 'O'):
+                            rlist3, _, _ = select.select([sys.stdin], [], [], 0.06)
+                            if rlist3:
+                                char3 = sys.stdin.read(1)
+                                if char3 in ('A', 'H'):
+                                    selected_idx = (selected_idx - 1) % len(options)
+                                elif char3 in ('B', 'P'):
+                                    selected_idx = (selected_idx + 1) % len(options)
+                                elif char3.isdigit():
+                                    while True:
+                                        rlist_ex, _, _ = select.select([sys.stdin], [], [], 0.02)
+                                        if not rlist_ex:
+                                            break
+                                        ex = sys.stdin.read(1)
+                                        if ex in ('A', 'H'):
+                                            selected_idx = (selected_idx - 1) % len(options)
+                                            break
+                                        elif ex in ('B', 'P'):
+                                            selected_idx = (selected_idx + 1) % len(options)
+                                            break
+                                        elif ex == '~':
+                                            break
+                        elif char2 in ('A', 'H'):
+                            selected_idx = (selected_idx - 1) % len(options)
+                        elif char2 in ('B', 'P'):
+                            selected_idx = (selected_idx + 1) % len(options)
             finally:
                 termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
     finally:
-        # Move cursor down by the last printed total lines so we don't overwrite the final output
-        sys.stdout.write(f"\033[{last_total_lines[0]}B\033[?25h\n")
+        sys.stdout.write("\033[?25h\r")
         sys.stdout.flush()
-        
+
     if multi:
         if options[selected_idx][0] in ("back", "cancel"):
             return options[selected_idx][0]

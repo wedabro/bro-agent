@@ -160,3 +160,20 @@ All AI Agents working on this project **MUST** consult this log before starting 
   - **Production Merge & Verification**: When merging `dev` into `main`/`prod`, verify all test suites first.
   - **Hotfix Flow**: If issues occur on `prod`, branch off `hotfix/*` from `prod`, resolve the issue, verify, merge into `prod`, and immediately pull/rebase `prod` back into `dev`.
   - **Release Notification Trigger**: ONLY trigger Zalo Bot and Discord Bot notifications when officially raising a new version tag (`v*`) on `prod`/`main`.
+
+---
+
+### [LESSON-016] Windows Terminal ANSI Escape Sequences & Menu Redraw Line-Wrapping Glitch
+- **Date**: 2026-08-25
+- **Category**: CLI / Interactive Prompt / Terminal UI
+- **Symptom**: In `bro-skills init`, pressing Down Arrow on the project type menu caused duplicate repeated title lines, cursor drift, and corrupted overwritten text (`vOps) 7]...`).
+- **Root Cause**: 
+  1. Long description strings exceeded terminal columns (`cols`), causing physical line wrapping. When moving the cursor up with `\033[NA`, the estimated line count was smaller than the physical terminal row count, drifting the cursor down and causing the terminal to scroll repeatedly.
+  2. Windows Terminal / ConPTY sends multi-byte ANSI sequences (`\x1b[B`). Calling `msvcrt.kbhit()` immediately failed when subsequent bytes were in transit across process boundaries, dropping intermediate bytes and triggering unhandled keystrokes and spurious redraws.
+  3. Pre-allocating blank lines before loop start triggered terminal viewport scrolling when invoked near the bottom of the console buffer.
+- **Prevention Rule**:
+  - Truncate every menu line to `max_width = cols - 1` so lines NEVER wrap across terminal rows.
+  - Clear lines using `\r\033[2K` on every line redraw to wipe any previous content completely.
+  - Use a polling timeout loop (50-60ms) for Windows `msvcrt.getch()` / `kbhit()` to reliably capture multi-byte ANSI sequences (`\x1b[A`, `\x1b[B`, `\x1bOA`, `\x1bOB`).
+  - Move cursor up strictly by `num_lines = len(options) + 1` from line 0 without pre-scrolling the buffer.
+
