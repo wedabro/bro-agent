@@ -211,5 +211,18 @@ All AI Agents working on this project **MUST** consult this log before starting 
   - Always mock OS-specific modules (`msvcrt`, `termios`) safely in `sys.modules` for cross-platform test execution.
   - Before pushing any release tag, run the pre-release test suite across ALL target matrix versions (`python:3.9` through `python:3.13` slim containers) to guarantee 100% test pass on CI.
 
+---
+
+### [LESSON-020] GitHub Actions Release Idempotency & Tag Re-run Handling
+- **Date**: 2026-08-26
+- **Category**: CI/CD / GitHub Actions / Release Engineering
+- **Symptom**: When a release tag was re-pushed or CI re-triggered for an existing tag, `gh release create` crashed with `a release with the same tag name already exists: vX.Y.Z`.
+- **Root Cause**: `gh release create` is non-idempotent by default and fails if the release object was previously created.
+- **Prevention Rule**:
+  - In `release.yml`, check whether the release already exists via `gh release view "<tag>"`.
+  - If the release exists, upload and update binary assets using `gh release upload "<tag>" ... --clobber`.
+  - Only execute `gh release create` if the release does not yet exist.
+
+
 
 
