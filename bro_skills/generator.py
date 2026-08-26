@@ -133,6 +133,7 @@ class ProjectGenerator:
 
         print(f"📁 Scaffolding directory structure (ASF 4.0 Elite Standard — {self.project_type})...")
         self._create_directories()
+        self._cleanup_orphans()
 
         self.assigned_ports = None
 
@@ -164,6 +165,96 @@ class ProjectGenerator:
         self._create_project_config()
         self._create_agent_readme()
         self._print_stats()
+
+    def _cleanup_orphans(self):
+        """Clean up orphaned skills, workflows, and knowledge base files that do not belong to the active project type."""
+        import shutil
+        from .registry import SKILLS_REGISTRY, WORKFLOWS_REGISTRY, REPOSITORY_EXTENSION_SKILLS
+
+        all_known_skills = {s["name"] for s in SKILLS_REGISTRY} | set(REPOSITORY_EXTENSION_SKILLS)
+        active_skills = {s["name"] for s in self.filtered_skills}
+
+        # 1. Clean orphaned skill directories
+        skills_dir = os.path.join(self.agent_dir, "skills")
+        if os.path.isdir(skills_dir):
+            for item in os.listdir(skills_dir):
+                item_path = os.path.join(skills_dir, item)
+                if os.path.isdir(item_path):
+                    if item in all_known_skills and item not in active_skills:
+                        try:
+                            shutil.rmtree(item_path)
+                            print(f"  🧹 Cleaned obsolete skill: {item}")
+                        except Exception as e:
+                            print(f"⚠️  Could not remove obsolete skill {item}: {e}")
+
+        # 2. Clean orphaned workflow files
+        all_known_wf_files = {f"{w['command']}.md" for w in WORKFLOWS_REGISTRY}
+        active_wf_files = {f"{w['command']}.md" for w in self.filtered_workflows}
+
+        wf_dir = os.path.join(self.agent_dir, "workflows")
+        if os.path.isdir(wf_dir):
+            for item in os.listdir(wf_dir):
+                item_path = os.path.join(wf_dir, item)
+                if os.path.isfile(item_path) and item.endswith(".md"):
+                    if item in all_known_wf_files and item not in active_wf_files:
+                        try:
+                            os.remove(item_path)
+                            print(f"  🧹 Cleaned obsolete workflow: {item}")
+                        except Exception as e:
+                            print(f"⚠️  Could not remove obsolete workflow {item}: {e}")
+
+        # 3. Clean orphaned knowledge base files
+        kb_dir = os.path.join(self.agent_dir, "knowledge_base")
+        if os.path.isdir(kb_dir):
+            type_info = PROJECT_TYPES.get(self.project_type, {})
+            allowed_skills = type_info.get("includes_skills", [])
+
+            if self.project_type == "simple_script":
+                for kb_file in ("ui_ux_standards.md", "seo_standards.md", "game_ui_ux_standards.md", "game_design_standards.md", "data_schema.md", "api_standards.md", "infrastructure.md", "business_logic.md"):
+                    p = os.path.join(kb_dir, kb_file)
+                    if os.path.exists(p):
+                        try:
+                            os.remove(p)
+                            print(f"  🧹 Cleaned obsolete knowledge file: {kb_file}")
+                        except Exception:
+                            pass
+            else:
+                if self.project_type == "game":
+                    for kb_file in ("ui_ux_standards.md", "seo_standards.md"):
+                        p = os.path.join(kb_dir, kb_file)
+                        if os.path.exists(p):
+                            try:
+                                os.remove(p)
+                                print(f"  🧹 Cleaned obsolete web standard: {kb_file}")
+                            except Exception:
+                                pass
+                else:
+                    for kb_file in ("game_ui_ux_standards.md", "game_design_standards.md"):
+                        p = os.path.join(kb_dir, kb_file)
+                        if os.path.exists(p):
+                            try:
+                                os.remove(p)
+                                print(f"  🧹 Cleaned obsolete game standard: {kb_file}")
+                            except Exception:
+                                pass
+
+                    if "web_seo" not in allowed_skills and "web" not in allowed_skills:
+                        p = os.path.join(kb_dir, "seo_standards.md")
+                        if os.path.exists(p):
+                            try:
+                                os.remove(p)
+                                print(f"  🧹 Cleaned obsolete SEO standard: seo_standards.md")
+                            except Exception:
+                                pass
+
+                    if "web_ui" not in allowed_skills and "web" not in allowed_skills and "web_public" not in allowed_skills:
+                        p = os.path.join(kb_dir, "ui_ux_standards.md")
+                        if os.path.exists(p):
+                            try:
+                                os.remove(p)
+                                print(f"  🧹 Cleaned obsolete UI standard: ui_ux_standards.md")
+                            except Exception:
+                                pass
 
     def _create_ide_rules(self):
         """Create rule files selectively for chosen IDE/Agent or all of them."""
