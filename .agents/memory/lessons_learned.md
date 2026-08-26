@@ -177,3 +177,27 @@ All AI Agents working on this project **MUST** consult this log before starting 
   - Use a polling timeout loop (50-60ms) for Windows `msvcrt.getch()` / `kbhit()` to reliably capture multi-byte ANSI sequences (`\x1b[A`, `\x1b[B`, `\x1bOA`, `\x1bOB`).
   - Move cursor up strictly by `num_lines = len(options) + 1` from line 0 without pre-scrolling the buffer.
 
+---
+
+### [LESSON-017] Zero-Leakage Workflow Filtering & Project Type Isolation
+- **Date**: 2026-08-26
+- **Category**: Multi-Agent Architecture / Workflow Registry / Token Economy
+- **Symptom**: Specialized workflows (GameDev, 3D Graphics, SRE Observability, Event Queues, Stripe FinTech, WordPress) were leaking into all generic project types (such as SaaS, Web Public, Simple Scripts), cluttering AI command palettes and consuming unnecessary token context.
+- **Root Cause**: `get_workflows_for_project_type()` matched `w.get("project_types", "all") in allowed`. Workflows missing explicit `project_types` defaulted to `"all"` and were returned unconditionally regardless of whether the required builder skills were active in the project.
+- **Prevention Rule**: 
+  - Cross-validate workflow dependencies against active project skills: A workflow is ONLY loaded if **all of its referenced `skills` exist in the active skill set** of the resolved project archetype.
+  - For ultra-lightweight project types (`simple_script`), explicitly isolate to the minimal set of direct execution workflows (`07-speckit.implement`, `speckit.debug`, `09-speckit.tester`).
+
+---
+
+### [LESSON-018] Re-init Orphan Skill Cleanup, Safety Backup Snapshots & Customization Preservation
+- **Date**: 2026-08-26
+- **Category**: Scaffolding Generator / Data Safety / State Reconciliation
+- **Symptom**: When re-initializing a project with a different archetype (e.g. switching from `fullstack` to `simple_script` or `game`), obsolete skill folders and workflows lingered in `.agents/`, causing context bloat. Conversely, blindly deleting existing files risked wiping user-customized rules, bug fixes in `SKILL.md`, or business logic.
+- **Root Cause**: Generator lacked an active orphan reconciliation phase and safety backup snapshot mechanism before modifying or unlinking files.
+- **Prevention Rule**:
+  - Implement `_cleanup_orphans()` with automated snapshot backup to `.agents/.backup/<timestamp>/obsolete/` prior to removing any unneeded skill or workflow.
+  - Implement smart preservation (`🔒 Preserved`) during normal `init` without `--force` to keep all user customizations in `SKILL.md`, `constitution.md`, `data_schema.md`, etc.
+  - On force update (`--force`), automatically snapshot pre-existing modified files to `.agents/.backup/<timestamp>/overwritten/` before overwriting.
+
+

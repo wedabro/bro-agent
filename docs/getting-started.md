@@ -1,65 +1,51 @@
-# Getting Started with agent-skills
+# Getting Started with bro-skills
 
-agent-skills works with any AI coding agent that accepts Markdown instructions. This guide covers the universal approach. For tool-specific setup, see the dedicated guides.
+`bro-skills` is a specialized AI Agent development kit and scaffolding engine compatible with all major AI coding environments (**Antigravity, Cursor, Windsurf, Claude Code, Roo Code, Trae, Qoder, OpenCode, Kiro, VS Code Copilot**).
 
-## How Skills Work
+## Quick Start
 
-Each skill is a Markdown file (`SKILL.md`) that describes a specific engineering workflow. When loaded into an agent's context, the agent follows the workflow — including verification steps, anti-patterns to avoid, and exit criteria.
-
-**Skills are not reference docs.** They're step-by-step processes the agent follows.
-
-## Quick Start (Any Agent)
-
-### 1. Clone the repository
+### 1. Initialize a Project
 
 ```bash
-git clone https://github.com/addyosmani/agent-skills.git
+# Interactive setup
+bro-skills init
+
+# Or specify project name and archetype directly
+bro-skills init --name "My SaaS App" --type web_saas
 ```
 
-### 2. Choose a skill
+### 2. Available Project Archetypes
 
-Browse the `skills/` directory. Each subdirectory contains a `SKILL.md` with:
-- **When to use** — triggers that indicate this skill applies
-- **Process** — step-by-step workflow
-- **Verification** — how to confirm the work is done
-- **Common rationalizations** — excuses the agent might use to skip steps
-- **Red flags** — signs the skill is being violated
+| Project Type (`--type`) | Purpose & Architecture |
+|---|---|
+| `web_public` | Public Web (B2C Landing, Blog, E-commerce with SEO, GEO, Content) |
+| `web_landing` | Event Landing Page & High-Visual Showcase ($150k+ Agency Visuals, 3D Motion, Ultra SEO/GEO) |
+| `web_saas` | Web SaaS / Admin Portal (B2B Dashboard, Portal, IAM Auth, Data Schema — No SEO) |
+| `fullstack` | Full-stack Web & API (Frontend + Backend + DB + DevOps) |
+| `wordpress` | WordPress Development (Themes & Gutenberg Plugins, Interactivity API, SEO, Content) |
+| `microservices` | High-Load & Microservices (SRE OpenTelemetry Tracing, Event/Realtime Queues, High-Perf DB) |
+| `desktop_cli` | Desktop WebApp / CLI Tool (Electron, Tauri, CLI — No SEO) |
+| `mobile_app` | Mobile App iOS / Android (Mobile Dev, Mobile UI/UX, ASO Discovery — No Web SEO) |
+| `game` | Game Development (Unity/Unreal/Godot/Phaser — GDD, Game UI/UX, Audio, Save, Steam/ASO) |
+| `simple_script` | Simple Script & Automation (Ultra-lightweight 6 skills, No Docker, No heavy SDLC) |
+| `custom_infra` | Custom Infrastructure (Preserves existing repo infra, soft rules) |
 
-### 3. Load the skill into your agent
+### 3. Re-init, Orphan Cleanup & Safety Backups
 
-Copy the relevant `SKILL.md` content into your agent's system prompt, rules file, or conversation. The most common approaches:
+When re-running `bro-skills init` to switch project types:
+- **Orphan Cleanup**: Redundant skills and workflows from the old project type are automatically cleaned up.
+- **Safety Backup**: All cleaned files and overwritten templates are automatically snapshotted under `.agents/.backup/<timestamp>/`.
+- **Customization Preservation**: Custom user edits in `SKILL.md`, `constitution.md`, or schema files are preserved (`🔒 Preserved`) unless `--force` is explicitly used.
 
-**System prompt:** Paste the skill content at the start of the session.
+## Core Spec-Driven Development Workflow
 
-**Rules file:** Add skill content to your project's rules file (CLAUDE.md, .cursorrules, etc.).
-
-**Conversation:** Reference the skill when giving instructions: "Follow the test-driven-development process for this change."
-
-### 4. Use the meta-skill for discovery
-
-Start with the `using-agent-skills` skill loaded. It contains a flowchart that maps task types to the appropriate skill.
-
-## Recommended Setup
-
-### Minimal (Start here)
-
-Load three essential skills into your rules file:
-
-1. **spec-driven-development** — For defining what to build
-2. **test-driven-development** — For proving it works
-3. **code-review-and-quality** — For verifying quality before merge
-
-These three cover the most critical quality gaps in AI-assisted development.
-
-### Full Lifecycle
-
-For comprehensive coverage, load skills by phase:
-
+Follow the 7-step SDLC pipeline:
 ```
-Starting a project:  spec-driven-development → planning-and-task-breakdown
-During development:  incremental-implementation + test-driven-development
-Before merge:        code-review-and-quality + security-and-hardening
-Before deploy:       shipping-and-launch
+/01-speckit.constitution → /02-speckit.specify → /03-speckit.clarify → /04-speckit.plan → /05-speckit.tasks → /07-speckit.implement → /08-speckit.checker & /09-speckit.tester
+```
+Or run the full prep pipeline in one command:
+```bash
+/00-speckit.all "Describe your feature..."
 ```
 
 ### Context-Aware Loading

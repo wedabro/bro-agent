@@ -192,12 +192,48 @@ bro-skills update
 | Tạo kiến trúc, mô hình dữ liệu, API contracts | `/04-speckit.plan` |
 | Chia nhỏ task theo quy tắc 15-Minute Rule | `/05-speckit.tasks` |
 | Thực thi code kiểm soát blast radius và testing | `/07-speckit.implement` |
+| Sửa lỗi nhanh, có hệ thống khi gặp exception/bug | `/speckit.debug` |
 | Review, kiểm tra tĩnh, kiểm thử, xác thực sau khi hoàn thành | `/08-speckit.checker`, `/09-speckit.tester`, `/10-speckit.reviewer`, `/11-speckit.validate` |
-| Tối ưu SEO/GEO/Content/UIUX cho Web Công cộng | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.content`, `/util-speckit.uiux` |
-| Landing Page Sự kiện / Showcase Đồ họa cao cấp | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.uiux`, `/speckit.3d` |
-| Xây dựng Web với WordPress (Theme/Plugin) | `/speckit.wordpress` |
-| Hệ thống chịu tải cao & Microservices / SRE Observability | `/speckit.sre-observability`, `/speckit.event-realtime`, `/speckit.payment-fintech` |
-| Phát triển Game & Web 3D Graphics | `/speckit.gamedev`, `/speckit.3d` |
+| Tối ưu SEO/GEO/Content/UIUX cho Web Công cộng (B2C) | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.content`, `/util-speckit.uiux` |
+| Landing Page Sự kiện / Showcase Đồ họa cao cấp ($150k+ Agency) | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.uiux`, `/speckit.3d` |
+| Xây dựng Web với WordPress (Theme/Gutenberg Plugin/Interactivity API) | `/speckit.wordpress` |
+| Hệ thống chịu tải cao & Microservices / SRE Observability / Event Queue | `/speckit.sre-observability`, `/speckit.event-realtime`, `/speckit.payment-fintech` |
+| Phát triển Game Full Lifecycle & Web 3D Graphics (GDD, Game UI/UX, Audio, Save, Steam/ASO) | `/speckit.gamedev`, `/speckit.3d` |
+| Script nhỏ & Tự động hóa (Siêu tinh gọn — 6 skills cốt lõi, không Docker) | `/07-speckit.implement`, `/speckit.debug`, `/09-speckit.tester` |
+
+---
+
+### 📦 11 Phân Loại Dự Án (Project Archetypes) & Bộ Lọc Cách Ly Ngữ Cảnh
+
+`bro-skills` cung cấp 11 archetype chuẩn hóa theo đặc thù kỹ thuật, **tự động cách ly ngữ cảnh (Zero-Leakage Filter)** để AI không bị tải thừa skill/workflow không liên quan:
+
+| Project Type (`--type`) | Ý nghĩa & Mục đích | Bộ Kỹ năng & Quy chuẩn Nạp vào |
+|---|---|---|
+| `web_public` | Web Công cộng (B2C Landing, Blog, E-commerce) | Frontend + UI/UX + SEO + GEO + Content + Database + SDLC Core |
+| `web_landing` | Landing Page Sự Kiện / Showcase Đồ Họa Cao Cấp | Visual Design ($150k+ Agency) + 3D Motion + Ultra SEO/GEO + Content |
+| `web_saas` | Web Quản trị / SaaS B2B (Dashboard, Portal, CRM) | Frontend + Backend + Database + Phân quyền IAM (Không nạp SEO/GEO) |
+| `fullstack` | Full-stack Web & API hoàn chỉnh | Frontend + Backend + Database + DevOps Docker + SEO/GEO + SDLC Core |
+| `wordpress` | Lập trình WordPress (Themes & Plugins) | WordPress Core + PHP + Gutenberg Blocks + SEO/GEO + Content |
+| `microservices` | Hệ thống Chịu Tải Cao & Microservices | SRE Observability (Tracing) + Event/Realtime Queue + High Perf DB + Backend (Không nạp SEO/UI) |
+| `desktop_cli` | Desktop WebApp / Công cụ CLI (Electron, Tauri, CLI) | Logic Desktop/CLI + UI/UX (Không nạp SEO/GEO) |
+| `mobile_app` | Ứng dụng Di động iOS / Android | Mobile Dev + Mobile UI/UX + ASO Store Discovery (Không nạp Web SEO) |
+| `game` | Phát triển Game (Unity/Unreal/Godot/Phaser) | GDD Core Loop + Game UI/UX + Audio + Save System + Steam/ASO (Không nạp Web SEO/UI) |
+| `simple_script` | Script Đơn Giản & Tự Động Hóa (Python/Bash/JS) | Siêu tinh gọn (6 skills: ponytail, implement, debug, security, tester, identity — Không Docker) |
+| `custom_infra` | Hạ tầng Tùy biến | Giữ nguyên hạ tầng có sẵn của repo, không ép Docker chuẩn |
+
+---
+
+### 🔄 Dọn Dẹp Kỹ Năng Thừa & Sao Lưu An Toàn Khi Re-init
+
+Khi bạn chạy lại `bro-skills init` trên một dự án đã khởi tạo (hoặc chuyển đổi loại dự án, ví dụ từ `fullstack` sang `simple_script`):
+
+1. **🧹 Tự động dọn sạch Kỹ năng thừa (Orphan Cleanup)**:
+   - Hệ thống tự động gỡ bỏ các thư mục skill, workflow, knowledge base cũ không còn thuộc về loại dự án mới để **triệt tiêu 100% lãng phí token ngữ cảnh**.
+2. **💾 Tự động Snapshot Sao lưu (`.agents/.backup/<timestamp>/`)**:
+   - Mọi skill/workflow bị gỡ bỏ đều được lưu trữ an toàn trong `.agents/.backup/<timestamp>/obsolete/`. Không bao giờ mất dữ liệu hoặc ghi chú cũ.
+3. **🔒 Bảo toàn Tuyệt đối Chỉnh sửa Cá nhân (Custom Fixes Preservation)**:
+   - Khi chạy `bro-skills init` (mặc định không `--force`), mọi file `SKILL.md`, `constitution.md`, `data_schema.md` bạn đã chỉnh sửa sẽ được **giữ nguyên 100% (Preserved)**.
+   - Khi chạy với `--force`, hệ thống sẽ tự động sao lưu bản tùy biến vào `.agents/.backup/<timestamp>/overwritten/` trước khi ghi đè bản template mới nhất.
 
 ---
 

@@ -192,14 +192,50 @@ bro-skills update
 | Write spec from natural description | `/02-speckit.specify` |
 | Clarify ambiguous requirements before coding | `/03-speckit.clarify` |
 | Create architecture, data model, API contracts | `/04-speckit.plan` |
-| Chia task atomic theo 15-Minute Rule | `/05-speckit.tasks` |
-| Implement controls blast radius and testing | `/07-speckit.implement` |
-| Review, static check, test, validate sau implement | `/08-speckit.checker`, `/09-speckit.tester`, `/10-speckit.reviewer`, `/11-speckit.validate` |
-| Web SEO/GEO/Content/UIUX for Public Web | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.content`, `/util-speckit.uiux` |
-| Event Landing Page & High-Visual Showcase | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.uiux`, `/speckit.3d` |
-| WordPress Web Development (Theme/Plugin) | `/speckit.wordpress` |
-| High-Load & Microservices / SRE Observability | `/speckit.sre-observability`, `/speckit.event-realtime`, `/speckit.payment-fintech` |
-| Game Development & 3D Web Graphics | `/speckit.gamedev`, `/speckit.3d` |
+| Break tasks atomically following 15-Minute Rule | `/05-speckit.tasks` |
+| Implement code controlling blast radius and testing | `/07-speckit.implement` |
+| Fast, systematic debugging upon error/exception | `/speckit.debug` |
+| Review, static check, test, validate after implement | `/08-speckit.checker`, `/09-speckit.tester`, `/10-speckit.reviewer`, `/11-speckit.validate` |
+| Web SEO/GEO/Content/UIUX for Public Web (B2C) | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.content`, `/util-speckit.uiux` |
+| Event Landing Page & High-Visual Showcase ($150k+ Agency) | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.uiux`, `/speckit.3d` |
+| WordPress Web Development (Theme/Gutenberg Plugin/Interactivity API) | `/speckit.wordpress` |
+| High-Load & Microservices / SRE Observability / Event Queue | `/speckit.sre-observability`, `/speckit.event-realtime`, `/speckit.payment-fintech` |
+| Game Development Full Lifecycle & Web 3D Graphics (GDD, Game UI/UX, Audio, Save, Steam/ASO) | `/speckit.gamedev`, `/speckit.3d` |
+| Simple Script & Automation (Ultra-lightweight — 6 core skills, No Docker) | `/07-speckit.implement`, `/speckit.debug`, `/09-speckit.tester` |
+
+---
+
+### 📦 11 Specialized Project Archetypes & Context Isolation (Zero-Leakage Filter)
+
+`bro-skills` provides 11 standardized project archetypes with **automatic context isolation (Zero-Leakage Filter)** to prevent unnecessary skills and workflows from consuming AI context:
+
+| Project Type (`--type`) | Purpose & Architecture | Loaded Skills & Standards |
+|---|---|---|
+| `web_public` | Public Web (B2C Landing, Blog, E-commerce) | Frontend + UI/UX + SEO + GEO + Content + Database + SDLC Core |
+| `web_landing` | Event Landing / High-Visual Showcase | Visual Design ($150k+ Agency) + 3D Motion + Ultra SEO/GEO + Content |
+| `web_saas` | Web SaaS / Admin Portal (B2B Dashboard, CRM) | Frontend + Backend + Database + IAM Auth (No SEO/GEO) |
+| `fullstack` | Full-stack Web & API | Frontend + Backend + Database + DevOps Docker + SEO/GEO + SDLC Core |
+| `wordpress` | WordPress Development (Themes & Plugins) | WordPress Core + PHP + Gutenberg Blocks + SEO/GEO + Content |
+| `microservices` | High-Load & Microservices System | SRE Observability (Tracing) + Event/Realtime Queue + High Perf DB + Backend (No SEO/UI) |
+| `desktop_cli` | Desktop WebApp / CLI Tool (Electron, Tauri, CLI) | Desktop/CLI logic + UI/UX (No SEO/GEO) |
+| `mobile_app` | Mobile App (iOS / Android) | Mobile Dev + Mobile UI/UX + ASO Store Discovery (No Web SEO) |
+| `game` | Game Development (Unity/Unreal/Godot/Phaser) | GDD Core Loop + Game UI/UX + Audio + Save System + Steam/ASO (No Web SEO/UI) |
+| `simple_script` | Simple Script & Automation (Python/Bash/JS) | Ultra-lightweight (6 skills: ponytail, implement, debug, security, tester, identity — No Docker) |
+| `custom_infra` | Custom Infrastructure | Preserves existing infrastructure, no standard Docker enforcement |
+
+---
+
+### 🔄 Orphan Cleanup & Safety Backup on Re-init
+
+When running `bro-skills init` on an existing project (or switching project types, e.g. from `fullstack` to `simple_script`):
+
+1. **🧹 Automatic Orphan Cleanup**:
+   - Automatically uninstalls obsolete skills, workflows, and knowledge base files no longer belonging to the new project type, **eliminating 100% of context bloat**.
+2. **💾 Automatic Snapshot Backup (`.agents/.backup/<timestamp>/`)**:
+   - All uninstalled skills and workflows are safely archived under `.agents/.backup/<timestamp>/obsolete/`. You never lose code, custom scripts, or notes.
+3. **🔒 Custom Modifications Preservation (`🔒 Preserved`)**:
+   - Running `bro-skills init` (default without `--force`) **preserves 100% of your customized files** (`SKILL.md`, `constitution.md`, `data_schema.md`).
+   - Running with `--force` automatically creates a safety snapshot in `.agents/.backup/<timestamp>/overwritten/` before applying latest templates.
 
 ---
 
