@@ -305,7 +305,7 @@ def _ask_project_type(lang="en"):
         "microservices": ("Hệ thống chịu tải cao & Microservices", "Kiến trúc phân tán, SRE Observability, Event/Realtime, High Performance DB"),
         "desktop_cli": ("Desktop WebApp / Công cụ CLI", "Electron, Tauri, WPF, công cụ dòng lệnh CLI — Không cần SEO"),
         "mobile_app": ("Ứng dụng Di động (Mobile App)", "iOS/Android (React Native, Flutter, Swift, Kotlin) — Cần ASO, không cần SEO"),
-        "game": ("Phát triển Game (Game Dev)", "Game (Unity, Unreal, Godot, Phaser) — Game loop, ECS, netcode"),
+        "game": ("Phát triển Game (Game Dev Full Lifecycle)", "Unity/Unreal/Godot/Phaser — GDD Core Loop, Game UI/UX, Audio, Save/Load, Steam/ASO"),
         "simple_script": ("Script đơn giản / Tự động hóa", "Script Python/Bash/JS nhỏ — Không Docker, không Next.js"),
         "custom_infra": ("Hạ tầng tùy chỉnh (Custom)", "Dự án có hạ tầng riêng — Không bắt buộc chuẩn Docker mặc định"),
     }
@@ -1287,7 +1287,7 @@ Project type:
   microservices — High-Load & Microservices (SRE Tracing, Event/Realtime, High-Perf DB, Security)
   desktop_cli — Desktop WebApp / CLI Tool (Electron, Tauri, CLI, No SEO)
   mobile_app — iOS/Android (ASO, No SEO needed)
-  game — Game Dev (Unity/Unreal/Godot/Phaser) — gamedev + uiux
+  game — Game Dev Full Lifecycle (GDD, Game UI/UX, Audio, Save/Load, 60 FPS Engine, Steam/ASO)
   simple_script — Small script/automation (soft rules, not forcing Docker)
   custom_infra — Private infrastructure (soft rules, no standard port enforcement)
 

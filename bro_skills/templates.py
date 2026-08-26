@@ -933,6 +933,108 @@ def doc_continue_config_template():
 }"""
 
 
+def doc_game_ui_ux_standards_template():
+    return r"""# 🎮 Game UI/UX & Game Feel Standards
+
+## 1. Heads-Up Display (HUD) Architecture
+- **Diegetic UI**: In-world interactive displays (holographic wrist computer, weapon ammo counter on the gun itself).
+- **Non-Diegetic UI**: Traditional 2D screen overlay (HP bar, Mana, Stamina, Minimap, Cooldown icons).
+- **Spatial UI**: Floating combat text, damage numbers, enemy nameplates, objective world-space markers.
+- **Meta UI**: Visual cues on screen edge (blood vignette on low health, speed lines, frost on freezing).
+- **Screen Safety & Anchor Points**: All HUD elements MUST anchor to viewport corners/edges (`TopLeft`, `TopRight`, `BottomCenter`) with proportional margins. NEVER hardcode absolute screen pixel coordinates.
+
+## 2. Menu Navigation & Controller Architecture
+- **Gamepad / Controller First**:
+  - Full support for D-Pad & Left Stick menu navigation.
+  - Clear visual Focus State (highlight border, glow, scaling pulse on selected item).
+  - Dynamic button prompts (auto-detect and switch between Xbox `(A/B/X/Y)`, PlayStation `(Cross/Circle/Square/Triangle)`, Nintendo Switch, and Keyboard/Mouse icons).
+- **Inventory & Item Management**:
+  - Grid-based slot navigation with wrap-around option.
+  - Item rarity color coding (Common: Gray, Rare: Blue, Epic: Purple, Legendary: Gold).
+  - Rich Item Tooltips: Name, Rarity, Stats comparison (+/- green/red diff), Description, Sell/Equip prompt.
+  - Quick-use Action Wheel / Hotbar integration.
+- **Dialogue & Quest UI**:
+  - Typewriter text effect with instant skip on second button press.
+  - Speaker portrait, character name, clear branching choice indicators.
+  - Quest Tracker with collapsible objectives.
+
+## 3. Game Feel & "Juice" (Sensory Feedback)
+- **Screen Shake**: Directional and decaying trauma-based shake (`trauma^2` or `trauma^3`). Shake must have an option to disable in Accessibility settings (motion sickness prevention).
+- **Hit Stop / Freeze Frame**: 2 to 6 frames (30-100ms) of time-freeze when landing heavy attacks or critical hits to communicate physical impact.
+- **Floating Combat Text**: Rising, spreading, or bouncing damage numbers with distinct font scale and color for Critical / Weak / Immune hits.
+- **Particle & Visual Accents**: Muzzle flashes, impact sparks, dust on landing, weapon slash trails.
+- **Audio Feedback**: Instantaneous SFX response (<10ms latency) on UI button click, item pickup, low-health alarm, victory fanfare.
+
+## 4. Multi-Resolution & Handheld Safe Zones
+- **Aspect Ratio Adaptability**:
+  - 16:9 (Standard PC / Console).
+  - 16:10 (Steam Deck 1280x800 - UI text MUST be legible at 7-inch display, minimum 14pt equivalent).
+  - 21:9 / 32:9 (Ultrawide - HUD clamped to 16:9 center zone or anchored properly).
+  - Mobile Notches / Safe Insets (Touch controls placed outside cutout zones).
+- **Accessibility**:
+  - UI scaling slider (80% to 150%).
+  - Colorblind modes (Protanopia, Deuteranopia, Tritanopia palettes for HUD indicators).
+  - Subtitle background contrast box and speaker name labels.
+"""
+
+
+def doc_game_design_standards_template():
+    return r"""# 📜 Game Design Document (GDD) & Systems Architecture
+
+## 1. Core Gameplay Loop
+```
+[Core Action / Combat / Puzzle]
+       │
+       ▼
+[Instant Sensory Feedback (Juice)]
+       │
+       ▼
+[Reward / Loot / Score / XP]
+       │
+       ▼
+[Progression / Upgrade / Customization]
+       │
+       ▼
+[Next Challenge / Difficulty Tier]
+```
+
+## 2. Data-Driven Balancing & Game Economy
+- **Config Separation**: Gameplay balance values (HP, Damage formulas, Drop rates, Upgrade costs) MUST reside in external data files (JSON, CSV, ScriptableObjects). FORBIDDEN to hardcode balance numbers inside gameplay logic scripts.
+- **Progression Curves**: Use mathematical formulas for XP/Level scaling ($XP = Base \times Level^{Exponent}$) rather than arbitrary numbers.
+- **Diminishing Returns**: Apply soft/hard caps on critical strike chance, cooldown reduction, and armor scaling.
+
+## 3. Save/Load & State Persistence
+- **Serialization Standard**: Use structured, versioned binary or JSON format.
+- **Save Slot Anatomy**:
+  - Save Version (integer for schema migration).
+  - Timestamp & Total Playtime (seconds).
+  - Current Level / Scene name, Player Stats, Inventory array, Quest state dictionary.
+  - Screenshot thumbnail base64/binary.
+- **Data Migration**: Backward-compatible deserialization logic to seamlessly migrate older save files when patches add new variables.
+- **Cloud Save Compliance**: Integrate Steam Auto-Cloud or platform-specific save directory paths with atomic write (write to `.tmp` file, then atomic rename).
+
+## 4. Audio & Sound Architecture
+- **Mixer Hierarchy**:
+  - Master Channel ➔ [Music, SFX, Voice, Ambient, UI].
+  - Independent volume sliders saved to user settings.
+- **Audio Pooling**: Pre-instantiate audio emitters to avoid audio stutter and garbage collection spikes during high-intensity gameplay.
+- **Spatial 3D Audio**: Distance attenuation, logarithmic roll-off, direction panning for in-world sound sources.
+- **Adaptive Music**: Dynamic track layering or stem fading (switch between Ambient / Combat stems based on enemy aggro state).
+
+## 5. Game Discovery, Store Optimization & Game GEO
+- **Steam Store Page Optimization**:
+  - Short Description Hook: Maximum 300 characters answering: *What is the genre? What makes it unique? What is the core fantasy?*
+  - Long Description Layout: Headline ➔ High-FPS Animated GIF ➔ Feature Bullet points ➔ Loop demonstration.
+  - Tag Strategy: Top 5 genre tags aligned with Steam recommendation algorithm (e.g. `Roguelike Deckbuilder`, `Souls-like`, `Metroidvania`).
+- **Mobile Game ASO**:
+  - High-contrast App Icon with recognizable silhouette.
+  - First 3 screenshots showcasing actual gameplay with large feature callout text.
+- **Game GEO (AI Search Optimization)**:
+  - Structured game wiki / `llms.txt` with genre, platform, engine, mechanics, release info so ChatGPT, Perplexity, and Gemini cite accurate recommendations.
+- **Press Kit Standard**: Provide standardized `presskit()` folder with high-res logos, transparent PNG character art, 4K gameplay screenshots, trailers, and developer fact sheet.
+"""
+
+
 # =============================================================================
 # TEMPLATE MAPS
 # =============================================================================
@@ -945,6 +1047,8 @@ DOCUMENT_TEMPLATE_MAP = {
     "infrastructure-template.md": doc_infrastructure_template,
     "seo-standards-template.md": doc_seo_standards_template,
     "ui-ux-standards-template.md": doc_ui_ux_standards_template,
+    "game-ui-ux-standards-template.md": doc_game_ui_ux_standards_template,
+    "game-design-standards-template.md": doc_game_design_standards_template,
 }
 
 SCRIPT_TEMPLATE_MAP = {

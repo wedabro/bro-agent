@@ -21,6 +21,8 @@ from .templates import (
     doc_identity_template,
     doc_seo_standards_template,
     doc_ui_ux_standards_template,
+    doc_game_ui_ux_standards_template,
+    doc_game_design_standards_template,
     doc_antigravity_rules_template,
     doc_cursor_rules_template,
     doc_windsurf_rules_template,
@@ -466,17 +468,28 @@ class ProjectGenerator:
         type_info = PROJECT_TYPES.get(self.project_type, {})
         allowed_skills = type_info.get("includes_skills", [])
         
-        if "web_seo" in allowed_skills or "web" in allowed_skills:
-            seo_path = os.path.join(base_path, "seo_standards.md")
-            self._write_file(seo_path, doc_seo_standards_template())
+        if self.project_type == "game":
+            game_uiux_path = os.path.join(base_path, "game_ui_ux_standards.md")
+            self._write_file(game_uiux_path, doc_game_ui_ux_standards_template())
             self.stats["knowledge"] += 1
-            print("  🔍 SEO & GEO Standards → knowledge_base/seo_standards.md")
+            print("  🎮 Game UI/UX Standards → knowledge_base/game_ui_ux_standards.md")
 
-        if "web_ui" in allowed_skills or "web" in allowed_skills or "web_public" in allowed_skills:
-            uiux_path = os.path.join(base_path, "ui_ux_standards.md")
-            self._write_file(uiux_path, doc_ui_ux_standards_template())
+            game_gdd_path = os.path.join(base_path, "game_design_standards.md")
+            self._write_file(game_gdd_path, doc_game_design_standards_template())
             self.stats["knowledge"] += 1
-            print("  🎨 UI/UX Standards → knowledge_base/ui_ux_standards.md")
+            print("  📜 Game Design & GDD Standards → knowledge_base/game_design_standards.md")
+        else:
+            if "web_seo" in allowed_skills or "web" in allowed_skills:
+                seo_path = os.path.join(base_path, "seo_standards.md")
+                self._write_file(seo_path, doc_seo_standards_template())
+                self.stats["knowledge"] += 1
+                print("  🔍 SEO & GEO Standards → knowledge_base/seo_standards.md")
+
+            if "web_ui" in allowed_skills or "web" in allowed_skills or "web_public" in allowed_skills:
+                uiux_path = os.path.join(base_path, "ui_ux_standards.md")
+                self._write_file(uiux_path, doc_ui_ux_standards_template())
+                self.stats["knowledge"] += 1
+                print("  🎨 UI/UX Standards → knowledge_base/ui_ux_standards.md")
 
     def _create_skills(self):
         """Create SKILL.md for each skill - ONLY create skills matching project type."""
@@ -661,9 +674,11 @@ No tag -> inferred from keyword + project_type.
                 continue
             type_info = PROJECT_TYPES.get(self.project_type, {})
             allowed_skills = type_info.get("includes_skills", [])
-            if filename == "seo-standards-template.md" and ("web_seo" not in allowed_skills and "web" not in allowed_skills):
+            if filename in ("seo-standards-template.md",) and ("web_seo" not in allowed_skills and "web" not in allowed_skills):
                 continue
-            if filename == "ui-ux-standards-template.md" and ("web_ui" not in allowed_skills and "web" not in allowed_skills):
+            if filename in ("ui-ux-standards-template.md",) and ("web_ui" not in allowed_skills and "web" not in allowed_skills):
+                continue
+            if filename in ("game-ui-ux-standards-template.md", "game-design-standards-template.md") and self.project_type != "game":
                 continue
 
             filepath = os.path.join(self.agent_dir, "templates", filename)

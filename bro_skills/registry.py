@@ -52,8 +52,8 @@ PROJECT_TYPES = {
     },
     "game": {
         "label": "Game Development",
-        "description": "Game (Unity/Unreal/Godot/Phaser) — Game loop, ECS, netcode",
-        "includes_skills": ["all", "web_ui"],
+        "description": "Game (Unity/Unreal/Godot/Phaser) — GDD Core Loop, Game UI/UX, Audio, Save & Steam/ASO",
+        "includes_skills": ["all", "game"],
     },
     "simple_script": {
         "label": "Simple Script / Automation",
@@ -412,8 +412,8 @@ SKILLS_REGISTRY = [
     },
     {
         "name": "speckit.gamedev",
-        "description": "Game Developer - Engine, gameplay loop, physics, asset pipeline, netcode, performance.",
-        "role": "Game Developer",
+        "description": "Game Developer & Architect - Full-lifecycle game development (engine, GDD core loop, ECS, Game UI/UX, Audio, Save/Load, Netcode, Steam/ASO store optimization).",
+        "role": "Game Developer & Systems Architect",
         "project_types": "builder",
     },
     {
@@ -702,8 +702,8 @@ WORKFLOWS_REGISTRY = [
     },
     {
         "command": "speckit.gamedev",
-        "description": "Game Development Pipeline - Engine setup, game loop, performance, asset pipeline",
-        "skills": ["speckit.gamedev", "speckit.uiux"],
+        "description": "Game Development Full Lifecycle - GDD Core Loop, Game UI/UX, Audio, Save/Load, Engine Architecture, Steam/ASO Store Discovery",
+        "skills": ["speckit.gamedev", "speckit.3d"],
     },
     {
         "command": "speckit.3d",
@@ -763,7 +763,7 @@ BASE_BUILDERS_BY_TYPE = {
     "microservices":["speckit.backend", "speckit.database", "speckit.devops", "speckit.sre-observability", "speckit.event-realtime", "speckit.architecture", "speckit.security"],
     "desktop_cli":  ["speckit.frontend", "speckit.uiux"],
     "mobile_app":   ["speckit.mobile"],
-    "game":         ["speckit.gamedev"],
+    "game":         ["speckit.gamedev", "speckit.3d"],
     "simple_script": [],
     "custom_infra": [],
 }
