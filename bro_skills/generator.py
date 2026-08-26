@@ -83,6 +83,10 @@ class ProjectGenerator:
         self.vault_path = vault_path
         self.force = force
 
+        from datetime import datetime
+        self.backup_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        self.backup_dir = os.path.join(self.agent_dir, ".backup", self.backup_timestamp)
+
         # Filter skills/workflows by project type + attributes (multi-agent v2)
         if selected_skills:
             normalized_selected = set()
@@ -166,8 +170,26 @@ class ProjectGenerator:
         self._create_agent_readme()
         self._print_stats()
 
+    def _backup_file_or_dir(self, src_path, category="overwritten"):
+        """Create a safety backup copy of a file or directory before deleting/overwriting."""
+        import shutil
+        if not os.path.exists(src_path):
+            return
+        try:
+            rel = os.path.relpath(src_path, self.agent_dir)
+            if rel.startswith(".."):
+                rel = os.path.basename(src_path)
+            dest = os.path.join(self.backup_dir, category, rel)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            if os.path.isdir(src_path):
+                shutil.copytree(src_path, dest, dirs_exist_ok=True)
+            else:
+                shutil.copy2(src_path, dest)
+        except Exception as e:
+            print(f"⚠️  Backup failed for {src_path}: {e}")
+
     def _cleanup_orphans(self):
-        """Clean up orphaned skills, workflows, and knowledge base files that do not belong to the active project type."""
+        """Clean up orphaned skills, workflows, and knowledge base files that do not belong to the active project type, backing them up first."""
         import shutil
         from .registry import SKILLS_REGISTRY, WORKFLOWS_REGISTRY, REPOSITORY_EXTENSION_SKILLS
 
@@ -182,8 +204,9 @@ class ProjectGenerator:
                 if os.path.isdir(item_path):
                     if item in all_known_skills and item not in active_skills:
                         try:
+                            self._backup_file_or_dir(item_path, category="obsolete")
                             shutil.rmtree(item_path)
-                            print(f"  🧹 Cleaned obsolete skill: {item}")
+                            print(f"  🧹 Cleaned obsolete skill: {item} (safely backed up to .backup/)")
                         except Exception as e:
                             print(f"⚠️  Could not remove obsolete skill {item}: {e}")
 
@@ -198,8 +221,9 @@ class ProjectGenerator:
                 if os.path.isfile(item_path) and item.endswith(".md"):
                     if item in all_known_wf_files and item not in active_wf_files:
                         try:
+                            self._backup_file_or_dir(item_path, category="obsolete")
                             os.remove(item_path)
-                            print(f"  🧹 Cleaned obsolete workflow: {item}")
+                            print(f"  🧹 Cleaned obsolete workflow: {item} (safely backed up to .backup/)")
                         except Exception as e:
                             print(f"⚠️  Could not remove obsolete workflow {item}: {e}")
 
@@ -214,8 +238,9 @@ class ProjectGenerator:
                     p = os.path.join(kb_dir, kb_file)
                     if os.path.exists(p):
                         try:
+                            self._backup_file_or_dir(p, category="obsolete")
                             os.remove(p)
-                            print(f"  🧹 Cleaned obsolete knowledge file: {kb_file}")
+                            print(f"  🧹 Cleaned obsolete knowledge file: {kb_file} (backed up)")
                         except Exception:
                             pass
             else:
@@ -224,8 +249,9 @@ class ProjectGenerator:
                         p = os.path.join(kb_dir, kb_file)
                         if os.path.exists(p):
                             try:
+                                self._backup_file_or_dir(p, category="obsolete")
                                 os.remove(p)
-                                print(f"  🧹 Cleaned obsolete web standard: {kb_file}")
+                                print(f"  🧹 Cleaned obsolete web standard: {kb_file} (backed up)")
                             except Exception:
                                 pass
                 else:
@@ -233,8 +259,9 @@ class ProjectGenerator:
                         p = os.path.join(kb_dir, kb_file)
                         if os.path.exists(p):
                             try:
+                                self._backup_file_or_dir(p, category="obsolete")
                                 os.remove(p)
-                                print(f"  🧹 Cleaned obsolete game standard: {kb_file}")
+                                print(f"  🧹 Cleaned obsolete game standard: {kb_file} (backed up)")
                             except Exception:
                                 pass
 
@@ -242,8 +269,9 @@ class ProjectGenerator:
                         p = os.path.join(kb_dir, "seo_standards.md")
                         if os.path.exists(p):
                             try:
+                                self._backup_file_or_dir(p, category="obsolete")
                                 os.remove(p)
-                                print(f"  🧹 Cleaned obsolete SEO standard: seo_standards.md")
+                                print(f"  🧹 Cleaned obsolete SEO standard: seo_standards.md (backed up)")
                             except Exception:
                                 pass
 
@@ -251,9 +279,11 @@ class ProjectGenerator:
                         p = os.path.join(kb_dir, "ui_ux_standards.md")
                         if os.path.exists(p):
                             try:
+                                self._backup_file_or_dir(p, category="obsolete")
                                 os.remove(p)
-                                print(f"  🧹 Cleaned obsolete UI standard: ui_ux_standards.md")
+                                print(f"  🧹 Cleaned obsolete UI standard: ui_ux_standards.md (backed up)")
                             except Exception:
+                                pass
                                 pass
 
     def _create_ide_rules(self):
@@ -599,8 +629,13 @@ class ProjectGenerator:
             skill_file = os.path.join(skill_dir, "SKILL.md")
 
             if os.path.exists(skill_file) and not self.force:
+                print(f"  🔒 Preserved existing skill: {skill_name}")
                 self.stats["skills"] += 1
                 continue
+
+            if os.path.exists(skill_dir) and self.force:
+                self._backup_file_or_dir(skill_dir, category="overwritten")
+                print(f"  💾 Backed up existing skill '{skill_name}' to .backup/")
 
             copied_from_vault = False
             if self.vault_path:
@@ -884,6 +919,26 @@ No tag -> inferred from keyword + project_type.
                     or not line.lstrip().startswith(unsupported)
                 ]
                 content = "".join(lines)
+
+        # Smart preservation & backup
+        if os.path.exists(filepath):
+            try:
+                with open(filepath, "r", encoding="utf-8") as existing_f:
+                    existing_content = existing_f.read()
+                if existing_content.strip() == content.strip():
+                    return  # Content identical, no write needed
+
+                fname = os.path.basename(filepath)
+                if not self.force:
+                    # Protect core user-customized knowledge/memory files
+                    if fname in ("constitution.md", "data_schema.md", "business_logic.md", "api_standards.md", "infrastructure.md"):
+                        print(f"  🔒 Preserved customized file: {fname}")
+                        return
+                
+                # If force or overwriting, make a backup first
+                self._backup_file_or_dir(filepath, category="overwritten_files")
+            except Exception:
+                pass
 
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
         with open(filepath, "w", encoding="utf-8") as f:
