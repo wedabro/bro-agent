@@ -804,7 +804,7 @@ No tag -> inferred from keyword + project_type.
 
     def _create_templates(self):
         if self.project_type == "simple_script":
-            for filename in ("constitution-template.md", "spec-template.md", "tasks-template.md"):
+            for filename in ("constitution-template.md", "spec-template.md", "plan-template.md", "tasks-template.md"):
                 template_fn = DOCUMENT_TEMPLATE_MAP.get(filename)
                 if template_fn:
                     filepath = os.path.join(self.agent_dir, "templates", filename)

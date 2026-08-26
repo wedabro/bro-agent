@@ -1,7 +1,14 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 import io
 import sys
+
+# Ensure msvcrt mock exists in sys.modules during tests on Linux / macOS
+if "msvcrt" not in sys.modules:
+    mock_msvcrt = MagicMock()
+    mock_msvcrt.getch = MagicMock(return_value=b"\r")
+    mock_msvcrt.kbhit = MagicMock(return_value=False)
+    sys.modules["msvcrt"] = mock_msvcrt
 
 from bro_skills import cli
 
@@ -49,7 +56,8 @@ class TestSelectMenu(unittest.TestCase):
         def fake_getch():
             return keys.pop(0)
 
-        with patch.object(sys.stdout, "isatty", return_value=True), \
+        with patch("sys.platform", "win32"), \
+             patch.object(sys.stdout, "isatty", return_value=True), \
              patch.object(sys.stdin, "isatty", return_value=True), \
              patch("bro_skills.cli._is_real_windows_console", return_value=True), \
              patch("msvcrt.getch", side_effect=fake_getch):
@@ -67,7 +75,8 @@ class TestSelectMenu(unittest.TestCase):
         def fake_getch():
             return keys.pop(0)
 
-        with patch.object(sys.stdout, "isatty", return_value=True), \
+        with patch("sys.platform", "win32"), \
+             patch.object(sys.stdout, "isatty", return_value=True), \
              patch.object(sys.stdin, "isatty", return_value=True), \
              patch("bro_skills.cli._is_real_windows_console", return_value=True), \
              patch("msvcrt.getch", side_effect=fake_getch), \
@@ -84,7 +93,8 @@ class TestSelectMenu(unittest.TestCase):
             ("opt3", "Option 3", "Lựa chọn 3"),
         ]
         # Pressing '3' in single-select mode directly chooses opt3
-        with patch.object(sys.stdout, "isatty", return_value=True), \
+        with patch("sys.platform", "win32"), \
+             patch.object(sys.stdout, "isatty", return_value=True), \
              patch.object(sys.stdin, "isatty", return_value=True), \
              patch("bro_skills.cli._is_real_windows_console", return_value=True), \
              patch("msvcrt.getch", return_value=b'3'):

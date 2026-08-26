@@ -209,11 +209,14 @@ def select_menu(options, title="", lang="en", multi=False):
                     elif ch2 in (b'B', b'P'):
                         selected_idx = (selected_idx + 1) % len(options)
         else:
-            import tty
-            import termios
-            import select
-            fd = sys.stdin.fileno()
-            old_settings = termios.tcgetattr(fd)
+            try:
+                import tty
+                import termios
+                import select
+                fd = sys.stdin.fileno()
+                old_settings = termios.tcgetattr(fd)
+            except Exception:
+                return _numeric_fallback()
             try:
                 tty.setraw(fd)
                 while True:

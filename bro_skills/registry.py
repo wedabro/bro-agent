@@ -495,6 +495,12 @@ SKILLS_REGISTRY = [
         "project_types": "builder",
     },
     {
+        "name": "conductor-implement",
+        "description": "Execute track implementation tasks step-by-step according to conductor/workflow.md.",
+        "role": "Conductor Track Implementer",
+        "project_types": "builder",
+    },
+    {
         "name": "ponytail",
         "description": "Forces the laziest solution that actually works, simplest, shortest, most minimal. Channels a senior dev who has seen everything: YAGNI, standard library first, native platform features, one line before fifty.",
         "role": "Lazy Senior Developer",
