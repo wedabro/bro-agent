@@ -466,12 +466,13 @@ class ProjectGenerator:
         type_info = PROJECT_TYPES.get(self.project_type, {})
         allowed_skills = type_info.get("includes_skills", [])
         
-        if "web" in allowed_skills or "web_public" in allowed_skills:
+        if "web_seo" in allowed_skills or "web" in allowed_skills:
             seo_path = os.path.join(base_path, "seo_standards.md")
             self._write_file(seo_path, doc_seo_standards_template())
             self.stats["knowledge"] += 1
             print("  🔍 SEO & GEO Standards → knowledge_base/seo_standards.md")
 
+        if "web_ui" in allowed_skills or "web" in allowed_skills or "web_public" in allowed_skills:
             uiux_path = os.path.join(base_path, "ui_ux_standards.md")
             self._write_file(uiux_path, doc_ui_ux_standards_template())
             self.stats["knowledge"] += 1
@@ -660,9 +661,9 @@ No tag -> inferred from keyword + project_type.
                 continue
             type_info = PROJECT_TYPES.get(self.project_type, {})
             allowed_skills = type_info.get("includes_skills", [])
-            if filename == "seo-standards-template.md" and "web" not in allowed_skills:
+            if filename == "seo-standards-template.md" and ("web_seo" not in allowed_skills and "web" not in allowed_skills):
                 continue
-            if filename == "ui-ux-standards-template.md" and "web" not in allowed_skills:
+            if filename == "ui-ux-standards-template.md" and ("web_ui" not in allowed_skills and "web" not in allowed_skills):
                 continue
 
             filepath = os.path.join(self.agent_dir, "templates", filename)
@@ -710,7 +711,7 @@ No tag -> inferred from keyword + project_type.
 
         seo_section = ""
         allowed_skills = type_info.get("includes_skills", [])
-        if "web" in allowed_skills:
+        if "web_seo" in allowed_skills or "web" in allowed_skills:
             seo_section = """
 ## 🔍 SEO & GEO
 - `@speckit.seo`: Technical SEO Audit (Meta, Sitemap, Core Web Vitals)

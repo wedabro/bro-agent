@@ -297,15 +297,16 @@ def _ask_project_type(lang="en"):
     """Ask the user to select a project type using arrow keys."""
     options = []
     vi_translations = {
-        "web_public": ("Web Công cộng / B2C (Web Public)", "Trang đích (Landing Page), Blog, Thương mại điện tử, Tin tức — Cần tối ưu SEO + GEO"),
-        "web_saas": ("Web SaaS / B2B (Web SaaS)", "Dashboard, Trang quản trị, Hệ thống nội bộ, Dịch vụ API — Ít cần SEO"),
+        "web_public": ("Web Công cộng / B2C (Web Public)", "Trang đích (Landing Page), Blog, Thương mại điện tử, Tin tức — Cần tối ưu SEO + GEO + Content"),
+        "web_saas": ("Web Quản trị / SaaS B2B (Admin & SaaS)", "Dashboard, Trang quản trị, Hệ thống nội bộ, Phân quyền IAM/Auth — Không cần SEO"),
+        "fullstack": ("Full-stack Web & API (Fullstack)", "Cả Frontend (Web) & Backend (API) — Nền tảng toàn diện (Cần SEO + GEO + DevOps)"),
+        "wordpress": ("Xây dựng Web với WordPress (Theme/Plugin)", "Phát triển Theme & Plugin WordPress — PHP, Gutenberg blocks, Interactivity API, SEO & Content"),
+        "microservices": ("Hệ thống chịu tải cao & Microservices", "Kiến trúc phân tán, SRE Observability, Event/Realtime, High Performance DB"),
+        "desktop_cli": ("Desktop WebApp / Công cụ CLI", "Electron, Tauri, WPF, công cụ dòng lệnh CLI — Không cần SEO"),
         "mobile_app": ("Ứng dụng Di động (Mobile App)", "iOS/Android (React Native, Flutter, Swift, Kotlin) — Cần ASO, không cần SEO"),
-        "desktop_cli": ("Desktop / Công cụ CLI", "Electron, WPF, công cụ dòng lệnh CLI — Không cần SEO"),
-        "fullstack": ("Full-stack Web & API (Fullstack)", "Cả Frontend (Web) & Backend (API) — Nền tảng cho dự án có cả Web & Mobile App (Cần SEO + GEO + DevOps)"),
         "game": ("Phát triển Game (Game Dev)", "Game (Unity, Unreal, Godot, Phaser) — Game loop, ECS, netcode"),
         "simple_script": ("Script đơn giản / Tự động hóa", "Script Python/Bash/JS nhỏ — Không Docker, không Next.js"),
         "custom_infra": ("Hạ tầng tùy chỉnh (Custom)", "Dự án có hạ tầng riêng — Không bắt buộc chuẩn Docker mặc định"),
-        "wordpress": ("Website WordPress (Theme/Plugin)", "Phát triển Theme & Plugin WordPress — PHP, Gutenberg blocks, Interactivity API"),
     }
     
     for key, info in PROJECT_TYPES.items():
@@ -535,15 +536,16 @@ def cmd_init(args):
                     type_info = PROJECT_TYPES.get(project_type, PROJECT_TYPES["fullstack"])
                     if lang == "vi":
                         vi_labels = {
-                            "web_public": "Web Public (B2C)",
-                            "web_saas": "Web SaaS (B2B)",
-                            "mobile_app": "Mobile App",
-                            "desktop_cli": "Desktop / CLI Tool",
-                            "fullstack": "Full-stack (Web + API)",
-                            "game": "Phát triển Game",
+                            "web_public": "Web Công cộng / B2C (Web Public)",
+                            "web_saas": "Web Quản trị / SaaS B2B (Admin & SaaS)",
+                            "fullstack": "Full-stack Web & API (Fullstack)",
+                            "wordpress": "Xây dựng Web với WordPress (Theme/Plugin)",
+                            "microservices": "Hệ thống chịu tải cao & Microservices",
+                            "desktop_cli": "Desktop WebApp / Công cụ CLI",
+                            "mobile_app": "Ứng dụng Di động (Mobile App)",
+                            "game": "Phát triển Game (Game Dev)",
                             "simple_script": "Kịch bản đơn giản / Tự động hóa",
-                            "custom_infra": "Hạ tầng tùy chỉnh",
-                            "wordpress": "Website WordPress (Theme/Plugin)"
+                            "custom_infra": "Hạ tầng tùy chỉnh (Custom Infra)",
                         }
                         lbl = vi_labels.get(project_type, type_info['label'])
                         print(f"  🏗️ Loại dự án: {lbl}")
@@ -569,15 +571,16 @@ def cmd_init(args):
                     else:
                         if lang == "vi":
                             vi_labels = {
-                                "web_public": "Web Public (B2C)",
-                                "web_saas": "Web SaaS (B2B)",
-                                "mobile_app": "Mobile App",
-                                "desktop_cli": "Desktop / CLI Tool",
-                                "fullstack": "Full-stack (Web + API)",
-                                "game": "Phát triển Game",
+                                "web_public": "Web Công cộng / B2C (Web Public)",
+                                "web_saas": "Web Quản trị / SaaS B2B (Admin & SaaS)",
+                                "fullstack": "Full-stack Web & API (Fullstack)",
+                                "wordpress": "Xây dựng Web với WordPress (Theme/Plugin)",
+                                "microservices": "Hệ thống chịu tải cao & Microservices",
+                                "desktop_cli": "Desktop WebApp / Công cụ CLI",
+                                "mobile_app": "Ứng dụng Di động (Mobile App)",
+                                "game": "Phát triển Game (Game Dev)",
                                 "simple_script": "Kịch bản đơn giản / Tự động hóa",
-                                "custom_infra": "Hạ tầng tùy chỉnh",
-                                "wordpress": "Website WordPress (Theme/Plugin)"
+                                "custom_infra": "Hạ tầng tùy chỉnh (Custom Infra)",
                             }
                             lbl = vi_labels.get(project_type, type_info['label'])
                             print(f"\n✅ Đã chọn loại dự án: {lbl}")
@@ -1274,14 +1277,15 @@ def main():
 
 Project type:
   web_public — Blog, E-commerce, Landing Page (SEO + GEO + Content)
-  web_saas — Dashboard, Admin, API Service (SEO for Landing/Blog)
-  mobile_app — iOS/Android (No SEO needed)
-  desktop_cli — Electron, WPF, CLI Tool (No SEO needed)
+  web_saas — Dashboard, Admin Panel, Management Portal (IAM/Auth, Database, API, No SEO)
   fullstack — Frontend Public + Backend API (SEO + GEO + DevOps)
+  wordpress — WordPress Theme & Plugin Development (PHP, Gutenberg blocks, Interactivity API, SEO & Content)
+  microservices — High-Load & Microservices (SRE Tracing, Event/Realtime, High-Perf DB, Security)
+  desktop_cli — Desktop WebApp / CLI Tool (Electron, Tauri, CLI, No SEO)
+  mobile_app — iOS/Android (ASO, No SEO needed)
   game — Game Dev (Unity/Unreal/Godot/Phaser) — gamedev + uiux
   simple_script — Small script/automation (soft rules, not forcing Docker)
   custom_infra — Private infrastructure (soft rules, no standard port enforcement)
-  wordpress — WordPress Theme & Plugin Development (PHP, Gutenberg blocks, Interactivity API)
 
 NEW project process:
     bro-skills init → /01-speckit.constitution → /02-speckit.specify → /04-speckit.plan → /07-speckit.implement
@@ -1305,7 +1309,7 @@ AVAILABLE project process:
     init_parser.add_argument(
         "--type",
         choices=PROJECT_TYPES.keys(),
-        help="Project type: web_public, web_saas, mobile_app, desktop_cli, fullstack, simple_script, custom_infra, wordpress",
+        help="Project type: web_public, web_saas, fullstack, wordpress, microservices, desktop_cli, mobile_app, game, simple_script, custom_infra",
     )
     init_parser.add_argument("--force", "-f", action="store_true", help="Overwrite .agents/ and force interactive setup prompts from scratch")
     init_parser.add_argument("--lang", "-l", help="Agent response language (e.g., en, vi, dynamic)")

@@ -193,9 +193,10 @@ bro-skills update
 | Chia nhỏ task theo quy tắc 15-Minute Rule | `/05-speckit.tasks` |
 | Thực thi code kiểm soát blast radius và testing | `/07-speckit.implement` |
 | Review, kiểm tra tĩnh, kiểm thử, xác thực sau khi hoàn thành | `/08-speckit.checker`, `/09-speckit.tester`, `/10-speckit.reviewer`, `/11-speckit.validate` |
-| Di chuyển (migrate) dự án có sẵn | `/util-speckit.migrate` |
 | Debug lỗi hệ thống, quản lý backlog/roadmap, vẽ bản đồ mã nguồn, UAT | `/speckit.debug`, `/speckit.backlog`, `/speckit.roadmap`, `/speckit.map`, `/speckit.uat` |
-| Tối ưu SEO/GEO/Content/UIUX/WordPress cho Web | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.content`, `/util-speckit.uiux`, `/speckit.wordpress` |
+| Tối ưu SEO/GEO/Content/UIUX cho Web Công cộng | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.content`, `/util-speckit.uiux` |
+| Xây dựng Web với WordPress (Theme/Plugin) | `/speckit.wordpress` |
+| Hệ thống chịu tải cao & Microservices / SRE Observability | `/speckit.sre-observability`, `/speckit.event-realtime`, `/speckit.payment-fintech` |
 
 ---
 

@@ -12,33 +12,43 @@ Each skill has a `project_types` field:
 PROJECT_TYPES = {
     "web_public": {
         "label": "Web Public (B2C)",
-        "description": "Landing Page, Blog, E-commerce, News — Need SEO + GEO",
-        "includes_skills": ["all", "web", "web_public"],
+        "description": "Landing Page, Blog, E-commerce, Marketing — Need SEO + GEO + Content",
+        "includes_skills": ["all", "web_ui", "web_seo", "web_content", "web_public"],
     },
     "web_saas": {
-        "label": "Web SaaS (B2B)",
-        "description": "Dashboard, Admin Panel, Internal Tool, API Service — Less SEO required",
-        "includes_skills": ["all", "web"],
+        "label": "Web SaaS / Admin Portal (B2B)",
+        "description": "Dashboard, Admin Panel, Internal Tool, Management Portal — No SEO, focus on Auth & Data",
+        "includes_skills": ["all", "web_ui", "web_admin"],
+    },
+    "fullstack": {
+        "label": "Full-stack Web & API",
+        "description": "Frontend (Web) + Backend (API) + Database — (Need SEO + GEO + DevOps)",
+        "includes_skills": ["all", "web_ui", "web_seo", "web_content", "web_public"],
+    },
+    "wordpress": {
+        "label": "WordPress Web Development",
+        "description": "WordPress Theme & Plugin Development — PHP, Gutenberg blocks, Interactivity API, SEO & Content",
+        "includes_skills": ["all", "web_ui", "web_seo", "web_content", "wordpress"],
+    },
+    "microservices": {
+        "label": "High-Load & Microservices System",
+        "description": "Distributed Architecture, High Concurrency, SRE Observability, Event/Realtime, High-Perf DB",
+        "includes_skills": ["all", "microservices"],
+    },
+    "desktop_cli": {
+        "label": "Desktop WebApp / CLI Tool",
+        "description": "Electron, Tauri, WPF, CLI — Local/Desktop focus, No SEO needed",
+        "includes_skills": ["all", "web_ui"],
     },
     "mobile_app": {
         "label": "Mobile App",
         "description": "iOS/Android (React Native, Flutter, Swift, Kotlin) — No SEO, use ASO",
-        "includes_skills": ["all"],
-    },
-    "desktop_cli": {
-        "label": "Desktop / CLI Tool",
-        "description": "Electron, WPF, CLI — No SEO needed",
-        "includes_skills": ["all"],
-    },
-    "fullstack": {
-        "label": "Full-stack (Web + API)",
-        "description": "Frontend (Web) + Backend (API) — Foundation for Web + Mobile Apps (Need SEO + GEO + DevOps)",
-        "includes_skills": ["all", "web", "web_public"],
+        "includes_skills": ["all", "web_ui"],
     },
     "game": {
         "label": "Game Development",
         "description": "Game (Unity/Unreal/Godot/Phaser) — Game loop, ECS, netcode",
-        "includes_skills": ["all"],
+        "includes_skills": ["all", "web_ui"],
     },
     "simple_script": {
         "label": "Simple Script / Automation",
@@ -53,11 +63,6 @@ PROJECT_TYPES = {
         "includes_skills": ["all"],
         "use_docker": False,
         "is_soft_rules": True,
-    },
-    "wordpress": {
-        "label": "WordPress Site / Theme / Plugin",
-        "description": "WordPress Theme & Plugin Development — PHP, Gutenberg blocks, Interactivity API",
-        "includes_skills": ["all", "web", "wordpress"],
     },
 }
 
@@ -242,12 +247,12 @@ SKILLS_REGISTRY = [
         "handoffs": [],
     },
 
-    # --- WEB SKILLS (web + web_public projects) ---
+    # --- WEB & DOMAIN SKILLS ---
     {
         "name": "speckit.seo",
         "description": "Technical SEO - Meta tags, Sitemap, Robots.txt, Canonical, Core Web Vitals, Schema.org",
         "role": "SEO Technical Lead",
-        "project_types": "web",
+        "project_types": "web_seo",
         "depends_on": ["speckit.implement"],
         "handoffs": [
             {"label": "Audit GEO", "agent": "speckit.geo", "prompt": "Run GEO audit on the content"},
@@ -258,7 +263,7 @@ SKILLS_REGISTRY = [
         "name": "speckit.geo",
         "description": "Generative Engine Optimization - llms.txt, E-E-A-T, FAQ Schema, AI Citation, Topic Authority",
         "role": "GEO Strategist",
-        "project_types": "web",
+        "project_types": "web_seo",
         "depends_on": ["speckit.seo"],
         "handoffs": [
             {"label": "Update Content", "agent": "speckit.content", "prompt": "Optimize content for AI citation"},
@@ -268,7 +273,7 @@ SKILLS_REGISTRY = [
         "name": "speckit.content",
         "description": "Content Architect - Heading H1-H6, Readability, Multimodal (Image Alt, Video), Fact-density",
         "role": "Content Strategist",
-        "project_types": "web_public",
+        "project_types": "web_content",
         "depends_on": ["speckit.specify"],
         "handoffs": [
             {"label": "SEO Check", "agent": "speckit.seo", "prompt": "Validate SEO compliance of content"},
@@ -278,7 +283,7 @@ SKILLS_REGISTRY = [
         "name": "speckit.uiux",
         "description": "UI/UX Architect - Definition of Design System, UI Components, Spacing, Typography, Responsive Patterns.",
         "role": "UI/UX Architect",
-        "project_types": "web",
+        "project_types": "web_ui",
         "depends_on": ["speckit.specify"],
         "handoffs": [
             {"label": "Update Plan", "agent": "speckit.plan", "prompt": "Integrate UI/UX specs into the technical plan"},
@@ -576,13 +581,13 @@ WORKFLOWS_REGISTRY = [
         "command": "12-speckit.seo",
         "description": "Technical SEO Audit & Optimization",
         "skills": ["speckit.seo"],
-        "project_types": "web",
+        "project_types": "web_seo",
     },
     {
         "command": "13-speckit.geo",
         "description": "GEO - Optimized for AI Search (ChatGPT, Gemini, Perplexity)",
         "skills": ["speckit.geo"],
-        "project_types": "web",
+        "project_types": "web_seo",
     },
     {
         "command": "speckit.prepare",
@@ -598,7 +603,7 @@ WORKFLOWS_REGISTRY = [
         "command": "util-speckit.content",
         "description": "Content Strategy & Readability Audit",
         "skills": ["speckit.content"],
-        "project_types": "web_public",
+        "project_types": "web_content",
     },
     {
         "command": "util-speckit.diff",
@@ -624,7 +629,7 @@ WORKFLOWS_REGISTRY = [
         "command": "util-speckit.uiux",
         "description": "Set up/update UI/UX Design System & Standards",
         "skills": ["speckit.uiux"],
-        "project_types": "web",
+        "project_types": "web_ui",
     },
     {
         "command": "util-speckit.taskstoissues",
@@ -728,11 +733,13 @@ WORKFLOWS_REGISTRY = [
 # Default Builder according to project_type
 BASE_BUILDERS_BY_TYPE = {
     "web_public":   ["speckit.frontend", "speckit.uiux"],
-    "web_saas":     ["speckit.frontend", "speckit.backend", "speckit.database", "speckit.uiux"],
+    "web_saas":     ["speckit.frontend", "speckit.backend", "speckit.database", "speckit.identity-access", "speckit.uiux"],
     "fullstack":    ["speckit.frontend", "speckit.backend", "speckit.database", "speckit.uiux"],
-    "mobile_app":   [],  # decided by platforms
+    "wordpress":    ["speckit.wordpress", "speckit.uiux"],
+    "microservices":["speckit.backend", "speckit.database", "speckit.devops", "speckit.sre-observability", "speckit.event-realtime", "speckit.architecture", "speckit.security"],
+    "desktop_cli":  ["speckit.frontend", "speckit.uiux"],
+    "mobile_app":   ["speckit.mobile"],
     "game":         ["speckit.gamedev"],
-    "desktop_cli":  ["speckit.frontend"],
     "simple_script": [],
     "custom_infra": [],
 }
