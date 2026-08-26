@@ -298,6 +298,7 @@ def _ask_project_type(lang="en"):
     options = []
     vi_translations = {
         "web_public": ("Web Công cộng / B2C (Web Public)", "Trang đích (Landing Page), Blog, Thương mại điện tử, Tin tức — Cần tối ưu SEO + GEO + Content"),
+        "web_landing": ("Landing Page Sự kiện / Showcase Đồ họa", "Trang sự kiện, Ra mắt sản phẩm, Portfolio đồ họa — Siêu SEO + GEO, 3D & Motion cao cấp"),
         "web_saas": ("Web Quản trị / SaaS B2B (Admin & SaaS)", "Dashboard, Trang quản trị, Hệ thống nội bộ, Phân quyền IAM/Auth — Không cần SEO"),
         "fullstack": ("Full-stack Web & API (Fullstack)", "Cả Frontend (Web) & Backend (API) — Nền tảng toàn diện (Cần SEO + GEO + DevOps)"),
         "wordpress": ("Xây dựng Web với WordPress (Theme/Plugin)", "Phát triển Theme & Plugin WordPress — PHP, Gutenberg blocks, Interactivity API, SEO & Content"),
@@ -537,6 +538,7 @@ def cmd_init(args):
                     if lang == "vi":
                         vi_labels = {
                             "web_public": "Web Công cộng / B2C (Web Public)",
+                            "web_landing": "Landing Page Sự kiện / Showcase Đồ họa",
                             "web_saas": "Web Quản trị / SaaS B2B (Admin & SaaS)",
                             "fullstack": "Full-stack Web & API (Fullstack)",
                             "wordpress": "Xây dựng Web với WordPress (Theme/Plugin)",
@@ -572,6 +574,7 @@ def cmd_init(args):
                         if lang == "vi":
                             vi_labels = {
                                 "web_public": "Web Công cộng / B2C (Web Public)",
+                                "web_landing": "Landing Page Sự kiện / Showcase Đồ họa",
                                 "web_saas": "Web Quản trị / SaaS B2B (Admin & SaaS)",
                                 "fullstack": "Full-stack Web & API (Fullstack)",
                                 "wordpress": "Xây dựng Web với WordPress (Theme/Plugin)",
@@ -1276,7 +1279,8 @@ def main():
     bro-skills update # Update to the latest version
 
 Project type:
-  web_public — Blog, E-commerce, Landing Page (SEO + GEO + Content)
+  web_public — Blog, E-commerce, Marketing Web (SEO + GEO + Content)
+  web_landing — Event Landing Page, Product Launch, Showcase (Ultra SEO + GEO, 3D & High-End Motion)
   web_saas — Dashboard, Admin Panel, Management Portal (IAM/Auth, Database, API, No SEO)
   fullstack — Frontend Public + Backend API (SEO + GEO + DevOps)
   wordpress — WordPress Theme & Plugin Development (PHP, Gutenberg blocks, Interactivity API, SEO & Content)
@@ -1309,7 +1313,7 @@ AVAILABLE project process:
     init_parser.add_argument(
         "--type",
         choices=PROJECT_TYPES.keys(),
-        help="Project type: web_public, web_saas, fullstack, wordpress, microservices, desktop_cli, mobile_app, game, simple_script, custom_infra",
+        help="Project type: web_public, web_landing, web_saas, fullstack, wordpress, microservices, desktop_cli, mobile_app, game, simple_script, custom_infra",
     )
     init_parser.add_argument("--force", "-f", action="store_true", help="Overwrite .agents/ and force interactive setup prompts from scratch")
     init_parser.add_argument("--lang", "-l", help="Agent response language (e.g., en, vi, dynamic)")

@@ -15,6 +15,11 @@ PROJECT_TYPES = {
         "description": "Landing Page, Blog, E-commerce, Marketing — Need SEO + GEO + Content",
         "includes_skills": ["all", "web_ui", "web_seo", "web_content", "web_public"],
     },
+    "web_landing": {
+        "label": "Event Landing / High-Visual Showcase",
+        "description": "Event Landing Page, Product Launch, Showcase — Ultra SEO + GEO, 3D & High-End Motion Graphics",
+        "includes_skills": ["all", "web_ui", "web_seo", "web_content", "web_public", "web_landing"],
+    },
     "web_saas": {
         "label": "Web SaaS / Admin Portal (B2B)",
         "description": "Dashboard, Admin Panel, Internal Tool, Management Portal — No SEO, focus on Auth & Data",
@@ -466,9 +471,27 @@ SKILLS_REGISTRY = [
         "project_types": "builder",
     },
     {
-        "name": "conductor-implement",
-        "description": "Conductor workflow management and structured feature implementation.",
-        "role": "Conductor Specialist",
+        "name": "high-end-visual-design",
+        "description": "High-End Visual Design & Agency Finish - Fonts, spacing, shadows, micro-interactions, no generic AI styling.",
+        "role": "Principal UI/UX Architect",
+        "project_types": "builder",
+    },
+    {
+        "name": "design-taste-frontend",
+        "description": "Premium frontend implementation for landing pages, portfolios, editorial sites without generic AI styling.",
+        "role": "Lead Frontend Visual Engineer",
+        "project_types": "builder",
+    },
+    {
+        "name": "gpt-taste",
+        "description": "High-motion Awwwards-style frontend direction using GSAP, editorial typography, dense bento composition, and cinematic choreography.",
+        "role": "Motion & Choreography Engineer",
+        "project_types": "builder",
+    },
+    {
+        "name": "stitch-design-taste",
+        "description": "Semantic Design System Skill for Google Stitch - Strict typography, calibrated color, asymmetric layouts, accessible motion.",
+        "role": "Design System Architect",
         "project_types": "builder",
     },
     {
@@ -733,6 +756,7 @@ WORKFLOWS_REGISTRY = [
 # Default Builder according to project_type
 BASE_BUILDERS_BY_TYPE = {
     "web_public":   ["speckit.frontend", "speckit.uiux"],
+    "web_landing":  ["speckit.frontend", "speckit.uiux", "speckit.3d", "high-end-visual-design", "design-taste-frontend", "gpt-taste"],
     "web_saas":     ["speckit.frontend", "speckit.backend", "speckit.database", "speckit.identity-access", "speckit.uiux"],
     "fullstack":    ["speckit.frontend", "speckit.backend", "speckit.database", "speckit.uiux"],
     "wordpress":    ["speckit.wordpress", "speckit.uiux"],

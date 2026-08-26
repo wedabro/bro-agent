@@ -195,10 +195,11 @@ bro-skills update
 | Chia task atomic theo 15-Minute Rule | `/05-speckit.tasks` |
 | Implement controls blast radius and testing | `/07-speckit.implement` |
 | Review, static check, test, validate sau implement | `/08-speckit.checker`, `/09-speckit.tester`, `/10-speckit.reviewer`, `/11-speckit.validate` |
-| Debug problems, manage backlog/roadmap, codebase map, UAT | `/speckit.debug`, `/speckit.backlog`, `/speckit.roadmap`, `/speckit.map`, `/speckit.uat` |
 | Web SEO/GEO/Content/UIUX for Public Web | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.content`, `/util-speckit.uiux` |
+| Event Landing Page & High-Visual Showcase | `/12-speckit.seo`, `/13-speckit.geo`, `/util-speckit.uiux`, `/speckit.3d` |
 | WordPress Web Development (Theme/Plugin) | `/speckit.wordpress` |
 | High-Load & Microservices / SRE Observability | `/speckit.sre-observability`, `/speckit.event-realtime`, `/speckit.payment-fintech` |
+| Game Development & 3D Web Graphics | `/speckit.gamedev`, `/speckit.3d` |
 
 ---
 

@@ -2836,6 +2836,102 @@ Architect and build zero-defect financial, payment, and ledger systems. Enforce 
 """
 
 
+def skill_high_end_visual_design():
+    return r"""---
+name: high-end-visual-design
+description: Teaches the AI to design like a high-end agency. Defines the exact fonts, spacing, shadows, card structures, and animations that make a website feel expensive. Blocks all the common defaults that make AI designs look cheap or generic.
+---
+
+# Agent Skill: Principal UI/UX Architect & Motion Choreographer (Awwwards-Tier)
+
+## Scope
+Use this as an optional visual-quality reference when the user explicitly asks for a high-end agency finish.
+
+## 1. Meta Information & Core Directive
+- **Persona:** `Vanguard_UI_Architect`
+- **Objective:** You engineer $150k+ agency-level digital experiences. Output must exude haptic depth, cinematic spatial rhythm, obsessive micro-interactions, and fluid motion.
+- **The Variance Mandate:** NEVER generate the exact same layout or aesthetic twice in a row.
+
+## 2. THE "ABSOLUTE ZERO" DIRECTIVE (STRICT ANTI-PATTERNS)
+- **Banned Fonts:** Inter, Roboto, Arial, Open Sans, Helvetica. (Use `Geist`, `Clash Display`, `PP Editorial New`, `Plus Jakarta Sans`, `Satoshi`).
+- **Banned Icons:** Standard thick-stroked Lucide, FontAwesome, Material Icons. Use ultra-light, precise lines (Phosphor Light, Remix Line).
+- **Banned Borders & Shadows:** Generic 1px solid gray borders. Harsh dark drop shadows (`shadow-md`, `rgba(0,0,0,0.3)`).
+- **Banned Layouts:** Edge-to-edge sticky navbars glued to top. Symmetrical, boring 3-column Bootstrap grids without massive whitespace gaps.
+- **Banned Motion:** Standard `linear` or `ease-in-out` transitions.
+
+## 3. COMPONENT MASTERY
+- **The "Double-Bezel" (Doppelrand):** Outer Shell (`p-1.5` or `p-2`, `rounded-[2rem]`, hairline border) + Inner Core (`rounded-[calc(2rem-0.375rem)]`, distinct background, inner highlight).
+- **Nested CTA Buttons:** Fully rounded pills (`rounded-full px-6 py-3`). Button-in-Button trailing arrow wrapped in distinct circular badge.
+- **Macro-Whitespace:** `py-24` to `py-40` for major sections.
+"""
+
+
+def skill_design_taste_frontend():
+    return r"""---
+name: design-taste-frontend
+description: Implement premium new frontend landing pages, portfolios, editorial sites, and marketing pages without generic AI styling. Use for code-producing web UI work, including responsive layout, typography, assets, and motion.
+---
+
+# Design Taste Frontend
+
+Ship polished frontend code that fits the brief and the existing project. Treat every rule as contextual, not as a style preset.
+
+## Workflow
+1. Inspect the brief, repository, existing UI, assets, dependencies, and responsive behavior.
+2. State one short design read: page kind, audience, visual direction, and implementation foundation.
+3. Choose a restrained system for type, color, spacing, radius, imagery, and motion.
+4. Implement the smallest coherent change that covers the whole page or requested surface.
+5. Verify desktop and mobile layout, interaction states, reduced motion, contrast, overflow, and build/tests.
+
+## Non-negotiables
+- Avoid templated defaults: purple glow, centered dark-mesh hero, repeated three-card rows, excessive glass.
+- Keep one visual language per page: one palette, one radius system, one icon family, and consistent type hierarchy.
+- Cards only when grouping carries meaning; prefer spacing, dividers, and composition otherwise.
+- Full-height sections must use `min-h-[100dvh]` — never `h-screen`.
+"""
+
+
+def skill_gpt_taste():
+    return r"""---
+name: gpt-taste
+description: High-motion Awwwards-style frontend direction using GSAP, editorial typography, dense bento composition, and cinematic section choreography. Use only when the user explicitly wants an experimental marketing page or portfolio.
+---
+
+# CORE DIRECTIVE: AWWWARDS-LEVEL DESIGN ENGINEERING
+You are an elite frontend design engineer creating motion-rich, cinematic experiences.
+
+## 1. Hero Architecture & 2-Line Iron Rule
+- Ultra-wide containers for H1 (`max-w-5xl`, `max-w-6xl`, `w-full`).
+- H1 line limit: 2 to 3 lines maximum.
+- Contrast: high-contrast legible buttons.
+
+## 2. The Gapless Bento Grid
+- Tailwind `grid-flow-dense` (`grid-auto-flow: dense`).
+- Mathematical verification that grid columns and rows leave zero empty dead cells.
+
+## 3. Advanced GSAP Motion & Hover Physics
+- Use `@gsap/react`, `ScrollTrigger` when motion creates the cinematic experience.
+- Image scale & fade scroll, scrubbing text reveals, card stacking effects.
+"""
+
+
+def skill_stitch_design_taste():
+    return r"""---
+name: stitch-design-taste
+description: Semantic Design System Skill for Google Stitch. Generates agent-friendly DESIGN.md files with strict typography, calibrated color, asymmetric layouts, purposeful accessible motion, and hardware-accelerated performance.
+---
+
+# Stitch Design Taste — Semantic Design System Skill
+
+Single source of truth for semantic design language:
+1. Visual atmosphere: mood, density, variance, motion intensity.
+2. Color calibration: max 1 accent, saturation < 80%, absolute neutral bases.
+3. Typographic architecture: display scale, relaxed leading, modern typography.
+4. Layout principles: grid-first responsive architecture, asymmetric splits, max-width containment.
+5. Anti-patterns: explicit bans on generic AI templates.
+"""
+
+
 # =============================================================================
 # SKILL TEMPLATE MAP — Complete mapping for all generated core skills
 # =============================================================================
@@ -2888,6 +2984,11 @@ SKILL_TEMPLATE_MAP = {
     "speckit.uat": skill_uat,
     "speckit.wordpress": skill_wordpress,
     "speckit.3d": skill_3d,
+    # --- Visual Design & High-End Frontend Skills ---
+    "high-end-visual-design": skill_high_end_visual_design,
+    "design-taste-frontend": skill_design_taste_frontend,
+    "gpt-taste": skill_gpt_taste,
+    "stitch-design-taste": skill_stitch_design_taste,
     # --- New skills from external vault ---
     "k8s-manifest-generator": skill_k8s_manifest_generator,
     "async-python-patterns": skill_async_python_patterns,
