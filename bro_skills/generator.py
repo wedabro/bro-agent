@@ -425,8 +425,16 @@ class ProjectGenerator:
         self.stats["identity"] += 1
 
     def _create_knowledge_base(self):
-        """Create baseline knowledge base files - use scan data if available."""
+        """Create reference knowledge base."""
         base_path = os.path.join(self.agent_dir, "knowledge_base")
+        os.makedirs(base_path, exist_ok=True)
+
+        if self.project_type == "simple_script":
+            script_path = os.path.join(base_path, "script_guidelines.md")
+            self._write_file(script_path, "# 📜 Script & Automation Guidelines\n\n- **Standard Library First**: Ưu tiên thư viện chuẩn (os, sys, subprocess, json, pathlib, re, urllib/requests).\n- **Minimal Dependencies**: Hạn chế cài package ngoài không cần thiết.\n- **Direct Execution**: Viết script ngắn gọn, chạy trực tiếp, xử lý lỗi tường minh.\n- **No Hardcode Secrets**: Sử dụng biến môi trường hoặc tham số CLI (argparse/click).\n")
+            self.stats["knowledge"] += 1
+            print("  📜 Script Guidelines → knowledge_base/script_guidelines.md")
+            return
 
         if self.scan_profile and self.scan_profile.get("has_existing_code"):
             scanner = ProjectScanner(self.target_dir)
@@ -669,6 +677,15 @@ No tag -> inferred from keyword + project_type.
 """
 
     def _create_templates(self):
+        if self.project_type == "simple_script":
+            for filename in ("constitution-template.md", "spec-template.md", "tasks-template.md"):
+                template_fn = DOCUMENT_TEMPLATE_MAP.get(filename)
+                if template_fn:
+                    filepath = os.path.join(self.agent_dir, "templates", filename)
+                    self._write_file(filepath, template_fn())
+                    self.stats["templates"] += 1
+            return
+
         for filename, template_fn in DOCUMENT_TEMPLATE_MAP.items():
             if filename in ("identity-template.md",):
                 continue

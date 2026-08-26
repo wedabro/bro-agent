@@ -57,8 +57,8 @@ PROJECT_TYPES = {
     },
     "simple_script": {
         "label": "Simple Script / Automation",
-        "description": "Small Python/Bash/JS scripts — No Docker, No Next.js",
-        "includes_skills": ["all"],
+        "description": "Small Python/Bash/JS scripts — No Docker, No Next.js, Ultra-lightweight",
+        "includes_skills": ["script"],
         "use_docker": False,
         "is_soft_rules": True,
     },
@@ -844,7 +844,7 @@ def get_skills_for_project_type(project_type, attributes=None):
     """Filter skills appropriate to project type.
 
     Consists of 2 parts:
-      1. Tag-based (legacy): skills have project_types in includes_skills (all/web/web_public).
+      1. Tag-based: skills have project_types in includes_skills.
          Builder skills (project_types == "builder") are removed from this branch.
       2. Attribute-based (v2): builder skills resolve by project_type + attributes."""
     if project_type not in PROJECT_TYPES:
@@ -852,13 +852,19 @@ def get_skills_for_project_type(project_type, attributes=None):
 
     type_info = PROJECT_TYPES[project_type]
     allowed = type_info["includes_skills"]
+    use_docker = type_info.get("use_docker", True)
+
+    # 0. Special case: simple_script is ultra-lightweight (minimal execution & security skills)
+    if project_type == "simple_script":
+        script_skill_names = {"speckit.identity", "speckit.implement", "speckit.debug", "speckit.security", "speckit.tester", "ponytail"}
+        return [s for s in SKILLS_REGISTRY if s["name"] in script_skill_names]
 
     # 1. Tag-based core/web skills (NOT includes builder)
     tagged = [
         s for s in SKILLS_REGISTRY
         if s.get("project_types", "all") in allowed
         and s.get("project_types") != "builder"
-        and (type_info.get("use_docker", True) or s["name"] != "speckit.devops")
+        and (use_docker or s["name"] != "speckit.devops")
     ]
 
     # 2. Attribute-based builder skills
@@ -884,11 +890,46 @@ def get_project_type_info(project_type):
     })
 
 
-def get_workflows_for_project_type(project_type):
-    """Filter workflows by project type."""
+def get_workflows_for_project_type(project_type, attributes=None):
+    """Filter workflows strictly matching active skills and project type."""
     if project_type not in PROJECT_TYPES:
         return WORKFLOWS_REGISTRY
 
-    allowed = PROJECT_TYPES[project_type]["includes_skills"]
-    return [w for w in WORKFLOWS_REGISTRY if w.get("project_types", "all") in allowed]
+    type_info = PROJECT_TYPES[project_type]
+    allowed = type_info["includes_skills"]
+    use_docker = type_info.get("use_docker", True)
+
+    # 1. Special case for simple_script: minimal direct execution workflows
+    if project_type == "simple_script":
+        return [
+            w for w in WORKFLOWS_REGISTRY
+            if w.get("command") in ("07-speckit.implement", "speckit.debug", "09-speckit.tester")
+        ]
+
+    # 2. Active skills set for the project
+    active_skill_names = {s["name"] for s in get_skills_for_project_type(project_type, attributes)}
+
+    result = []
+    for w in WORKFLOWS_REGISTRY:
+        cmd = w.get("command", "")
+        wf_proj_types = w.get("project_types")
+
+        # Exclude devops workflow if Docker is disabled
+        if cmd == "speckit.devops" and not use_docker:
+            continue
+
+        # Check explicit project_types tag if present
+        if wf_proj_types and wf_proj_types not in allowed:
+            continue
+
+        # Check required skills: all skills in w["skills"] must be active!
+        wf_skills = w.get("skills", [])
+        if wf_skills:
+            if not all(sk in active_skill_names for sk in wf_skills):
+                continue
+
+        result.append(w)
+
+    return result
+
 
