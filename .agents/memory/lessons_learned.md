@@ -200,4 +200,16 @@ All AI Agents working on this project **MUST** consult this log before starting 
   - Implement smart preservation (`🔒 Preserved`) during normal `init` without `--force` to keep all user customizations in `SKILL.md`, `constitution.md`, `data_schema.md`, etc.
   - On force update (`--force`), automatically snapshot pre-existing modified files to `.agents/.backup/<timestamp>/overwritten/` before overwriting.
 
+---
+
+### [LESSON-019] Cross-Platform CI Linux Matrix Verification & Pre-Release Test Rigor
+- **Date**: 2026-08-26
+- **Category**: CI/CD / Cross-Platform Compatibility / Release Engineering
+- **Symptom**: Local tests passed on the Windows host/single container, but GitHub Actions CI failed on Linux runners due to Windows-only module mocks (`msvcrt`), missing `stdin.fileno()` support under test capture, template string drift, and missing required templates for lightweight project types.
+- **Root Cause**: Pre-release script did not execute tests across the full matrix of Python versions (`3.9`, `3.10`, `3.11`, `3.12`, `3.13`) in an isolated Linux container matching GitHub Actions `ubuntu-latest`.
+- **Prevention Rule**:
+  - Always mock OS-specific modules (`msvcrt`, `termios`) safely in `sys.modules` for cross-platform test execution.
+  - Before pushing any release tag, run the pre-release test suite across ALL target matrix versions (`python:3.9` through `python:3.13` slim containers) to guarantee 100% test pass on CI.
+
+
 
