@@ -301,7 +301,11 @@ class ProjectGenerator:
                 os.path.join(self.target_dir, "AGENTS.md"),
                 doc_agents_md_template(name, self.use_docker, self.is_soft_rules, self.lang)
             )
-            print("  ✅ Antigravity  → .agents/rules/bro-skills.md & AGENTS.md")
+            self._write_file(
+                os.path.join(self.target_dir, "GEMINI.md"),
+                doc_agents_md_template(name, self.use_docker, self.is_soft_rules, self.lang)
+            )
+            print("  ✅ Antigravity  → .agents/rules/bro-skills.md & AGENTS.md & GEMINI.md")
 
         # ─── 2. Cursor ──────────────────────────────────────
         if agent in ("cursor", "all"):
