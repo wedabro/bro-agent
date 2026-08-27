@@ -35,10 +35,14 @@
     "speckit.uat",
     "speckit.security",
     "ponytail",
-    "speckit.frontend"
+    "speckit.frontend",
+    "speckit.game-native-js",
+    "speckit.game-embedded"
   ],
   "builder_agents": [
-    "speckit.frontend"
+    "speckit.frontend",
+    "speckit.game-native-js",
+    "speckit.game-embedded"
   ],
   "base_by_type": {
     "web_public": [
@@ -59,7 +63,18 @@
     ],
     "mobile_app": [],
     "game": [
-      "speckit.gamedev"
+      "speckit.game-native-js",
+      "speckit.game-embedded"
+    ],
+    "game_embedded": [
+      "speckit.game-embedded",
+      "speckit.frontend",
+      "speckit.devops"
+    ],
+    "game_native_js": [
+      "speckit.game-native-js",
+      "speckit.frontend",
+      "speckit.uiux"
     ],
     "desktop_cli": [
       "speckit.frontend"
