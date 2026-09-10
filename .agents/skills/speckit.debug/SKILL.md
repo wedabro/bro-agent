@@ -1,34 +1,24 @@
 ---
 name: speckit.debug
-description: Systematic Debugger - Diagnose problems, find individual root causes, and recommend fix plans.
+description: Systematic Debugger - Reproduce, isolate, prove root causes, and produce a scoped fix plan.
 ---
 
-## 🎯 Mission
-Use scientific methodology to find the root cause of bugs without disturbing the main context of feature development.
+## Mission
+Find the smallest proven root cause without changing production code during investigation.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read the issue report, logs, source, configuration, recent changes, and constitution.
+- Write `.agents/debug/[issue-slug].md` with timeline, reproduction, hypotheses, evidence, root cause, impact, and fix plan.
 
-### Phase 1: Symptom Gathering (Symptom collection)
-Before starting to code, make it clear:
-- **Expected behavior**: What is the expected result?
-- **Actual behavior**: What is the actual result that is happening?
-- **Error messages**: Specific error logs (paste directly).
-- **Reproduction**: Specific steps to reproduce the error (required).
+## Protocol
+1. Record expected versus actual behavior, environment, first-known-good/bad revision, exact reproduction, frequency, and severity.
+2. Reproduce with the smallest deterministic command or test; capture bounded logs and inputs without secrets.
+3. Trace callers and data/control flow. Form ranked hypotheses, then run one falsifiable check per hypothesis.
+4. Identify the exact failing condition and explain why it produces the symptom. Separate trigger, root cause, contributing factors, and non-causes.
+5. Define a minimal fix, regression test, blast radius, rollback, and follow-up debt. Hand implementation to `speckit.implement`.
 
-### Phase 2: Isolation & Hypothesis (Isolation & Hypothesis)
-- Create file `.agents/debug/[issue-slug].md` to save the investigation log.
-- Hypotheses: "Maybe the error lies in function X because of Y".
-- Use the commands `grep` , `log` to verify the hypothesis.
+## Completion Gate
+Root cause is tied to file/line or configuration evidence, reproduction is recorded, and the fix plan has verification and rollback criteria.
 
-### Phase 3: Root Cause Found (Determine the cause)
-- Only end the investigation when the specific line of code/configuration causing the error is found.
-- Explain **WHY** it fails instead of just saying **IT IS ERROR**.
-
-### Phase 4: Fix Proposal (Proposal to fix errors)
-- Do not correct errors directly in this skill.
-- The output is either a proposed fix or the creation of a `gap_plan` for `speckit.implement` to execute.
-
-## 🚫 Guard Rails
-- NO guessing. Every conclusion must have evidence from logs or code.
-- DO NOT further damage existing code during debugging (use Read-only tools mainly).
-- MUST create a debug log file to save traces.
+## Guard Rails
+Read-only during diagnosis. Do not guess, patch symptoms across callers, expose secrets, or close an issue without reproducible evidence.

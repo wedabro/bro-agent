@@ -501,38 +501,28 @@ def skill_reviewer():
     return r"""
 ---
 name: speckit.reviewer
-description: Code Reviewer - Review code according to spec and best practices.
-role: Code Reviewer
+description: Code Reviewer - Review implementation against specification, security, reliability, performance, and maintainability evidence.
 ---
 
-## 🎯 Mission
-Review implementation code → ensure correct spec, security, performance.
+## Mission
+Give an independent, actionable review that protects behavior and project gates.
 
-## 📥 Input
-- Source code (implemented files)
-- `.agents/specs/[feature]/spec.md` + `plan.md`
-- `.agents/memory/constitution.md`
+## Inputs and Outputs
+- Read changed diff, spec, plan, tasks, constitution, tests, and relevant callers.
+- Write `.agents/memory/review-report.md` with findings, evidence, severity, confidence, and verdict.
 
-## 📋 Protocol
-1. **Spec Compliance**: Does the code correctly implement all requirements in the spec?
-2. **Error Handling**: Does every API route have try-catch? Is return in the correct error format?
-3. **Security**: Find injection risks, missing auth checks, exposed secrets.
-4. **Performance**: Found N+1 queries, awaiting waterfalls, missing pagination.
-5. **Constitution**: Does the code violate any rules in constitution.md?
-6. **Output**: Verdict + table findings:
-   ```
-   | File:Line | Severity | Issue | Suggestion |
-   |-----------|----------|-------|------------|
-   | api/users.ts:45 | 🔴 | Missing auth | Add middleware |
-   ```
-7. Verdict: ✅ **APPROVE** or ❌ **REQUEST CHANGES** (with list to fix).
+## Protocol
+1. Establish diff scope and requirement traceability; inspect surrounding code and all affected callers.
+2. Check correctness, error/retry behavior, authorization/data exposure, compatibility, performance, accessibility when UI changes, and operational rollback.
+3. Run targeted checks needed to validate findings; distinguish observed failures from review concerns and assumptions.
+4. Report each finding with file:line, trigger, impact, severity (P0–P3), confidence, and a concrete fix direction. Record positive evidence only when it matters to the verdict.
+5. Approve only when applicable requirements and gates have evidence. Otherwise request changes with an ordered remediation list.
 
-## 📤 Output
-- File: `.agents/memory/review-report.md`
+## Completion Gate
+Every finding is reproducible or clearly labeled as a risk, all critical paths are covered, and the verdict matches evidence.
 
-## 🚫 Guard Rails
-- DO NOT fix the code yourself — only review and make suggestions.
-- Each finding MUST have a specific file:line.
+## Guard Rails
+Review only; do not edit code. Do not require unrelated refactors or approve from tests alone when the diff changes untested behavior.
 """
 
 
@@ -2119,39 +2109,28 @@ def skill_debug():
     return r"""
 ---
 name: speckit.debug
-description: Systematic Debugger - Diagnose problems, find individual root causes, and recommend fix plans.
-role: Debugging Specialist
+description: Systematic Debugger - Reproduce, isolate, prove root causes, and produce a scoped fix plan.
 ---
 
-## 🎯 Mission
-Use scientific methodology to find the root cause of bugs without disturbing the main context of feature development.
+## Mission
+Find the smallest proven root cause without changing production code during investigation.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read the issue report, logs, source, configuration, recent changes, and constitution.
+- Write `.agents/debug/[issue-slug].md` with timeline, reproduction, hypotheses, evidence, root cause, impact, and fix plan.
 
-### Phase 1: Symptom Gathering (Symptom collection)
-Before starting to code, make it clear:
-- **Expected behavior**: What is the expected result?
-- **Actual behavior**: What is the actual result that is happening?
-- **Error messages**: Specific error logs (paste directly).
-- **Reproduction**: Specific steps to reproduce the error (required).
+## Protocol
+1. Record expected versus actual behavior, environment, first-known-good/bad revision, exact reproduction, frequency, and severity.
+2. Reproduce with the smallest deterministic command or test; capture bounded logs and inputs without secrets.
+3. Trace callers and data/control flow. Form ranked hypotheses, then run one falsifiable check per hypothesis.
+4. Identify the exact failing condition and explain why it produces the symptom. Separate trigger, root cause, contributing factors, and non-causes.
+5. Define a minimal fix, regression test, blast radius, rollback, and follow-up debt. Hand implementation to `speckit.implement`.
 
-### Phase 2: Isolation & Hypothesis (Isolation & Hypothesis)
-- Create file `.agents/debug/[issue-slug].md` to save the investigation log.
-- Hypotheses: "Maybe the error lies in function X because of Y".
-- Use the commands `grep` , `log` to verify the hypothesis.
+## Completion Gate
+Root cause is tied to file/line or configuration evidence, reproduction is recorded, and the fix plan has verification and rollback criteria.
 
-### Phase 3: Root Cause Found (Determine the cause)
-- Only end the investigation when the specific line of code/configuration causing the error is found.
-- Explain **WHY** it fails instead of just saying **IT IS ERROR**.
-
-### Phase 4: Fix Proposal (Proposal to fix errors)
-- Do not correct errors directly in this skill.
-- The output is either a proposed fix or the creation of a `gap_plan` for `speckit.implement` to execute.
-
-## 🚫 Guard Rails
-- NO guessing. Every conclusion must have evidence from logs or code.
-- DO NOT further damage existing code during debugging (use Read-only tools mainly).
-- MUST create a debug log file to save traces.
+## Guard Rails
+Read-only during diagnosis. Do not guess, patch symptoms across callers, expose secrets, or close an issue without reproducible evidence.
 """
 
 
@@ -2276,30 +2255,28 @@ def skill_uat():
     return r"""
 ---
 name: speckit.uat
-description: UAT Analyzer - Analyze manual acceptance results and process gaps from the User.
-role: Quality Assurance
+description: UAT Analyzer - Convert manual acceptance evidence into verified gaps, decisions, and scoped follow-up tasks.
 ---
 
-## 🎯 Mission
-Bridging the actual user experience and code logic, ensuring features run as customers expect.
+## Mission
+Compare what users actually experienced with approved acceptance criteria and preserve the distinction between defect and new scope.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read spec success criteria, tasks, test/review evidence, and manual notes/screenshots at `.agents/verification/[phase]-UAT.md`.
+- Write an acceptance report and a linked gap task list for `speckit.implement`.
 
-### Phase 1: UAT Intake (Acceptance)
-- Collect manual user feedback after each Phase.
-- Recorded in `.agents/verification/[phase]-UAT.md` .
+## Protocol
+1. Record actor, environment, build/revision, preconditions, exact steps, expected result, observed result, and evidence for each scenario.
+2. Classify each mismatch as UI/UX defect, logic defect, integration/environment issue, regression, or new requirement; assign severity and confidence.
+3. Re-test failed scenarios after fixes and preserve original evidence. Do not infer pass from absence of feedback.
+4. For confirmed gaps, define minimal task, affected path, acceptance check, dependency, and owner. Link new requirements back to a new or amended spec.
+5. Mark a phase accepted only when all core criteria have explicit user or authorized stakeholder approval.
 
-### Phase 2: Gap Analysis (Gap Analysis)
-- Compare the actual results User reports with the original Spec.md.
-- Error classification: UI Bug, Logic Bug, or New Requirement.
+## Completion Gate
+Every core scenario has pass/fail/blocked status with evidence; gaps are classified, linked, and actionable.
 
-### Phase 3: Restoration Plan (Patch plan)
-- Automatically generate a Tasks list to patch the "Gaps" just found.
-- Forwarding for `speckit.implement` processes as `--gaps-only` .
-
-## 🚫 Guard Rails
-- There MUST be a clear distinction between "Bug" and "New Feature Requested".
-- It is PROHIBITED to mark Phase completed if the User has not yet Approve the core UAT criteria.
+## Guard Rails
+Do not silently change spec intent, label new scope as a bug, or mark UAT complete without approval evidence.
 """
 
 

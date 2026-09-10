@@ -1,25 +1,24 @@
 ---
 name: speckit.uat
-description: UAT Analyzer - Analyze manual acceptance results and process gaps from the User.
+description: UAT Analyzer - Convert manual acceptance evidence into verified gaps, decisions, and scoped follow-up tasks.
 ---
 
-## 🎯 Mission
-Bridging the actual user experience and code logic, ensuring features run as customers expect.
+## Mission
+Compare what users actually experienced with approved acceptance criteria and preserve the distinction between defect and new scope.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read spec success criteria, tasks, test/review evidence, and manual notes/screenshots at `.agents/verification/[phase]-UAT.md`.
+- Write an acceptance report and a linked gap task list for `speckit.implement`.
 
-### Phase 1: UAT Intake (Acceptance)
-- Collect manual user feedback after each Phase.
-- Recorded in `.agents/verification/[phase]-UAT.md` .
+## Protocol
+1. Record actor, environment, build/revision, preconditions, exact steps, expected result, observed result, and evidence for each scenario.
+2. Classify each mismatch as UI/UX defect, logic defect, integration/environment issue, regression, or new requirement; assign severity and confidence.
+3. Re-test failed scenarios after fixes and preserve original evidence. Do not infer pass from absence of feedback.
+4. For confirmed gaps, define minimal task, affected path, acceptance check, dependency, and owner. Link new requirements back to a new or amended spec.
+5. Mark a phase accepted only when all core criteria have explicit user or authorized stakeholder approval.
 
-### Phase 2: Gap Analysis (Gap Analysis)
-- Compare the actual results User reports with the original Spec.md.
-- Error classification: UI Bug, Logic Bug, or New Requirement.
+## Completion Gate
+Every core scenario has pass/fail/blocked status with evidence; gaps are classified, linked, and actionable.
 
-### Phase 3: Restoration Plan (Patch plan)
-- Automatically generate a Tasks list to patch the "Gaps" just found.
-- Forwarding for `speckit.implement` processes as `--gaps-only` .
-
-## 🚫 Guard Rails
-- There MUST be a clear distinction between "Bug" and "New Feature Requested".
-- It is PROHIBITED to mark Phase completed if the User has not yet Approve the core UAT criteria.
+## Guard Rails
+Do not silently change spec intent, label new scope as a bug, or mark UAT complete without approval evidence.
