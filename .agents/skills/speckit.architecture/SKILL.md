@@ -10,6 +10,11 @@ Use this skill for significant technical decisions; use `speckit.plan` for the
 feature implementation plan, `speckit.ddd` for domain modeling, and specialist
 skills for security, data, frontend, backend, and DevOps decisions.
 
+## Inputs and Outputs
+
+- Input: Product constraints, SLA/SLO requirements, system non-functionals, existing module boundaries, and constitution constraints.
+- Output: Context diagram, module/service boundaries, interface/data-flow summary, ADRs, trade-off table, quality-attribute tests, and migration roadmap.
+
 ## Protocol
 
 ### 0. Context Discovery
@@ -50,10 +55,9 @@ skills for security, data, frontend, backend, and DevOps decisions.
 - Hand approved boundaries to `speckit.plan` and atomic tasks; update mapping
   artifacts after significant implementation changes.
 
-## Outputs
+## Completion Gate
 
-- Context diagram, module/service boundaries, interface/data-flow summary,
-  ADRs, trade-off table, quality-attribute tests, and migration roadmap.
+Architecture decisions are grounded in verified evidence, documented via immutable ADRs with clear reversal strategies, module boundaries enforce single responsibility, and handoff to `speckit.plan` is unambiguous.
 
 ## Guard Rails
 

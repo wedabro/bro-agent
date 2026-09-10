@@ -9,6 +9,11 @@ Use DDD only where domain complexity justifies it. Make business rules and
 ownership explicit without forcing enterprise patterns on simple CRUD. Pair with
 `speckit.architecture` for system decisions and `speckit.backend` for delivery.
 
+## Inputs and Outputs
+
+- Input: Domain expert transcripts, business workflows, glossary terms, event triggers, and state machine lifecycle constraints.
+- Output: Ubiquitous-language glossary, subdomain map, bounded context boundaries, aggregate invariants, event catalog, and executable acceptance criteria.
+
 ## Protocol
 
 ### 0. Suitability and Discovery
@@ -52,10 +57,9 @@ ownership explicit without forcing enterprise patterns on simple CRUD. Pair with
 - Revisit the context map after product or ownership changes; retire patterns
   that no longer match the domain.
 
-## Outputs
+## Completion Gate
 
-- Ubiquitous-language glossary, subdomain map, context map, ownership/contracts,
-  aggregate/invariant list, event catalog, and executable acceptance examples.
+Domain models reflect verified ubiquitous language, bounded contexts enforce clear anti-corruption boundaries, aggregate invariants maintain transactional integrity without cross-boundary coupling, and outbox delivery semantics are guaranteed.
 
 ## Guard Rails
 

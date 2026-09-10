@@ -1318,6 +1318,11 @@ Use this skill for significant technical decisions; use `speckit.plan` for the
 feature implementation plan, `speckit.ddd` for domain modeling, and specialist
 skills for security, data, frontend, backend, and DevOps decisions.
 
+## Inputs and Outputs
+
+- Input: Product constraints, SLA/SLO requirements, system non-functionals, existing module boundaries, and constitution constraints.
+- Output: Context diagram, module/service boundaries, interface/data-flow summary, ADRs, trade-off table, quality-attribute tests, and migration roadmap.
+
 ## Protocol
 
 ### 0. Context Discovery
@@ -1358,10 +1363,9 @@ skills for security, data, frontend, backend, and DevOps decisions.
 - Hand approved boundaries to `speckit.plan` and atomic tasks; update mapping
   artifacts after significant implementation changes.
 
-## Outputs
+## Completion Gate
 
-- Context diagram, module/service boundaries, interface/data-flow summary,
-  ADRs, trade-off table, quality-attribute tests, and migration roadmap.
+Architecture decisions are grounded in verified evidence, documented via immutable ADRs with clear reversal strategies, module boundaries enforce single responsibility, and handoff to `speckit.plan` is unambiguous.
 
 ## Guard Rails
 
@@ -1385,6 +1389,11 @@ role: Domain-Driven Design Specialist
 Use DDD only where domain complexity justifies it. Make business rules and
 ownership explicit without forcing enterprise patterns on simple CRUD. Pair with
 `speckit.architecture` for system decisions and `speckit.backend` for delivery.
+
+## Inputs and Outputs
+
+- Input: Domain expert transcripts, business workflows, glossary terms, event triggers, and state machine lifecycle constraints.
+- Output: Ubiquitous-language glossary, subdomain map, bounded context boundaries, aggregate invariants, event catalog, and executable acceptance criteria.
 
 ## Protocol
 
@@ -1429,10 +1438,9 @@ ownership explicit without forcing enterprise patterns on simple CRUD. Pair with
 - Revisit the context map after product or ownership changes; retire patterns
   that no longer match the domain.
 
-## Outputs
+## Completion Gate
 
-- Ubiquitous-language glossary, subdomain map, context map, ownership/contracts,
-  aggregate/invariant list, event catalog, and executable acceptance examples.
+Domain models reflect verified ubiquitous language, bounded contexts enforce clear anti-corruption boundaries, aggregate invariants maintain transactional integrity without cross-boundary coupling, and outbox delivery semantics are guaranteed.
 
 ## Guard Rails
 
