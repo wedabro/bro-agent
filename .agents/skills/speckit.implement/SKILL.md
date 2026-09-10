@@ -3,30 +3,27 @@ name: speckit.implement
 description: Code Builder (Anti-Regression) - Deploy code in tasks with IRONCLAD protocols.
 ---
 
-## 🎯 Mission
-Implement code according to tasks.md, complying with IRONCLAD Protocols and **Deviation Rules** to operate automatically when encountering errors.
+## Mission
+Execute approved implementation tasks atomically, safely, and test-first while enforcing anti-regression gates, deviation rules, and runtime consistency.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/tasks.md`, `plan.md`, `spec.md`, and `.agents/memory/constitution.md`.
+- Modify source code, configuration, tests, and task tracking checkboxes; maintain atomic git commits.
 
-### IRONCLAD Protocols:
-1. **Blast Radius**: Analyzes risk based on the number of affected files.
-2. **Strategy**: Choose direct editing or Strangler Pattern.
-3. **TDD**: Create repro script fail -> code -> pass.
-4. **Context Anchoring**: Re-read constitution every 3 tasks.
-5. **Verification Gate**: Run the smallest applicable configured check after
-   each task (targeted test/type/lint), then run the full project build at the
-   phase boundary. Use Docker only when required by project configuration.
+## Protocol
+1. Respect the 15-Minute Rule: each task must be atomic, touching at most 3 files with verifiable acceptance criteria.
+2. Analyze blast radius before modifying code; choose direct targeted edit for isolated changes or Strangler Pattern for complex refactoring.
+3. Apply TDD red-green cycle: reproduce failure or create unit test first, implement minimal passing code, then verify.
+4. Re-anchor context against `constitution.md` every 3 tasks to guarantee adherence to Docker-first, ENV-first, and coding standards.
+5. Handle deviations autonomously:
+   - In-scope bugs: fix immediately and verify.
+   - Missing critical files/configs: add with documented rationale.
+   - Blockers: perform systematic root cause analysis before escalating.
+   - Architectural shifts: STOP and request explicit user confirmation.
+6. Verify after every task with targeted tests, linters, or type checks; run the full build/test suite at phase boundaries in Docker.
 
-### Deviation Rules (Self-handling when deviating) ⭐
-- **Bug detected**: Automatically fix if within scope, or create new task if serious.
-- **Missing Critical**: If important config/file is missing, automatically add it immediately.
-- **Blocker**: If stuck, perform "Root Cause Analysis" yourself before asking the user.
-- **Arch Change**: If you need to change the architecture, you MUST ask the user.
+## Completion Gate
+All task acceptance criteria met, targeted and suite tests pass with zero regression, task checkbox marked, and atomic conventional commit created.
 
-### Self-Check Protocol
-- A task is complete only when its applicable targeted checks pass. The phase
-  is complete only when the configured full build/test gate passes.
-
-## 🚫 Guard Rails
-- DO NOT commit build error code.
-- NO hard-code sensitive info.
+## Guard Rails
+Never commit failing code. Never hardcode secrets, tokens, or environment values. Never exceed task scope without updating plan or tasks.

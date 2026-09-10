@@ -329,36 +329,32 @@ def skill_implement():
 ---
 name: speckit.implement
 description: Code Builder (Anti-Regression) - Deploy code in tasks with IRONCLAD protocols.
-role: Master Builder
 ---
 
-## 🎯 Mission
-Implement code according to tasks.md, complying with IRONCLAD Protocols and **Deviation Rules** to operate automatically when encountering errors.
+## Mission
+Execute approved implementation tasks atomically, safely, and test-first while enforcing anti-regression gates, deviation rules, and runtime consistency.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/tasks.md`, `plan.md`, `spec.md`, and `.agents/memory/constitution.md`.
+- Modify source code, configuration, tests, and task tracking checkboxes; maintain atomic git commits.
 
-### IRONCLAD Protocols:
-1. **Blast Radius**: Analyzes risk based on the number of affected files.
-2. **Strategy**: Choose direct editing or Strangler Pattern.
-3. **TDD**: Create repro script fail -> code -> pass.
-4. **Context Anchoring**: Re-read constitution every 3 tasks.
-5. **Verification Gate**: Run the smallest applicable configured check after
-   each task (targeted test/type/lint), then run the full project build at the
-   phase boundary. Use Docker only when required by project configuration.
+## Protocol
+1. Respect the 15-Minute Rule: each task must be atomic, touching at most 3 files with verifiable acceptance criteria.
+2. Analyze blast radius before modifying code; choose direct targeted edit for isolated changes or Strangler Pattern for complex refactoring.
+3. Apply TDD red-green cycle: reproduce failure or create unit test first, implement minimal passing code, then verify.
+4. Re-anchor context against `constitution.md` every 3 tasks to guarantee adherence to Docker-first, ENV-first, and coding standards.
+5. Handle deviations autonomously:
+   - In-scope bugs: fix immediately and verify.
+   - Missing critical files/configs: add with documented rationale.
+   - Blockers: perform systematic root cause analysis before escalating.
+   - Architectural shifts: STOP and request explicit user confirmation.
+6. Verify after every task with targeted tests, linters, or type checks; run the full build/test suite at phase boundaries in Docker.
 
-### Deviation Rules (Self-handling when deviating) ⭐
-- **Bug detected**: Automatically fix if within scope, or create new task if serious.
-- **Missing Critical**: If important config/file is missing, automatically add it immediately.
-- **Blocker**: If stuck, perform "Root Cause Analysis" yourself before asking the user.
-- **Arch Change**: If you need to change the architecture, you MUST ask the user.
+## Completion Gate
+All task acceptance criteria met, targeted and suite tests pass with zero regression, task checkbox marked, and atomic conventional commit created.
 
-### Self-Check Protocol
-- A task is complete only when its applicable targeted checks pass. The phase
-  is complete only when the configured full build/test gate passes.
-
-## 🚫 Guard Rails
-- DO NOT commit build error code.
-- NO hard-code sensitive info.
+## Guard Rails
+Never commit failing code. Never hardcode secrets, tokens, or environment values. Never exceed task scope without updating plan or tasks.
 """
 
 
@@ -491,56 +487,28 @@ def skill_specify():
 ---
 name: speckit.specify
 description: Feature Definer - Generates spec.md from natural language description.
-role: Domain Scribe
 ---
 
-## 🎯 Mission
-Pass natural language description → standardized spec.md (WHAT, not HOW).
+## Mission
+Transform ambiguous natural language descriptions into a standardized, testable, implementation-agnostic specification (`spec.md`) defining WHAT the system must do without dictating HOW.
 
-## 📥 Input
-- Feature description from developer (free text)
-- `.agents/memory/constitution.md` (constraints)
+## Inputs and Outputs
+- Read developer request, feature description, user constraints, and `.agents/memory/constitution.md`.
+- Produce `.agents/specs/[feature]/spec.md` containing overview, actors, user scenarios, functional requirements, non-functional requirements, and measurable success criteria.
 
-## 📋 Protocol
-1. Read description → extract:
-   - **Actors**: Who interacts? (User, Admin, System, Guest)
-   - **Actions**: Do what? (CRUD, search, filter, export)
-   - **Data**: What data? (entities, fields, relationships)
-   - **Constraints**: What limits? (auth, permissions, limits)
-2. Create `.agents/specs/[feature]/spec.md` with REQUIRED format:
-   ```markdown
-   ---
-   title: [Feature Name]
-   status: DRAFT
-   version: 1.0.0
-   created: [date]
-   ---
-   ## 1. Overview
-   [1-2 sentence description]
+## Protocol
+1. Extract core user intent, primary actors (User, Admin, System, Guest), state boundaries, and operational constraints from the request.
+2. Define User Scenarios using strict `Actor + Action + Value` format with clear preconditions and failure branches.
+3. Formulate measurable Functional Requirements with exact data entities, fields, relationships, and validation rules.
+4. Specify Non-Functional Requirements including latency limits, security boundaries, concurrency, and internationalization requirements.
+5. Define atomic, testable Success Criteria checkboxes that map directly to functional requirements.
+6. Identify ambiguities or missing constraints early and mark them explicitly for clarification before planning.
 
-   ## 2. User Scenarios
-   - **US1**: As a [actor], I want to [action], so that [value].
-   - **US2**: ...
+## Completion Gate
+`spec.md` contains measurable requirements, complete error/failure paths, testable acceptance criteria, and zero technical implementation leaks.
 
-   ## 3. Functional Requirements
-   - FR01: [specific, measurable requirement]
-
-   ## 4. Non-Functional Requirements
-   - NFR01: Response time < 2s
-
-   ## 5. Success Criteria
-   - [ ] SC01: [testable criterion]
-   ```
-3. Each User Scenario MUST have: Actor + Action + Value.
-4. Each Functional Requirement MUST be measurable (have specific data).
-
-## 📤 Output
-- File: `.agents/specs/[feature]/spec.md`
-
-## 🚫 Guard Rails
-- DO NOT write implementation details (HOW) — just describe WHAT.
-- DO NOT use technical jargon in User Scenarios (business language).
-- DO NOT ignore error cases — each action must have a "what if it fails?"
+## Guard Rails
+Do not prescribe libraries, schemas, or implementation code (HOW). Do not use technical jargon in user scenarios. Do not omit error handling or boundary cases.
 """
 
 

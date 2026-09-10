@@ -3,50 +3,23 @@ name: speckit.specify
 description: Feature Definer - Generates spec.md from natural language description.
 ---
 
-## 🎯 Mission
-Pass natural language description → standardized spec.md (WHAT, not HOW).
+## Mission
+Transform ambiguous natural language descriptions into a standardized, testable, implementation-agnostic specification (`spec.md`) defining WHAT the system must do without dictating HOW.
 
-## 📥 Input
-- Feature description from developer (free text)
-- `.agents/memory/constitution.md` (constraints)
+## Inputs and Outputs
+- Read developer request, feature description, user constraints, and `.agents/memory/constitution.md`.
+- Produce `.agents/specs/[feature]/spec.md` containing overview, actors, user scenarios, functional requirements, non-functional requirements, and measurable success criteria.
 
-## 📋 Protocol
-1. Read description → extract:
-   - **Actors**: Who interacts? (User, Admin, System, Guest)
-   - **Actions**: Do what? (CRUD, search, filter, export)
-   - **Data**: What data? (entities, fields, relationships)
-   - **Constraints**: What limits? (auth, permissions, limits)
-2. Create `.agents/specs/[feature]/spec.md` with REQUIRED format:
-   ```markdown
-   ---
-   title: [Feature Name]
-   status: DRAFT
-   version: 1.0.0
-   created: [date]
-   ---
-   ## 1. Overview
-   [1-2 sentence description]
+## Protocol
+1. Extract core user intent, primary actors (User, Admin, System, Guest), state boundaries, and operational constraints from the request.
+2. Define User Scenarios using strict `Actor + Action + Value` format with clear preconditions and failure branches.
+3. Formulate measurable Functional Requirements with exact data entities, fields, relationships, and validation rules.
+4. Specify Non-Functional Requirements including latency limits, security boundaries, concurrency, and internationalization requirements.
+5. Define atomic, testable Success Criteria checkboxes that map directly to functional requirements.
+6. Identify ambiguities or missing constraints early and mark them explicitly for clarification before planning.
 
-   ## 2. User Scenarios
-   - **US1**: As a [actor], I want to [action], so that [value].
-   - **US2**: ...
+## Completion Gate
+`spec.md` contains measurable requirements, complete error/failure paths, testable acceptance criteria, and zero technical implementation leaks.
 
-   ## 3. Functional Requirements
-   - FR01: [specific, measurable requirement]
-
-   ## 4. Non-Functional Requirements
-   - NFR01: Response time < 2s
-
-   ## 5. Success Criteria
-   - [ ] SC01: [testable criterion]
-   ```
-3. Each User Scenario MUST have: Actor + Action + Value.
-4. Each Functional Requirement MUST be measurable (have specific data).
-
-## 📤 Output
-- File: `.agents/specs/[feature]/spec.md`
-
-## 🚫 Guard Rails
-- DO NOT write implementation details (HOW) — just describe WHAT.
-- DO NOT use technical jargon in User Scenarios (business language).
-- DO NOT ignore error cases — each action must have a "what if it fails?"
+## Guard Rails
+Do not prescribe libraries, schemas, or implementation code (HOW). Do not use technical jargon in user scenarios. Do not omit error handling or boundary cases.
