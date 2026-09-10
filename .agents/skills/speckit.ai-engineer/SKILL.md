@@ -1,19 +1,16 @@
 ---
 name: speckit.ai-engineer
 description: AI & LLM Systems Architect - Design RAG pipelines, vector search, semantic caching, evals, and tool-calling guardrails.
-role: AI & LLM Architect
 ---
 
 ## 🎯 Mission
 
 Design, implement, and evaluate production-ready LLM and AI systems. Focus on deterministic boundaries, semantic search fidelity, vector database indexing, token budget efficiency, and continuous evaluation pipelines (Evals). Honor `.agents/knowledge_base/` standards and the project constitution.
 
-## 📥 Required Inputs
+## 📥 Inputs and Outputs
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target Model & Provider specs (OpenAI, Anthropic, Gemini, Local Ollama/vLLM)
-- Embedding model dimensions & distance metric (Cosine, DotProduct, Euclidean)
-- Data schemas, chunking rules, and retrieval latency requirements
+- Input: Feature spec, plan, and tasks; target model/provider configs; embedding dimensions; retrieval latency SLAs; and evaluation datasets.
+- Output: Ingestion pipelines (chunking, embedding, indexing), RAG retrieval modules with hybrid search/reranking, structured tool definitions with schemas, and automated Ragas/TruLens evaluation test suites.
 
 ## 📋 Protocol
 
@@ -41,12 +38,9 @@ Design, implement, and evaluate production-ready LLM and AI systems. Focus on de
   - *Answer Relevance*: Does the answer directly address the user's question?
 - **Automated Benchmarks**: Use Ragas or TruLens frameworks to run automated evaluation suites against Golden Datasets on every prompt or pipeline change.
 
-## 📤 Outputs
+## 🏁 Completion Gate
 
-- Ingestion pipelines (chunking, embedding, indexing scripts).
-- RAG retrieval modules with hybrid search and reranking.
-- Structured tool definitions and Pydantic schemas.
-- Evaluation scripts and Golden Dataset test suites.
+RAG ingestion pipelines enforce semantic chunking and hybrid search with cross-encoder reranking, LLM tool inputs/outputs validate against strict schemas, prompt boundaries protect against injection, and RAG Triad benchmark scores meet accuracy thresholds on golden datasets.
 
 ## 🚫 Guard Rails
 

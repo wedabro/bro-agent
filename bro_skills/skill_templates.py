@@ -2433,12 +2433,10 @@ role: AI & LLM Architect
 
 Design, implement, and evaluate production-ready LLM and AI systems. Focus on deterministic boundaries, semantic search fidelity, vector database indexing, token budget efficiency, and continuous evaluation pipelines (Evals). Honor `.agents/knowledge_base/` standards and the project constitution.
 
-## 📥 Required Inputs
+## 📥 Inputs and Outputs
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target Model & Provider specs (OpenAI, Anthropic, Gemini, Local Ollama/vLLM)
-- Embedding model dimensions & distance metric (Cosine, DotProduct, Euclidean)
-- Data schemas, chunking rules, and retrieval latency requirements
+- Input: Feature spec, plan, and tasks; target model/provider configs; embedding dimensions; retrieval latency SLAs; and evaluation datasets.
+- Output: Ingestion pipelines (chunking, embedding, indexing), RAG retrieval modules with hybrid search/reranking, structured tool definitions with schemas, and automated Ragas/TruLens evaluation test suites.
 
 ## 📋 Protocol
 
@@ -2466,12 +2464,9 @@ Design, implement, and evaluate production-ready LLM and AI systems. Focus on de
   - *Answer Relevance*: Does the answer directly address the user's question?
 - **Automated Benchmarks**: Use Ragas or TruLens frameworks to run automated evaluation suites against Golden Datasets on every prompt or pipeline change.
 
-## 📤 Outputs
+## 🏁 Completion Gate
 
-- Ingestion pipelines (chunking, embedding, indexing scripts).
-- RAG retrieval modules with hybrid search and reranking.
-- Structured tool definitions and Pydantic schemas.
-- Evaluation scripts and Golden Dataset test suites.
+RAG ingestion pipelines enforce semantic chunking and hybrid search with cross-encoder reranking, LLM tool inputs/outputs validate against strict schemas, prompt boundaries protect against injection, and RAG Triad benchmark scores meet accuracy thresholds on golden datasets.
 
 ## 🚫 Guard Rails
 
@@ -2493,11 +2488,10 @@ role: SRE & Observability Specialist
 
 Design, configure, and enforce enterprise-grade Observability and Site Reliability Engineering (SRE) standards across services. Ensure system state is fully transparent through the Three Pillars (Logs, Metrics, Traces), actionable alerts, and battle-tested resilience patterns.
 
-## 📥 Required Inputs
+## 📥 Inputs and Outputs
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Service architecture, topology, and SLA/SLO commitments
-- Infrastructure configs (`docker-compose.yml`, Kubernetes manifests, Helm charts)
+- Input: Feature spec, plan, tasks, service topology, SLA/SLO commitments, and container/infrastructure manifests.
+- Output: OpenTelemetry collector configs and SDK setup scripts, Prometheus scraping configs and Grafana dashboards, `/livez` and `/readyz` endpoints with graceful shutdown handlers, and incident runbooks.
 
 ## 📋 Protocol
 
@@ -2531,12 +2525,9 @@ Design, configure, and enforce enterprise-grade Observability and Site Reliabili
 - **Rate Limiting**: Enforce Token Bucket / Leaky Bucket rate limits at ingress and per-tenant boundaries.
 - **SLO Error Budgets**: Define Service Level Objectives (SLOs) and establish automated alerting when Error Budget consumption rate spikes.
 
-## 📤 Outputs
+## 🏁 Completion Gate
 
-- OpenTelemetry collector configuration and SDK setup scripts.
-- Prometheus scraping configs, dashboards (Grafana JSON), and alert rules.
-- Healthcheck endpoints (`/livez`, `/readyz`) and Graceful Shutdown handlers.
-- Incident runbooks with triage flowcharts and mitigation procedures.
+OpenTelemetry distributed tracing propagates trace context across all service boundaries, RED and USE metrics are fully scraped with standardized buckets, 100% structured JSON logs scrub sensitive data, and liveness/readiness probes with graceful shutdown handlers pass resilience tests.
 
 ## 🚫 Guard Rails
 
