@@ -529,6 +529,8 @@ REPOSITORY_EXTENSION_SKILLS = (
     "penetration-testing-with-strix",
     "redesign-existing-projects",
     "stitch-design-taste",
+    "speckit.game-embedded",
+    "speckit.game-native-js",
 )
 
 
@@ -707,7 +709,16 @@ WORKFLOWS_REGISTRY = [
         "skills": ["speckit.specify", "speckit.plan", "speckit.tasks", "speckit.implement"],
     },
     {
-        "command": "speckit.gamedev",
+        "command": "speckit.game-embedded",
+        "description": "Embedded web game lifecycle",
+        "skills": ["speckit.game-embedded"],
+    },
+    {
+        "command": "speckit.game-native-js",
+        "description": "Native JS web game lifecycle",
+        "skills": ["speckit.game-native-js"],
+    },
+    {        "command": "speckit.gamedev",
         "description": "Game Development Full Lifecycle - GDD Core Loop, Game UI/UX, Audio, Save/Load, Engine Architecture, Steam/ASO Store Discovery",
         "skills": ["speckit.gamedev", "speckit.3d"],
     },
@@ -937,5 +948,6 @@ def get_workflows_for_project_type(project_type, attributes=None):
         result.append(w)
 
     return result
+
 
 
