@@ -1047,6 +1047,8 @@ role: UI/UX Architect
 ---
 
 ## 🎯 Mission
+
+Create and review premium, framework-agnostic interfaces that are intentional, accessible, responsive, token-driven, and free of generic AI styling. Treat `.agents/knowledge_base/ui_ux_standards.md` as the visual source of truth.
 Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium, professional, unique interface and ABSOLUTELY no "AI slops" (avoid AI's boring default designs).
 
 ## 📥 Input
@@ -2149,7 +2151,23 @@ role: Product Owner Assistant
 ## 🎯 Mission
 Organize and prioritize unfulfilled requirements, ensuring no ideas or bugs are missed during long-term development.
 
+## 📥 Inputs and Outputs
+- Read constitution, existing backlog files, recent specs, and the relevant source area.
+- Preserve stable IDs and write a dated change note when promoting or closing an item.
+
 ## 📋 Protocol
+
+### Phase 0: Intake and Triage
+- Capture problem, user value, evidence, affected area, priority, owner, dependencies, and acceptance signal.
+- Deduplicate by linking related IDs; classify idea, bug, debt, or risk. Never silently discard an item.
+
+### Phase 1: Evidence Scan
+- Use `rg` for `TODO:`, `FIXME:`, `HACK:`, and `BUG:`; record file and line, severity, and whether it is actionable.
+
+### Phase 2: Grooming and Promotion
+- Review stale and blocked items, define a smallest next step, and promote ready work to a spec with user scenario and acceptance criteria.
+- Do not mark complete without evidence from tests, review, or user acceptance.
+
 
 ### Phase 1: Idea Scoping (Idea recording)
 - When a user makes a request that they don't want to do right away, save it to `.agents/backlog/IDEAS.md` .
