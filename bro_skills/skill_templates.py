@@ -1784,6 +1784,165 @@ Read-only. Do not silently patch, delete data, invent CVEs, expose secret values
 """
 
 
+def skill_speckit_game_embedded():
+    return r"""
+---
+name: speckit.game-embedded
+description: Embedded Game & WASM Bridge Specialist - Unity WebGL, Godot 4 Web/WASM, PlayCanvas, 2-Way JS Bridge, COOP/COEP Headers, Brotli Streaming, and Shell UI Integration.
+---
+
+## 🎯 Mission
+
+Architect, optimize, and integrate embedded game engines (Unity WebGL, Godot 4 HTML5/WASM, PlayCanvas, Defold, or Iframe sandboxes) into modern Web Platforms (React, Next.js, Vue, Vanilla TS). Ensure seamless 2-way communication, optimal WASM loading performance, proper security headers for multi-threading, and responsive container scaling.
+
+## 📥 Required Inputs
+
+- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
+- Target Engine and export format (Unity WebGL, Godot 4 WASM, PlayCanvas, Custom Iframe)
+- 2-Way Communication Schema (Events, Payloads, Methods)
+- Target Platform requirements (Standalone Web, Telegram Mini App, Discord Activity, Mobile Web)
+
+## 📋 Protocol
+
+### 1. Two-Way Bridge Architecture (Web ⇋ Engine)
+- **Type-Safe Dispatcher**: Define strict TypeScript interfaces for all outbound actions and inbound events.
+- **Web ➔ Engine (Call into Game)**:
+  - *Unity*: Use `unityInstance.SendMessage(gameObjectName, methodName, jsonPayload)`.
+  - *Godot*: Use `JavaScriptBridge.eval()` or trigger registered callback handlers.
+  - *Iframe / Web Worker*: Use `window.postMessage` with strict `targetOrigin` verification (never use `*` in production).
+- **Engine ➔ Web (Game Events to Shell)**:
+  - *Unity*: Implement C# `.jslib` plugins calling global bridge functions: `window.dispatchGameEvent(eventName, data)`.
+  - *Godot*: Use `JavaScriptBridge.get_interface("window").dispatchGameEvent(eventName, data)`.
+- **Validation**: Validate all incoming event payloads using schemas (e.g. Zod) before updating Web state.
+
+### 2. Web Shell & Responsive Container Management
+- **Aspect Ratio Locking**: Wrap game canvas in a responsive container with aspect-ratio preservation (`16:9`, `4:3`, `9:16` for mobile vertical) using CSS Letterbox / Pillarbox.
+- **Orientation & Fullscreen**:
+  - Implement Fullscreen API handler with fallback for iOS Safari.
+  - Listen to `ScreenOrientation` change events; show rotate device overlay when orientation is incompatible.
+- **Focus & Input Trapping**:
+  - Automatically manage Canvas focus/blur to capture keyboard game inputs (Arrow keys, Spacebar) while preventing unwanted page scrolling.
+  - Release focus when user interacts with Web DOM overlays (modals, chat inputs).
+
+### 3. Loading, Preloading & Asset Streaming
+- **Granular Loading Screen**: Parse engine loading lifecycle hooks:
+  1. Engine Runtime Fetching (`.wasm`, `.framework.js`)
+  2. Asset Data Downloading (`.data`, `.pck`)
+  3. WASM Compilation & Instantiation
+  4. Game Scene Ready
+- **Persistent Caching**: Configure Service Worker or IndexedDB caching for large WASM blobs and asset packages to enable instant subsequent loads and offline play.
+
+### 4. Server & DevOps Infrastructure
+- **SharedArrayBuffer & Multi-Threading (COOP / COEP)**:
+  For Godot 4 / Unity multi-threaded builds, enforce HTTP response headers in Nginx/Caddy/Vite:
+  ```http
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  ```
+- **Compression**: Pre-compress build outputs (`.wasm`, `.data`, `.pck`) using **Brotli (`.br`)** and **Gzip (`.gz`)**, serving with proper `Content-Encoding` and `Content-Type: application/wasm`.
+
+### 5. Platform SDKs & Monetization Hooks
+- **Platform Integrations**:
+  - *Telegram Mini Apps*: Integrate `@twa-dev/sdk` (BackButton, MainButton, CloudStorage, HapticFeedback).
+  - *Discord Activities*: Integrate `@discord/embedded-app-sdk`.
+- **Monetization & Ads**: Implement interstitial / rewarded video ad lifecycle (pause game loop & audio during ad, resume on completion).
+
+## 📤 Outputs
+
+- TypeScript Bridge class (`GameBridge.ts`) with typed event bus.
+- Responsive Web Shell Component (`GameContainer.tsx` / `GameContainer.vue`).
+- Custom Loading Screen with accurate percentage tracking.
+- Web server configuration (Nginx / Docker / Vite headers for COOP/COEP and Brotli).
+- Platform SDK connector modules (Telegram, Discord, Web3).
+
+## 🚫 Guard Rails
+
+- FORBIDDEN: Using `postMessage('*')` without origin validation.
+- FORBIDDEN: Hardcoding asset paths or API endpoints inside game exports (must be injected via bridge or ENV query params).
+- FORBIDDEN: Omitting COOP/COEP headers when the engine requires `SharedArrayBuffer` (causes silent black screens or crashes).
+- FORBIDDEN: Leaving audio playing in background when user navigates away or tab is hidden (`document.hidden`).
+"""
+
+
+def skill_speckit_game_native_js():
+    return r"""
+---
+name: speckit.game-native-js
+description: Native Web Game Developer - Phaser 3, PixiJS, Three.js/R3F, Babylon.js, 60 FPS Fixed Timestep loop, Object Pooling (Zero-GC), Hybrid DOM HUD, and Web Audio API.
+---
+
+## 🎯 Mission
+
+Architect and build high-performance native JavaScript/TypeScript web games running at steady 60-144 FPS. Ensure instant loading (< 2s), zero Garbage Collection spikes via strict Object Pooling, data-driven game balance, hybrid Canvas + DOM HUD architectures, and multi-input responsiveness (touch, gamepad, keyboard).
+
+## 📥 Required Inputs
+
+- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
+- Target 2D/3D Engine (Phaser 3, PixiJS, Three.js / React Three Fiber, Babylon.js, Kaplay.js)
+- Core Gameplay Loop definition & Entity relationship model
+- Balancing parameters & Asset manifest (spritesheets, audio, fonts)
+
+## 📋 Protocol
+
+### 1. 60 FPS Fixed Game Loop & Timestep Management
+- **Decoupled Physics & Render**:
+  - Physics/Game State MUST update in a fixed timestep `FixedUpdate(fixedDelta)` (e.g. 50Hz / 20ms or 60Hz / 16.6ms).
+  - Rendering updates on every `requestAnimationFrame(time)` with state interpolation (`lerp`) to prevent jitter on high refresh rate monitors (120Hz/144Hz).
+- **Delta-Time Clamping**: Clamp maximum frame delta (e.g., `Math.min(dt, 0.1)`) to avoid physics tunneling or simulation explosions when tabs are backgrounded or during frame drops.
+
+### 2. Zero-Allocation in Hot Loops (Anti-GC Stutter)
+- **Object Pooling**: Pre-allocate and reuse memory pools for all ephemeral entities:
+  - Bullets / Projectiles
+  - Particle Emitters / Explosions
+  - Floating Damage Numbers / Combat Text
+  - Enemies & Spawners
+  *Rule*: NEVER call `new Object()`, `new Array()`, or allocate closures inside the main tick/update loop.
+- **Texture Atlases & SpriteSheets**: Combine individual sprites into unified texture atlases using TexturePacker to minimize WebGL batch draw calls.
+- **Spatial Partitioning**: Use Flat TypedArrays (`Float32Array`, `Int32Array`) with Grid or QuadTree indexing for broadphase collision detection.
+
+### 3. Data-Driven Game Design & Balancing
+- **Externalized Config**: All gameplay parameters (HP, Speed, Cooldown, Damage, Drop rates, Wave progression) MUST be defined in `src/config/balance/*.json` or CSV files.
+- **Type-Safe Validation**: Validate balance JSON files at build time / game boot using Zod or TypeScript schemas to catch missing stats or type mismatches immediately.
+
+### 4. Hybrid UI & Responsive Multi-Resolution
+- **Rendering Separation**:
+  - **Canvas / WebGL**: Dedicated exclusively to gameplay entities, map tiles, and in-world visual effects.
+  - **DOM / TailwindCSS Layer (HUD Overlay)**: Renders vector-sharp UI (Health bars, Skill hotbars, Inventory, Dialog boxes, Leaderboards, Settings).
+- **Viewport Scaling**: Configure logical virtual resolution (e.g. `1280x720` or `1920x1080`) with `Scale.FIT` / `Scale.ENVELOP` and auto-centering to support mobile portrait, landscape, and desktop ultrawide seamlessly.
+
+### 5. Web Audio API & Sound Bus Architecture
+- **Multi-Channel Sound Bus**:
+  ```
+  [AudioContext] ➔ [Master Gain] ┬➔ [BGM Gain]
+                                ├➔ [SFX Gain] (Spatial Audio / PannerNode)
+                                └➔ [UI Gain]
+  ```
+- **Autoplay Policy Handling**: Initialize `AudioContext` in a suspended state; automatically resume on the first user pointer/touch interaction (`pointerdown`).
+- **Audio Pooling**: Pre-instantiate sound instances to avoid latency and audio glitching during heavy combat SFX.
+
+### 6. Multi-Input Pipeline
+- **Input Abstraction Layer**: Map abstract actions (`MOVE_UP`, `MOVE_DOWN`, `PRIMARY_FIRE`, `DASH`, `PAUSE`) across:
+  - Keyboard & Mouse
+  - Virtual Touch Joystick / On-screen Action Buttons (Mobile)
+  - Gamepad API (Xbox / PlayStation controller with dynamic button glyphs)
+
+## 📤 Outputs
+
+- Core Game Engine initialization & Scene Manager (`src/game/`).
+- Fixed Timestep Game Loop & Object Pool Managers (`src/game/pools/`).
+- Data-driven balance configuration files (`src/config/balance/`).
+- Hybrid Canvas + React/DOM UI Overlay components.
+- Web Audio Manager with individual bus volume controls.
+
+## 🚫 Guard Rails
+
+- FORBIDDEN: Allocating new objects or arrays inside hot update loops (violates 60 FPS zero-allocation rule).
+- FORBIDDEN: Hardcoding combat stats, damage multipliers, or enemy attributes in game logic code.
+- FORBIDDEN: Triggering un-resumed Web Audio before user interaction (browser console error & silence).
+- FORBIDDEN: Using unclamped variable `dt` in physics calculation (leads to wall glitching & physics breaking).
+"""
+
+
 def skill_gamedev():
     return r"""---
 name: speckit.gamedev
