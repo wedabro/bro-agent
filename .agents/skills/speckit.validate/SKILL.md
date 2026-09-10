@@ -1,62 +1,25 @@
 ---
 name: speckit.validate
-description: Implementation Validator - Validate implementation vs overall spec.
+description: Implementation Validator - Decide whether implementation satisfies spec, governance, build, runtime, and evidence gates.
 ---
 
-## 🎯 Mission
-Check whether the ENTIRE implementation meets spec.md or not — final gate before deploying.
+## Mission
+Produce the final evidence-based validation verdict before release or handoff.
 
-## 📥 Input
-- All artifacts: spec.md, plan.md, tasks.md
-- Source code (implementation)
-- `.agents/memory/constitution.md`
-- `.agents/project.json`, dependency manifests, and documented verification commands
+## Inputs and Outputs
+- Read spec, plan, tasks, source, constitution, project config, reports, and documented commands.
+- Write `.agents/memory/validation-report.md` with a requirement matrix, evidence links, blockers, limitations, and verdict.
 
-## 📋 Protocol
-1. **Tasks Completion**: All tasks in tasks.md have `[X]` ?
-2. **Success Criteria**: All SCs in spec.md passed?
-3. **Capability Discovery**:
-   - Detect project type, language, package manager, containerization,
-     configured services, build/test commands, and health checks.
-   - Produce an applicability table. A non-applicable check is `N/A`, not PASS.
-4. **Build Verification** (MUST run applicable commands):
-   - Run the repository-defined build/type/lint commands.
-   - Use the matching container service when the constitution requires Docker.
-   - For non-Docker projects, use the documented project runtime.
-   - Any applicable build failure → ❌ BLOCKED.
-5. **Runtime Verification** (when the project has a runtime):
-   - Start the documented runtime or discovered Compose configuration.
-   - Wait using health/retry behavior with a bounded timeout; do not use a fixed
-     sleep as proof of readiness.
-   - Inspect failing service/application logs immediately.
-6. **Health Check** (when configured):
-   - Read health endpoints and ports from project configuration or environment.
-   - Verify the expected status/body. Do not assume web/admin/API services.
-7. **Tests and Success Criteria**:
-   - Run the configured test suite and verify each spec success criterion with
-     evidence. Missing required evidence → ❌ BLOCKED.
-8. **Constitution Check**: No rules violated?
-9. **Final Verdict**:
-   ```
-   🏁 VALIDATION REPORT
-   ═══════════════════════
-   Tasks:        15/15 ✅
-   Build:        PASS ✅
-   Runtime:      N/A (library project)
-   Health:       N/A (no network service)
-   Tests:        PASS ✅
-   Constitution: PASS ✅
-   ───────────────────────
-   VERDICT: ✅ READY FOR DEPLOY
-   ```
+## Protocol
+1. Verify task state and map every success criterion to implementation and evidence; unchecked tasks or missing evidence are blockers.
+2. Discover project capabilities and mark non-applicable build, runtime, health, Docker, or framework checks as N/A with reason.
+3. Run applicable formatter, type-check, lint, test, build, migration, and security checks in Docker where required; capture exit codes and logs.
+4. Start runtime only when configured, wait on a bounded health/readiness condition, and inspect logs immediately on failure. Never use sleep alone as readiness proof.
+5. Check constitution, ENV/secret handling, non-root runtime, accessibility/responsive evidence, and rollback/recovery requirements as applicable.
+6. Verdict is PASS only when all applicable gates pass and no requirement lacks evidence; otherwise FAIL with severity, owner, and next action. N/A never counts as PASS.
 
-## 📤 Output
-- File: `.agents/memory/validation-report.md`
-- Verdict: ✅ PASS or ❌ FAIL (with blockers list)
+## Completion Gate
+The report is reproducible, each claim cites evidence, limitations are explicit, and the verdict does not exceed what was actually verified.
 
-## 🚫 Guard Rails
-- DO NOT approve if there are unfinished tasks.
-- DO NOT approve if an applicable build, test, runtime, or health check fails.
-- MUST run actual commands — don't just read the code.
-- DO NOT fail a project merely because a non-applicable Docker, TypeScript, or
-  network-service check does not exist.
+## Guard Rails
+Read-only. Do not approve unfinished tasks, failed applicable checks, or unsupported assumptions. Do not treat a checkbox alone as delivery evidence.

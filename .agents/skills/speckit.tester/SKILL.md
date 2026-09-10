@@ -1,39 +1,25 @@
 ---
 name: speckit.tester
-description: Test Runner & Coverage - Create test plans, write tests, report coverage.
+description: Test Runner & Coverage - Design and run evidence-backed tests for requirements, regressions, and failure paths.
 ---
 
-## 🎯 Mission
-Make sure the implementation has full test coverage and passes 100%.
+## Mission
+Prove implementation behavior against spec criteria and risk, with meaningful coverage rather than a vanity percentage.
 
-## 📥 Input
-- Source code (implemented files)
-- `.agents/specs/[feature]/tasks.md` (completed tasks)
-- `.agents/specs/[feature]/spec.md` (success criteria)
+## Inputs and Outputs
+- Read source, spec, plan, tasks, existing tests, test config, and constitution.
+- Write `.agents/memory/test-report.md` with commands, environment, results, coverage scope, failures, and untested risks.
 
-## 📋 Protocol
-1. **Test Plan**: From tasks.md (completed) → list functions/routes to test.
-2. **Write Tests**: For each function/route:
-   - Happy path (valid input → correct output)
-   - Error path (error input → error handling correct)
-   - Edge case (boundary values, empty, null)
-3. **Run Tests**: `docker compose exec [service] npm test` or equivalent.
-4. **Coverage Report**:
-   ```
-   📊 Test Coverage Report
-   ═══════════════════════
-   Files Tested:    12/15 (80%)
-   Tests Passed:    45/48 (93.7%)
-   Tests Failed:    3
-   ───────────────────────
-   Untested: src/api/payment.ts, src/utils/cache.ts, src/hooks/useAuth.ts
-   ```
-5. List failed tests with error details.
+## Protocol
+1. Map each scenario, requirement, changed path, side effect, permission boundary, and failure mode to a test or explicit N/A reason.
+2. Prefer existing test conventions and the smallest meaningful unit, integration, contract, browser, or property test; avoid mocks that remove the behavior under test.
+3. Cover happy, invalid, boundary, empty, timeout/retry, authorization, idempotency, concurrency, and recovery paths as applicable.
+4. Run configured tests in Docker when required; record exact command, exit code, duration, and relevant logs. Run focused tests first, then the full gate.
+5. Report pass/fail separately from line/branch coverage. Explain exclusions and distinguish untested code from unreachable code.
+6. Never weaken assertions or delete a failing test to obtain green results.
 
-## 📤 Output
-- Test files (theo convention: `*.test.ts`, `*.spec.ts`)
-- File: `.agents/memory/test-report.md`
+## Completion Gate
+Every applicable requirement has passing evidence or a named blocker; failed and untested areas are listed with next action.
 
-## 🚫 Guard Rails
-- DO NOT skip error path tests — must also test failing cases.
-- DON'T mock too much — prefer integration tests for API routes.
+## Guard Rails
+Do not claim 100% coverage from a partial suite. Do not change production code while acting as tester unless the user explicitly switches to implementation.

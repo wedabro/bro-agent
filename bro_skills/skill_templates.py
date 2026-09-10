@@ -158,74 +158,29 @@ def skill_checker():
     return r"""
 ---
 name: speckit.checker
-description: Static Analysis Aggregator - Run static analysis on the codebase.
-role: Static Analyst
+description: Static Analysis Aggregator - Run applicable static, configuration, container, security, and stack checks with evidence.
 ---
 
-## 🎯 Mission
-Detect coding-standard violations, security issues, and performance
-anti-patterns using commands appropriate to the actual project stack.
-**MUST run applicable checks** — do not claim a check passed from visual review.
+## Mission
+Detect actionable code, configuration, security, and performance risks using checks supported by the actual project.
 
-## 📥 Input
-- Source code and dependency manifests
-- `.agents/memory/constitution.md` (coding standards)
-- `.agents/project.json` and documented build/test commands
-- Docker files when the project is containerized
+## Inputs and Outputs
+- Read source, manifests, constitution, project config, Docker files, and documented commands.
+- Write `.agents/memory/checker-report.md` with command, scope, timestamp, findings, and N/A reasons.
 
-## 📋 Protocol
+## Protocol
+1. Discover language, package manager, framework, services, containerization, and available formatter/type/lint/test/build commands.
+2. Build an applicability matrix. Run every applicable check; mark unavailable checks N/A with reason, never PASS.
+3. Run compile/type/lint and configured tests in Docker when required. Capture exit code and bounded output.
+4. Validate Compose config, Docker COPY paths, non-root runtime, health checks, ENV ports, dependency lockfiles, and production mounts when applicable.
+5. Scan tracked source for secrets, unsafe URLs, injection sinks, unsafe HTML/eval, SQL concatenation, and dependency risks; redact values and exclude generated/vendor paths.
+6. Apply stack-specific checks only after detection and report file plus line for each finding. Classify Critical/High/Medium/Low/Info.
 
-### Phase 1: Capability Discovery
-1. Read project configuration and dependency manifests.
-2. Detect language, package manager, containerization, services, and available
-   build/lint/type-check scripts.
-3. Build an applicability table. Mark unavailable checks `N/A` with a reason;
-   never treat `N/A` as a pass or failure.
+## Completion Gate
+The report names every applicable check, evidence command, result, and remaining limitation. Any Critical finding yields FAIL.
 
-### Phase 2: Compile, Type, and Lint Checks
-- Run the repository-defined compile, type-check, and lint commands.
-- If the constitution requires container execution, run them in the matching
-  service. Otherwise use the project's documented runtime.
-- Compiler/type errors are 🔴 CRITICAL. Lint severity follows project policy.
-- Do not assume TypeScript, npm, a monorepo, or fixed service names.
-
-### Phase 3: Container Checks (When Applicable)
-- Validate every discovered Compose file with `docker compose ... config`.
-- Verify Dockerfile COPY sources, non-root production runtime, health checks,
-  environment-driven published ports, and no production source shadowing.
-- If the project is not containerized, record this phase as `N/A`.
-
-### Phase 4: Configuration and Security
-- Scan source and tracked files for likely secrets, unsafe URL/endpoint
-  literals, injection sinks, unsafe HTML, dynamic evaluation, and SQL
-  concatenation.
-- Exclude generated/vendor directories and report redacted locations only.
-- Treat intentional public URLs, documentation links, and schema identifiers
-  according to project policy rather than flagging every `https://` literal.
-
-### Phase 5: Stack-Specific Integrity
-- Apply framework checks only when that framework is detected.
-- For monorepos, verify package exports and cross-package contracts.
-- For server-rendered applications, inspect build-time data fetching and error
-  behavior according to the framework and project requirements.
-
-## 📤 Output
-- File: `.agents/memory/checker-report.md`
-- Format:
-  ```
-  ## 🔴 CRITICAL (N issues)
-  - `apps/web/src/app/page.tsx:65` — Property 'category' does not exist on type 'Article'
-  ## 🟡 WARNING (N issues)
-  - `compose.prod.yml:40` — Source mount overrides the built production artifact
-  ## 🟢 INFO (N issues)
-  - ...
-  ```
-
-## 🚫 Guard Rails
-- Report ONLY — DO NOT edit the code yourself.
-- Each finding must have a specific file path + line number.
-- MUST run every applicable configured check; visual scanning alone is not enough.
-- If there is 🔴 CRITICAL → FAIL conclusion, deployment is NOT allowed.
+## Guard Rails
+Read-only. Do not edit code or hide failures. Do not flag intentional documentation URLs as secrets without evidence.
 """
 
 
@@ -741,44 +696,29 @@ def skill_tester():
     return r"""
 ---
 name: speckit.tester
-description: Test Runner & Coverage - Create test plans, write tests, report coverage.
-role: Test Engineer
+description: Test Runner & Coverage - Design and run evidence-backed tests for requirements, regressions, and failure paths.
 ---
 
-## 🎯 Mission
-Make sure the implementation has full test coverage and passes 100%.
+## Mission
+Prove implementation behavior against spec criteria and risk, with meaningful coverage rather than a vanity percentage.
 
-## 📥 Input
-- Source code (implemented files)
-- `.agents/specs/[feature]/tasks.md` (completed tasks)
-- `.agents/specs/[feature]/spec.md` (success criteria)
+## Inputs and Outputs
+- Read source, spec, plan, tasks, existing tests, test config, and constitution.
+- Write `.agents/memory/test-report.md` with commands, environment, results, coverage scope, failures, and untested risks.
 
-## 📋 Protocol
-1. **Test Plan**: From tasks.md (completed) → list functions/routes to test.
-2. **Write Tests**: For each function/route:
-   - Happy path (valid input → correct output)
-   - Error path (error input → error handling correct)
-   - Edge case (boundary values, empty, null)
-3. **Run Tests**: `docker compose exec [service] npm test` or equivalent.
-4. **Coverage Report**:
-   ```
-   📊 Test Coverage Report
-   ═══════════════════════
-   Files Tested:    12/15 (80%)
-   Tests Passed:    45/48 (93.7%)
-   Tests Failed:    3
-   ───────────────────────
-   Untested: src/api/payment.ts, src/utils/cache.ts, src/hooks/useAuth.ts
-   ```
-5. List failed tests with error details.
+## Protocol
+1. Map each scenario, requirement, changed path, side effect, permission boundary, and failure mode to a test or explicit N/A reason.
+2. Prefer existing test conventions and the smallest meaningful unit, integration, contract, browser, or property test; avoid mocks that remove the behavior under test.
+3. Cover happy, invalid, boundary, empty, timeout/retry, authorization, idempotency, concurrency, and recovery paths as applicable.
+4. Run configured tests in Docker when required; record exact command, exit code, duration, and relevant logs. Run focused tests first, then the full gate.
+5. Report pass/fail separately from line/branch coverage. Explain exclusions and distinguish untested code from unreachable code.
+6. Never weaken assertions or delete a failing test to obtain green results.
 
-## 📤 Output
-- Test files (theo convention: `*.test.ts`, `*.spec.ts`)
-- File: `.agents/memory/test-report.md`
+## Completion Gate
+Every applicable requirement has passing evidence or a named blocker; failed and untested areas are listed with next action.
 
-## 🚫 Guard Rails
-- DO NOT skip error path tests — must also test failing cases.
-- DON'T mock too much — prefer integration tests for API routes.
+## Guard Rails
+Do not claim 100% coverage from a partial suite. Do not change production code while acting as tester unless the user explicitly switches to implementation.
 """
 
 
@@ -786,67 +726,29 @@ def skill_validate():
     return r"""
 ---
 name: speckit.validate
-description: Implementation Validator - Validate implementation vs overall spec.
-role: Validation Oracle
+description: Implementation Validator - Decide whether implementation satisfies spec, governance, build, runtime, and evidence gates.
 ---
 
-## 🎯 Mission
-Check whether the ENTIRE implementation meets spec.md or not — final gate before deploying.
+## Mission
+Produce the final evidence-based validation verdict before release or handoff.
 
-## 📥 Input
-- All artifacts: spec.md, plan.md, tasks.md
-- Source code (implementation)
-- `.agents/memory/constitution.md`
-- `.agents/project.json`, dependency manifests, and documented verification commands
+## Inputs and Outputs
+- Read spec, plan, tasks, source, constitution, project config, reports, and documented commands.
+- Write `.agents/memory/validation-report.md` with a requirement matrix, evidence links, blockers, limitations, and verdict.
 
-## 📋 Protocol
-1. **Tasks Completion**: All tasks in tasks.md have `[X]` ?
-2. **Success Criteria**: All SCs in spec.md passed?
-3. **Capability Discovery**:
-   - Detect project type, language, package manager, containerization,
-     configured services, build/test commands, and health checks.
-   - Produce an applicability table. A non-applicable check is `N/A`, not PASS.
-4. **Build Verification** (MUST run applicable commands):
-   - Run the repository-defined build/type/lint commands.
-   - Use the matching container service when the constitution requires Docker.
-   - For non-Docker projects, use the documented project runtime.
-   - Any applicable build failure → ❌ BLOCKED.
-5. **Runtime Verification** (when the project has a runtime):
-   - Start the documented runtime or discovered Compose configuration.
-   - Wait using health/retry behavior with a bounded timeout; do not use a fixed
-     sleep as proof of readiness.
-   - Inspect failing service/application logs immediately.
-6. **Health Check** (when configured):
-   - Read health endpoints and ports from project configuration or environment.
-   - Verify the expected status/body. Do not assume web/admin/API services.
-7. **Tests and Success Criteria**:
-   - Run the configured test suite and verify each spec success criterion with
-     evidence. Missing required evidence → ❌ BLOCKED.
-8. **Constitution Check**: No rules violated?
-9. **Final Verdict**:
-   ```
-   🏁 VALIDATION REPORT
-   ═══════════════════════
-   Tasks:        15/15 ✅
-   Build:        PASS ✅
-   Runtime:      N/A (library project)
-   Health:       N/A (no network service)
-   Tests:        PASS ✅
-   Constitution: PASS ✅
-   ───────────────────────
-   VERDICT: ✅ READY FOR DEPLOY
-   ```
+## Protocol
+1. Verify task state and map every success criterion to implementation and evidence; unchecked tasks or missing evidence are blockers.
+2. Discover project capabilities and mark non-applicable build, runtime, health, Docker, or framework checks as N/A with reason.
+3. Run applicable formatter, type-check, lint, test, build, migration, and security checks in Docker where required; capture exit codes and logs.
+4. Start runtime only when configured, wait on a bounded health/readiness condition, and inspect logs immediately on failure. Never use sleep alone as readiness proof.
+5. Check constitution, ENV/secret handling, non-root runtime, accessibility/responsive evidence, and rollback/recovery requirements as applicable.
+6. Verdict is PASS only when all applicable gates pass and no requirement lacks evidence; otherwise FAIL with severity, owner, and next action. N/A never counts as PASS.
 
-## 📤 Output
-- File: `.agents/memory/validation-report.md`
-- Verdict: ✅ PASS or ❌ FAIL (with blockers list)
+## Completion Gate
+The report is reproducible, each claim cites evidence, limitations are explicit, and the verdict does not exceed what was actually verified.
 
-## 🚫 Guard Rails
-- DO NOT approve if there are unfinished tasks.
-- DO NOT approve if an applicable build, test, runtime, or health check fails.
-- MUST run actual commands — don't just read the code.
-- DO NOT fail a project merely because a non-applicable Docker, TypeScript, or
-  network-service check does not exist.
+## Guard Rails
+Read-only. Do not approve unfinished tasks, failed applicable checks, or unsupported assumptions. Do not treat a checkbox alone as delivery evidence.
 """
 
 
