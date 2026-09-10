@@ -234,6 +234,23 @@ def test_frontend_policy_enforces_systemic_reuse_and_shared_tokens():
         assert "## 📱 Responsive System" in content
 
 
+def test_uiux_policy_enforces_pro_max_and_browser_verification():
+    uiux_sources = (
+        (REPO_ROOT / ".agents/skills/speckit.uiux/SKILL.md").read_text(
+            encoding="utf-8"
+        ),
+        SKILL_TEMPLATE_MAP["speckit.uiux"](),
+    )
+    for content in uiux_sources:
+        assert "Phase 0: Design Brief and Preflight" in content
+        assert "DESIGN_VARIANCE" in content
+        assert "Main Layout Protection" in content
+        assert "i18n Strict Protocol" in content
+        assert "Browser Verification and Visual Audit" in content
+        assert "Skeleton Loading 1:1" in content
+        assert "## 🏁 Completion Gate" in content
+
+
 def test_backend_policy_enforces_contract_safety_and_operational_reliability():
     backend_sources = (
         (REPO_ROOT / ".agents/skills/speckit.backend/SKILL.md").read_text(

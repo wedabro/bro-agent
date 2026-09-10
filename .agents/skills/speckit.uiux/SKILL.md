@@ -8,10 +8,9 @@ description: UI/UX Architect - Definition of Design System Anti-Slop, UI Compone
 Create and review premium, framework-agnostic interfaces that are intentional, accessible, responsive, token-driven, and free of generic AI styling. Treat `.agents/knowledge_base/ui_ux_standards.md` as the visual source of truth.
 Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium, professional, unique interface and ABSOLUTELY no "AI slops" (avoid AI's boring default designs).
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md` (contains User Scenarios)
-- `.agents/memory/constitution.md` (tech stack constraints)
-- Brand guidelines (if any)
+## 📥 Inputs and Outputs
+- Input: `.agents/specs/[feature]/spec.md` (contains User Scenarios), `.agents/memory/constitution.md` (tech stack constraints), and brand guidelines.
+- Output: `.agents/knowledge_base/ui_ux_standards.md`, component design tokens, and `.agents/specs/[feature]/ui-specs.md`.
 
 ## 📋 Protocol
 
@@ -32,7 +31,7 @@ Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium,
 - ALWAYS prefer existing framework/theme classes (`p-4`, `text-lg`,
   `rounded-md`) over arbitrary values so every screen uses the same scale.
 - Use `gap-4` as the primary gap. Use `gap-2` only for tightly related controls
-  and `gap-6`/`gap-8` only for clear hierarchy boundaries.
+  and `gap-6`/`gap-8` only when a larger hierarchy boundary clearly requires it.
 - Fixed-pixel values are limited to hairline borders, blur/shadow tuning, and
   very small precision radii. Repeated exceptions become named theme tokens.
 - Limit Hero's top padding (max `pt-24` ). Hero maximum 2 subject lines.
@@ -51,7 +50,7 @@ Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium,
 - **Cards**: Limit dark shadows on light backgrounds. Do not nest cards within cards.
 - **Forms**: Label on input, do not use placeholder instead of label.
 
-### Phase 4: Browser Verification and Completion Gate
+### Phase 4: Browser Verification and Visual Audit
 - When a browser is available, run the app in Docker, exercise primary flows at mobile and desktop widths, capture screenshots for initial, interaction, and failure states, log mismatches with selector, expected behavior, and severity, then repeat the same flow after fixes.
 - Verify shell integrity, token reuse, i18n, keyboard/focus, contrast, responsive states, loading/error recovery, and reduced motion. Run project checks in Docker.
 
@@ -61,9 +60,8 @@ Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium,
   - Bắt buộc áp dụng Skeleton Loading 1:1 với cấu trúc thực tế cho mọi component có tải dữ liệu bất đồng bộ. Nghiêm cấm dùng spinner quay tròn generic hoặc text loading thô sơ.
   - Tactile feedback using a built-in utility such as `active:scale-95`.
 
-## 📤 Output
-- File: `.agents/knowledge_base/ui_ux_standards.md`
-- File: `.agents/specs/[feature]/ui-specs.md` (for each feature)
+## 🏁 Completion Gate
+Shared shell layout remains intact without unapproved modifications, all styling relies on design tokens with zero arbitrary pixel classes, components enforce strict separation from page containers, 100% of UI strings are localized via i18n JSON catalogs, asynchronous components feature 1:1 skeleton loading, and browser verification passes WCAG AA and responsive checks.
 
 ## 🚫 Guard Rails
 - FORBIDDEN: Modifying the main page layout shell without asking and getting explicit user approval.
@@ -79,4 +77,3 @@ Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium,
 - MANDATORY: Declare 100% UI texts in separate JSON files per module & common (`locales/{lang}/common.json` & `locales/{lang}/{module}.json`).
 - FORBIDDEN: Hardcode string literals in UI or mix languages (English & Vietnamese) on the same interface.
 - MANDATORY Mobile-first design priority.
-
