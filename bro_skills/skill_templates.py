@@ -1056,7 +1056,10 @@ Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium,
 
 ## 📋 Protocol
 
-### Phase 0: Brief Inference (Read the Room)
+### Phase 0: Design Brief and Preflight
+- Identify audience, page family, task hierarchy, content density, platform, and responsive states. Set `DESIGN_VARIANCE`, `MOTION_INTENSITY`, and `VISUAL_DENSITY` from 1–10 with a rationale.
+- Inspect shared shell and primitives before proposing UI. Record reusable components, token source, data boundary, and all states.
+- Read global spacing, grid, typography, color, motion, and accessibility rules before changing a screen. Protect the shared shell; request approval first.
 - Analyze projects (SaaS, portfolio, public-sector) to shape vibe.
 - Define 3 parameters: `DESIGN_VARIANCE` (1-10), `MOTION_INTENSITY` (1-10), `VISUAL_DENSITY` (1-10).
 
@@ -1089,7 +1092,11 @@ Set up and manage "Pro Max" UI/UX standards for the project, ensuring a premium,
 - **Cards**: Limit dark shadows on light backgrounds. Do not nest cards within cards.
 - **Forms**: Label on input, do not use placeholder instead of label.
 
-### Phase 4: Rich Aesthetics Directive
+### Phase 4: Browser Verification and Completion Gate
+- When a browser is available, run the app in Docker, exercise primary flows at mobile and desktop widths, capture screenshots for initial, interaction, and failure states, log mismatches with selector, expected behavior, and severity, then repeat the same flow after fixes.
+- Verify shell integrity, token reuse, i18n, keyboard/focus, contrast, responsive states, loading/error recovery, and reduced motion. Run project checks in Docker.
+
+### Phase 5: Rich Aesthetics Directive
 - Avoid cheap AI gradients. Use realistic Glassmorphism (backdrop-filter + 1px inner border) if the vibe fits.
 - Interactive States & Skeleton Loading:
   - Bắt buộc áp dụng Skeleton Loading 1:1 với cấu trúc thực tế cho mọi component có tải dữ liệu bất đồng bộ. Nghiêm cấm dùng spinner quay tròn generic hoặc text loading thô sơ.
@@ -3389,5 +3396,4 @@ SKILL_TEMPLATE_MAP = {
     "conductor-implement": skill_conductor_implement,
     "ponytail": skill_ponytail,
 }
-
 
