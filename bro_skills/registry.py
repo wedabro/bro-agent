@@ -410,7 +410,18 @@ SKILLS_REGISTRY = [
         "role": "Data Engineer",
         "project_types": "builder",
     },
+       {
+        "name": "speckit.game-embedded",
+        "role": "Embedded Game Engineer",
+        "description": "Embedded web game lifecycle, WASM bridge, responsive shell, and browser verification.",
+        "project_types": "builder",
+    },
     {
+        "name": "speckit.game-native-js",
+        "role": "Native Web Game Engineer",
+        "description": "Native JS/TS game loop, pooling, canvas HUD, input, audio, and profiling.",
+        "project_types": "builder",
+    }, {
         "name": "speckit.gamedev",
         "description": "Game Developer & Architect - Full-lifecycle game development (engine, GDD core loop, ECS, Game UI/UX, Audio, Save/Load, Netcode, Steam/ASO store optimization).",
         "role": "Game Developer & Systems Architect",
@@ -948,6 +959,7 @@ def get_workflows_for_project_type(project_type, attributes=None):
         result.append(w)
 
     return result
+
 
 
 
