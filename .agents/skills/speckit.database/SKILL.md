@@ -10,6 +10,11 @@ Use `.agents/knowledge_base/data_schema.md`, the feature plan, and the project
 constitution. Coordinate with `speckit.backend` for transaction ownership,
 `speckit.security` for sensitive data, and `speckit.devops` for runtime setup.
 
+## Inputs and Outputs
+
+- Input: `.agents/knowledge_base/data_schema.md`, feature plan, constitution constraints, RPO/RTO requirements, and access patterns.
+- Output: Schema/ERD, constraints, index rationale, migration/recovery plan, RPO/RTO verification evidence, and capacity limits.
+
 ## Protocol
 
 ### 0. Preflight
@@ -68,12 +73,9 @@ constitution. Coordinate with `speckit.backend` for transaction ownership,
   queries, locks, long transactions, disk/WAL pressure, IOPS, and capacity.
   Maintain executable incident, restore, and change runbooks.
 
-## Outputs
+## Completion Gate
 
-- Schema/ERD, constraints, index rationale, migration/recovery plan, and query
-  evidence where relevant.
-- RPO/RTO decision, backup/restore verification evidence, capacity limits, and
-  a rollback or forward-recovery procedure for significant changes.
+Data models are normalized with explicit constraints and indexes, migrations include verified forward/rollback paths, backup/restore procedures satisfy agreed RPO/RTO targets, and zero destructive actions run without tested failover safety.
 
 ## Guard Rails
 

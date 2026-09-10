@@ -10,12 +10,10 @@ and safe under failure. Use this skill for authentication and authorization
 architecture; use `speckit.security` to audit the completed implementation and
 `speckit.backend` to implement service boundaries.
 
-## Required Inputs
+## Inputs and Outputs
 
-- Actors, roles/permissions, tenancy, data sensitivity, regulatory constraints,
-  supported clients, recovery needs, and existing identity provider contracts.
-- The feature spec, threat model, session/token storage constraints, and user
-  lifecycle requirements (join, change role, disable, recover, delete).
+- Input: Actors, roles/permissions, tenancy, data sensitivity, regulatory constraints, supported clients, session/token storage rules, and lifecycle requirements.
+- Output: Identity decision record, actor/permission matrix, flow diagrams, claim and session contract, lifecycle rules, audit event list, and test plan.
 
 ## Protocol
 
@@ -73,10 +71,9 @@ architecture; use `speckit.security` to audit the completed implementation and
   recovery, disabled account, privilege change, IDOR, role/tenant boundaries,
   IdP failure, and provisioning retry paths. Review with `speckit.security`.
 
-## Outputs
+## Completion Gate
 
-- Identity decision record, actor/permission matrix, flow diagrams, claim and
-  session contract, lifecycle rules, audit event list, and test plan.
+Identity flows follow official OIDC/OAuth 2.0 standards, session management enforces strict rotation/invalidation, server-side authorization verifies tenant and ownership boundaries on every sensitive call, and all lifecycle events are audited.
 
 ## Guard Rails
 

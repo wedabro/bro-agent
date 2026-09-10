@@ -1136,6 +1136,11 @@ Use `.agents/knowledge_base/data_schema.md`, the feature plan, and the project
 constitution. Coordinate with `speckit.backend` for transaction ownership,
 `speckit.security` for sensitive data, and `speckit.devops` for runtime setup.
 
+## Inputs and Outputs
+
+- Input: `.agents/knowledge_base/data_schema.md`, feature plan, constitution constraints, RPO/RTO requirements, and access patterns.
+- Output: Schema/ERD, constraints, index rationale, migration/recovery plan, RPO/RTO verification evidence, and capacity limits.
+
 ## Protocol
 
 ### 0. Preflight
@@ -1194,12 +1199,9 @@ constitution. Coordinate with `speckit.backend` for transaction ownership,
   queries, locks, long transactions, disk/WAL pressure, IOPS, and capacity.
   Maintain executable incident, restore, and change runbooks.
 
-## Outputs
+## Completion Gate
 
-- Schema/ERD, constraints, index rationale, migration/recovery plan, and query
-  evidence where relevant.
-- RPO/RTO decision, backup/restore verification evidence, capacity limits, and
-  a rollback or forward-recovery procedure for significant changes.
+Data models are normalized with explicit constraints and indexes, migrations include verified forward/rollback paths, backup/restore procedures satisfy agreed RPO/RTO targets, and zero destructive actions run without tested failover safety.
 
 ## Guard Rails
 
@@ -1227,12 +1229,10 @@ and safe under failure. Use this skill for authentication and authorization
 architecture; use `speckit.security` to audit the completed implementation and
 `speckit.backend` to implement service boundaries.
 
-## Required Inputs
+## Inputs and Outputs
 
-- Actors, roles/permissions, tenancy, data sensitivity, regulatory constraints,
-  supported clients, recovery needs, and existing identity provider contracts.
-- The feature spec, threat model, session/token storage constraints, and user
-  lifecycle requirements (join, change role, disable, recover, delete).
+- Input: Actors, roles/permissions, tenancy, data sensitivity, regulatory constraints, supported clients, session/token storage rules, and lifecycle requirements.
+- Output: Identity decision record, actor/permission matrix, flow diagrams, claim and session contract, lifecycle rules, audit event list, and test plan.
 
 ## Protocol
 
@@ -1290,10 +1290,9 @@ architecture; use `speckit.security` to audit the completed implementation and
   recovery, disabled account, privilege change, IDOR, role/tenant boundaries,
   IdP failure, and provisioning retry paths. Review with `speckit.security`.
 
-## Outputs
+## Completion Gate
 
-- Identity decision record, actor/permission matrix, flow diagrams, claim and
-  session contract, lifecycle rules, audit event list, and test plan.
+Identity flows follow official OIDC/OAuth 2.0 standards, session management enforces strict rotation/invalidation, server-side authorization verifies tenant and ownership boundaries on every sensitive call, and all lifecycle events are audited.
 
 ## Guard Rails
 
