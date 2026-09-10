@@ -2549,11 +2549,10 @@ role: Realtime & Event Engineer
 
 Design and implement ultra-reliable real-time communications and event-driven distributed architectures. Ensure zero message loss, strictly managed connection states, idempotent consumers, and resilient reconnection strategies across WebSockets, SSE, and Message Brokers.
 
-## 📥 Required Inputs
+## 📥 Inputs and Outputs
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target transport (WebSocket, Server-Sent Events, Webhooks, Message Broker)
-- Event schemas, ordering guarantees, and throughput requirements
+- Input: Feature spec, plan, tasks, target transport (WebSocket, SSE, Webhooks, Message Broker), event schemas, and ordering guarantees.
+- Output: WebSocket gateway with Redis adapter config, SSE stream handlers with `Last-Event-ID` recovery, Transactional Outbox schema and worker daemon, and idempotent consumers with DLQ handling.
 
 ## 📋 Protocol
 
@@ -2580,12 +2579,9 @@ Design and implement ultra-reliable real-time communications and event-driven di
 - **Retry with Backoff**: Failed message processing retries with progressive delay (e.g., 5s, 30s, 5m).
 - **Dead Letter Queue (DLQ)**: After maximum retry attempts (e.g. 5 failures), route the poisoned message to a DLQ and trigger an SRE alert. Never discard unprocessable messages silently.
 
-## 📤 Outputs
+## 🏁 Completion Gate
 
-- WebSocket gateway & Redis adapter configuration.
-- SSE stream handlers with `Last-Event-ID` recovery.
-- Transactional Outbox schema, worker daemon, and publisher services.
-- Idempotent consumer workers with DLQ handling.
+WebSocket connection lifecycle maintains heartbeats and client jitter reconnection, SSE supports uninterrupted stream resumption via `Last-Event-ID`, state mutations and outbox events execute within the same DB transaction, and consumers enforce idempotent deduplication with active DLQ routing.
 
 ## 🚫 Guard Rails
 
@@ -2607,11 +2603,10 @@ role: FinTech & Payment Engineer
 
 Architect and build zero-defect financial, payment, and ledger systems. Enforce absolute data integrity, strict idempotency, cryptographic signature verification, double-entry bookkeeping, and full compliance with PCI-DSS guidelines.
 
-## 📥 Required Inputs
+## 📥 Inputs and Outputs
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target payment gateways (Stripe, PayPal, ZaloPay, MoMo, VNPay, Bank Transfer)
-- Currency, fee structures, refund policies, and regulatory requirements
+- Input: Feature spec, plan, tasks, payment gateway specs (Stripe, ZaloPay, VNPay), currency precision rules, refund policies, and regulatory requirements.
+- Output: Payment gateway adapters, RFC 8935 idempotency middleware with Redis locking, raw-body HMAC SHA-256 webhook handlers, and double-entry bookkeeping ledger schema.
 
 ## 📋 Protocol
 
@@ -2646,12 +2641,9 @@ Architect and build zero-defect financial, payment, and ledger systems. Enforce 
 ```
 - Every state transition must be atomic, recorded in an audit trail table with timestamp, actor, and reason.
 
-## 📤 Outputs
+## 🏁 Completion Gate
 
-- Payment gateway integration adapters (Stripe, ZaloPay, VNPay).
-- RFC 8935 Idempotency middleware with Redis locking.
-- Raw-body Webhook signature verification handlers.
-- Double-entry ledger database schema, constraints, and audit trail tables.
+Monetary amounts strictly reject floating-point representations, mutating requests enforce RFC 8935 idempotency keys with distributed locks, inbound webhooks cryptographically verify HMAC SHA-256 signatures against raw request bytes, and ledger journal entries remain immutable and strictly balanced ($\sum \text{Debit} = \sum \text{Credit}$).
 
 ## 🚫 Guard Rails
 

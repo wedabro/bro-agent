@@ -8,11 +8,10 @@ role: FinTech & Payment Engineer
 
 Architect and build zero-defect financial, payment, and ledger systems. Enforce absolute data integrity, strict idempotency, cryptographic signature verification, double-entry bookkeeping, and full compliance with PCI-DSS guidelines.
 
-## 📥 Required Inputs
+## 📥 Inputs and Outputs
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target payment gateways (Stripe, PayPal, ZaloPay, MoMo, VNPay, Bank Transfer)
-- Currency, fee structures, refund policies, and regulatory requirements
+- Input: Feature spec, plan, tasks, payment gateway specs (Stripe, ZaloPay, VNPay), currency precision rules, refund policies, and regulatory requirements.
+- Output: Payment gateway adapters, RFC 8935 idempotency middleware with Redis locking, raw-body HMAC SHA-256 webhook handlers, and double-entry bookkeeping ledger schema.
 
 ## 📋 Protocol
 
@@ -47,12 +46,9 @@ Architect and build zero-defect financial, payment, and ledger systems. Enforce 
 ```
 - Every state transition must be atomic, recorded in an audit trail table with timestamp, actor, and reason.
 
-## 📤 Outputs
+## 🏁 Completion Gate
 
-- Payment gateway integration adapters (Stripe, ZaloPay, VNPay).
-- RFC 8935 Idempotency middleware with Redis locking.
-- Raw-body Webhook signature verification handlers.
-- Double-entry ledger database schema, constraints, and audit trail tables.
+Monetary amounts strictly reject floating-point representations, mutating requests enforce RFC 8935 idempotency keys with distributed locks, inbound webhooks cryptographically verify HMAC SHA-256 signatures against raw request bytes, and ledger journal entries remain immutable and strictly balanced ($\sum \text{Debit} = \sum \text{Credit}$).
 
 ## 🚫 Guard Rails
 
