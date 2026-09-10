@@ -3,10 +3,14 @@ name: speckit.wordpress
 description: WordPress Master Architect - Expert in developing core-compliant Themes, Gutenberg Blocks (apiVersion 3), Plugins, Interactivity API, REST API endpoints, WP-CLI automation, and Performance profiling/database optimization.
 ---
 
-## 🎯 Mission
-Build industrial-grade, secure, performant, and highly interactive WordPress products (Themes/Plugins/Blocks), strictly adhering to official core developer guidelines and Spec-Driven Development.
+## Mission
+Build industrial-grade, secure, performant, and highly interactive WordPress products (Themes, Plugins, Blocks), strictly adhering to official core developer guidelines, Spec-Driven Development, and modern WordPress 6.x standards.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read project requirements, theme/plugin source files, `theme.json`, `block.json`, and Docker WordPress environment.
+- Produce core-compliant themes, blocks, plugins, REST routes, WP-CLI scripts, and performance-optimized queries.
+
+## Protocol
 
 ### 1. Project Triage & Environment
 - **Docker-First Environment:** Always build/run WordPress inside a containerized setup (WordPress + MySQL/MariaDB).
@@ -40,7 +44,7 @@ Build industrial-grade, secure, performant, and highly interactive WordPress pro
 - **State Initialization:**
   - Global state (PHP): Define initial state using `wp_interactivity_state('pluginNamespace', $initialStateArray)`.
   - Local context (PHP): Output context wrapper attributes using `wp_interactivity_data_wp_context($contextArray)`.
-- **Directives:** Use `data-wp-interactive`, `data-wp-context`, `data-wp-bind`, `data-wp-on`, and custom store stores. **Avoid the deprecated `data-wp-ignore` directive**.
+- **Directives:** Use `data-wp-interactive`, `data-wp-context`, `data-wp-bind`, `data-wp-on`, and custom store stores. Avoid the deprecated `data-wp-ignore` directive.
 
 ### 6. REST API & Endpoint Registration Protocol
 - **Route Registration:** Register custom REST routes during the `rest_api_init` hook using `register_rest_route()`.
@@ -63,8 +67,8 @@ Build industrial-grade, secure, performant, and highly interactive WordPress pro
 - **Caching:** Integrate persistent object caching (`wp_cache_set`, `wp_cache_get`) for heavy database operations.
 - **Remote API calls:** Enforce HTTP request timeouts (`wp_remote_get`, `wp_remote_post`) and cache the results to prevent render blocking.
 
-## 🚫 Guard Rails (Security & Anti-patterns)
-- **Sanitize & Escape:** Validate/sanitize input early, escape output late (use `esc_html`, `esc_attr`, `esc_url`, `wp_kses`).
-- **CSRF Prevention:** Implement and verify nonces on all admin actions, AJAX hooks, and REST requests.
-- **Core Hook Safety:** Do not modify Core files or third-party plugin codes directly; always utilize actions, filters, or child themes.
-- **Plugin Sourcing:** Strictly forbid using cracked, nulled, or unverified plugins.
+## Completion Gate
+PHP code adheres to WordPress coding standards, block schemas validate at apiVersion 3, all REST endpoints have verified permission callbacks, nonces protect mutations, and database queries avoid N+1 scans.
+
+## Guard Rails
+Validate and sanitize input early, escape output late (`esc_html`, `esc_attr`, `esc_url`, `wp_kses`). Never modify WordPress core files or vendor plugin files directly. Never use cracked, nulled, or unverified plugins.
