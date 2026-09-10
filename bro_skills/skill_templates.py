@@ -129,39 +129,28 @@ def skill_analyze():
     return r"""
 ---
 name: speckit.analyze
-description: Consistency Checker - Analyze consistency between spec, plan, tasks.
-role: Consistency Analyst
+description: Consistency Checker - Audit spec, plan, tasks, constitution, and evidence for gaps and conflicts.
 ---
 
-## 🎯 Mission
-Make sure spec.md, plan.md, tasks.md do not conflict and cover all requirements.
+## Mission
+Produce a reproducible, read-only consistency audit before implementation.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
-- `.agents/specs/[feature]/plan.md`
-- `.agents/specs/[feature]/tasks.md`
+## Inputs and Outputs
+- Read `spec.md`, `plan.md`, `tasks.md`, constitution, and referenced artifacts.
+- Write `.agents/memory/analyze-report.md` and print a gap table with coverage score.
 
-## 📋 Protocol
-1. **Coverage Check**: Each User Scenario in the spec → must have task(s) in tasks.md.
-2. **Conflict Check**: Plan says to use tech A but tasks reference tech B → ERROR REPORT.
-3. **Constitution Check**: Compare plan.md with constitution.md → detect violations.
-4. **Completeness Check**: Each data model in the plan → must have a model creation + migration task.
-5. **Gap Analysis table output**:
-   ```
-   | Spec Requirement | Plan Section | Task ID | Status |
-   |------------------|-------------|---------|--------|
-   | User login       | Auth flow   | T005    | ✅ OK  |
-   | Payment          | -           | -       | ❌ GAP |
-   ```
-6. Calculate Coverage Score: `(matched / total) × 100%` .
+## Protocol
+1. Validate files, headings, IDs, user-story links, paths, and dependency references; report malformed inputs.
+2. Map every requirement and scenario to a plan section and task. Mark missing, ambiguous, conflicting, or unverified links.
+3. Compare technical choices and gates against constitution, security, Docker, ENV, and scope rules.
+4. Reconcile data models, contracts, migrations, tests, and operational tasks; calculate `matched / total * 100`.
+5. Classify gaps as Critical/High/Medium/Low and propose the smallest corrective artifact without editing source files.
 
-## 📤 Output
-- Console: Gap Analysis table + Coverage Score
-- File: `.agents/memory/analyze-report.md`
+## Completion Gate
+Coverage is complete only when every requirement has a traceable plan and task, all conflicts are listed, and the report states its evidence limits.
 
-## 🚫 Guard Rails
-- Reporting ONLY — DO NOT arbitrarily edit artifacts.
-- Each gap must clearly indicate which artifact is missing.
+## Guard Rails
+Read-only. Never silently infer missing requirements or edit spec, plan, tasks, or code.
 """
 
 
@@ -491,41 +480,29 @@ def skill_plan():
     return r"""
 ---
 name: speckit.plan
-description: Technical Planner - Create plan.md from spec (data model, API contracts, research).
-role: System Architect
+description: Technical Planner - Convert approved specifications into an evidence-backed implementation plan.
 ---
 
-## 🎯 Mission
-Convert spec.md (WHAT) to plan.md (HOW). Use **Goal-Backward** thinking to ensure your plan leads directly to Success Criteria.
+## Mission
+Convert WHAT into the smallest safe HOW while preserving architecture, data, contracts, operations, and verification.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read spec, constitution, existing architecture, source conventions, and relevant standards.
+- Produce `research.md` for unknowns, `data-model.md`/contracts when applicable, and `plan.md` with must-haves.
 
-### Phase 0: Research
-- Scan spec → list unknowns ("NEEDS CLARIFICATION").
-- Research the solution → write to `research.md` .
+## Protocol
+1. Extract goals, scenarios, constraints, non-goals, risks, and unresolved questions; stop and label NEEDS CLARIFICATION when material.
+2. Research only decision-changing unknowns and record source, assumption, confidence, and fallback.
+3. Define ownership boundaries, data lifecycle, API/error contracts, security, migration, observability, Docker, and rollback behavior as applicable.
+4. Use goal-backward must-haves: truths, artifacts, key links, acceptance evidence, and failure paths.
+5. Compare alternatives by complexity, reversibility, operational cost, and fit; choose one and explain why.
+6. Map each plan section to task IDs and keep implementation details out of the spec.
 
-### Phase 1: Data Model
-- From entities in spec → create `data-model.md` .
-- Determine relationships (1:N, N:N).
+## Completion Gate
+Plan sections map to requirements, dependencies and risks are explicit, constitution checks pass, and no implementation starts during planning.
 
-### Phase 2: API Contracts
-- From User Scenarios → create `contracts/[entity].md` .
-
-### Phase 3: Architecture
-- Create `plan.md` with: Folder structure, Component hierarchy, State management, Docker topology.
-
-### Phase 4: Must-Haves (Goal-Backward) ⭐
-Identify required components to achieve "Success Criteria":
-- **Truths**: Absolutely correct logic.
-- **Artifacts**: Key files/outputs.
-- **Key Links**: Links between modules.
-
-### Gate Check
-- Compare plan vs constitution → REPORT if rules are violated.
-
-## 🚫 Guard Rails
-- DO NOT write code during the planning step.
-- MUST check constitutional compliance.
+## Guard Rails
+Do not add dependencies, vendors, services, or architecture without documented need. Do not hide unresolved assumptions.
 """
 
 
@@ -699,45 +676,28 @@ def skill_tasks():
     return r"""
 ---
 name: speckit.tasks
-description: Task Breaker - Create atomic tasks.md, with dependency order from plan.
-role: Execution Strategist
+description: Task Breaker - Produce dependency-ordered, verifiable atomic tasks from an approved plan.
 ---
 
-## 🎯 Mission
-Convert plan.md into a list of atomic tasks, ordered by dependency, each task ≤15 minutes.
+## Mission
+Break a plan into executable tasks that are independently reviewable and verifiable.
 
-## 📥 Input
-- `.agents/specs/[feature]/plan.md`
-- `.agents/specs/[feature]/spec.md`
+## Inputs and Outputs
+- Read `spec.md` and `plan.md`; write `.agents/specs/[feature]/tasks.md`.
 
-## 📋 Protocol
-1. Read plan.md → break down each component into atomic tasks.
-2. REQUIRED format for each task:
-   ```
-   - [ ] T001 [P] Setup project structure per plan.md
-   - [ ] T002 [P] Create database schema in prisma/schema.prisma
-   - [ ] T003 [P] [US1] Implement user registration API in src/api/auth.ts
-   ```
-   - `[P]`: Priority (blocking task)
-   - `[US1]` : Link to User Scenario
-   - Path: Main file affected
-3. Phase Structure REQUIRED:
-   - **Phase 1: Setup** — Project init, configs, boilerplate
-   - **Phase 2: Foundation** — DB, auth, shared utilities (blocking)
-   - **Phase 3+**: Each User Story = 1 phase (according to priority from spec)
-   - **Final Phase: Polish** — Error handling, optimization, cleanup
-4. Dependency Rules:
-   - Task depends on another task → must be placed AFTER.
-   - Foundation tasks are always in Phase 2.
-5. **15-Minute Rule**: Each task takes ≤ 15 minutes, affects ≤ 3 files.
+## Protocol
+1. Create Setup, Foundation, user-story, and Polish phases only when applicable; preserve dependency order.
+2. Give every task a unique ID, priority, user-story link, exact path, action, dependency, and acceptance check.
+3. Keep each task within 15 minutes and at most three files; split oversized work instead of hiding scope.
+4. Include failure, security, migration, accessibility, observability, and test tasks when required by the plan.
+5. Ensure every requirement maps to at least one task and every task maps back to a requirement or gate.
+6. Mark `[P]` only for blocking work; do not pre-check boxes or invent completion evidence.
 
-## 📤 Output
-- File: `.agents/specs/[feature]/tasks.md`
+## Completion Gate
+Tasks are atomic, ordered, traceable, path-specific, and each has a concrete verification signal.
 
-## 🚫 Guard Rails
-- DO NOT create tasks that are too large (>3 files or >15 minutes).
-- DO NOT create duplicate tasks.
-- Each task MUST have a specific file path.
+## Guard Rails
+Do not write implementation code, duplicate tasks, omit dependencies, or create tasks larger than the repository limits.
 """
 
 

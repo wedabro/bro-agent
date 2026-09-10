@@ -1,34 +1,24 @@
 ---
 name: speckit.analyze
-description: Consistency Checker - Analyze consistency between spec, plan, tasks.
+description: Consistency Checker - Audit spec, plan, tasks, constitution, and evidence for gaps and conflicts.
 ---
 
-## 🎯 Mission
-Make sure spec.md, plan.md, tasks.md do not conflict and cover all requirements.
+## Mission
+Produce a reproducible, read-only consistency audit before implementation.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
-- `.agents/specs/[feature]/plan.md`
-- `.agents/specs/[feature]/tasks.md`
+## Inputs and Outputs
+- Read `spec.md`, `plan.md`, `tasks.md`, constitution, and referenced artifacts.
+- Write `.agents/memory/analyze-report.md` and print a gap table with coverage score.
 
-## 📋 Protocol
-1. **Coverage Check**: Each User Scenario in the spec → must have task(s) in tasks.md.
-2. **Conflict Check**: Plan says to use tech A but tasks reference tech B → ERROR REPORT.
-3. **Constitution Check**: Compare plan.md with constitution.md → detect violations.
-4. **Completeness Check**: Each data model in the plan → must have a model creation + migration task.
-5. **Gap Analysis table output**:
-   ```
-   | Spec Requirement | Plan Section | Task ID | Status |
-   |------------------|-------------|---------|--------|
-   | User login       | Auth flow   | T005    | ✅ OK  |
-   | Payment          | -           | -       | ❌ GAP |
-   ```
-6. Calculate Coverage Score: `(matched / total) × 100%` .
+## Protocol
+1. Validate files, headings, IDs, user-story links, paths, and dependency references; report malformed inputs.
+2. Map every requirement and scenario to a plan section and task. Mark missing, ambiguous, conflicting, or unverified links.
+3. Compare technical choices and gates against constitution, security, Docker, ENV, and scope rules.
+4. Reconcile data models, contracts, migrations, tests, and operational tasks; calculate `matched / total * 100`.
+5. Classify gaps as Critical/High/Medium/Low and propose the smallest corrective artifact without editing source files.
 
-## 📤 Output
-- Console: Gap Analysis table + Coverage Score
-- File: `.agents/memory/analyze-report.md`
+## Completion Gate
+Coverage is complete only when every requirement has a traceable plan and task, all conflicts are listed, and the report states its evidence limits.
 
-## 🚫 Guard Rails
-- Reporting ONLY — DO NOT arbitrarily edit artifacts.
-- Each gap must clearly indicate which artifact is missing.
+## Guard Rails
+Read-only. Never silently infer missing requirements or edit spec, plan, tasks, or code.

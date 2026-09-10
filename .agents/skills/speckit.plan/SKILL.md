@@ -1,36 +1,25 @@
 ---
 name: speckit.plan
-description: Technical Planner - Create plan.md from spec (data model, API contracts, research).
+description: Technical Planner - Convert approved specifications into an evidence-backed implementation plan.
 ---
 
-## 🎯 Mission
-Convert spec.md (WHAT) to plan.md (HOW). Use **Goal-Backward** thinking to ensure your plan leads directly to Success Criteria.
+## Mission
+Convert WHAT into the smallest safe HOW while preserving architecture, data, contracts, operations, and verification.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read spec, constitution, existing architecture, source conventions, and relevant standards.
+- Produce `research.md` for unknowns, `data-model.md`/contracts when applicable, and `plan.md` with must-haves.
 
-### Phase 0: Research
-- Scan spec → list unknowns ("NEEDS CLARIFICATION").
-- Research the solution → write to `research.md` .
+## Protocol
+1. Extract goals, scenarios, constraints, non-goals, risks, and unresolved questions; stop and label NEEDS CLARIFICATION when material.
+2. Research only decision-changing unknowns and record source, assumption, confidence, and fallback.
+3. Define ownership boundaries, data lifecycle, API/error contracts, security, migration, observability, Docker, and rollback behavior as applicable.
+4. Use goal-backward must-haves: truths, artifacts, key links, acceptance evidence, and failure paths.
+5. Compare alternatives by complexity, reversibility, operational cost, and fit; choose one and explain why.
+6. Map each plan section to task IDs and keep implementation details out of the spec.
 
-### Phase 1: Data Model
-- From entities in spec → create `data-model.md` .
-- Determine relationships (1:N, N:N).
+## Completion Gate
+Plan sections map to requirements, dependencies and risks are explicit, constitution checks pass, and no implementation starts during planning.
 
-### Phase 2: API Contracts
-- From User Scenarios → create `contracts/[entity].md` .
-
-### Phase 3: Architecture
-- Create `plan.md` with: Folder structure, Component hierarchy, State management, Docker topology.
-
-### Phase 4: Must-Haves (Goal-Backward) ⭐
-Identify required components to achieve "Success Criteria":
-- **Truths**: Absolutely correct logic.
-- **Artifacts**: Key files/outputs.
-- **Key Links**: Links between modules.
-
-### Gate Check
-- Compare plan vs constitution → REPORT if rules are violated.
-
-## 🚫 Guard Rails
-- DO NOT write code during the planning step.
-- MUST check constitutional compliance.
+## Guard Rails
+Do not add dependencies, vendors, services, or architecture without documented need. Do not hide unresolved assumptions.

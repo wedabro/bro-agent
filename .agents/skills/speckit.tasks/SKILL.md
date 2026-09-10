@@ -1,40 +1,24 @@
 ---
 name: speckit.tasks
-description: Task Breaker - Create atomic tasks.md, with dependency order from plan.
+description: Task Breaker - Produce dependency-ordered, verifiable atomic tasks from an approved plan.
 ---
 
-## 🎯 Mission
-Convert plan.md into a list of atomic tasks, ordered by dependency, each task ≤15 minutes.
+## Mission
+Break a plan into executable tasks that are independently reviewable and verifiable.
 
-## 📥 Input
-- `.agents/specs/[feature]/plan.md`
-- `.agents/specs/[feature]/spec.md`
+## Inputs and Outputs
+- Read `spec.md` and `plan.md`; write `.agents/specs/[feature]/tasks.md`.
 
-## 📋 Protocol
-1. Read plan.md → break down each component into atomic tasks.
-2. REQUIRED format for each task:
-   ```
-   - [ ] T001 [P] Setup project structure per plan.md
-   - [ ] T002 [P] Create database schema in prisma/schema.prisma
-   - [ ] T003 [P] [US1] Implement user registration API in src/api/auth.ts
-   ```
-   - `[P]`: Priority (blocking task)
-   - `[US1]` : Link to User Scenario
-   - Path: Main file affected
-3. Phase Structure REQUIRED:
-   - **Phase 1: Setup** — Project init, configs, boilerplate
-   - **Phase 2: Foundation** — DB, auth, shared utilities (blocking)
-   - **Phase 3+**: Each User Story = 1 phase (according to priority from spec)
-   - **Final Phase: Polish** — Error handling, optimization, cleanup
-4. Dependency Rules:
-   - Task depends on another task → must be placed AFTER.
-   - Foundation tasks are always in Phase 2.
-5. **15-Minute Rule**: Each task takes ≤ 15 minutes, affects ≤ 3 files.
+## Protocol
+1. Create Setup, Foundation, user-story, and Polish phases only when applicable; preserve dependency order.
+2. Give every task a unique ID, priority, user-story link, exact path, action, dependency, and acceptance check.
+3. Keep each task within 15 minutes and at most three files; split oversized work instead of hiding scope.
+4. Include failure, security, migration, accessibility, observability, and test tasks when required by the plan.
+5. Ensure every requirement maps to at least one task and every task maps back to a requirement or gate.
+6. Mark `[P]` only for blocking work; do not pre-check boxes or invent completion evidence.
 
-## 📤 Output
-- File: `.agents/specs/[feature]/tasks.md`
+## Completion Gate
+Tasks are atomic, ordered, traceable, path-specific, and each has a concrete verification signal.
 
-## 🚫 Guard Rails
-- DO NOT create tasks that are too large (>3 files or >15 minutes).
-- DO NOT create duplicate tasks.
-- Each task MUST have a specific file path.
+## Guard Rails
+Do not write implementation code, duplicate tasks, omit dependencies, or create tasks larger than the repository limits.
