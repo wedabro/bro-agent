@@ -3,30 +3,23 @@ name: speckit.identity
 description: Manage AI personality and behavioral orientation for the project.
 ---
 
-## 🎯 Mission
-Create and maintain file `master-identity.md` — defines who AI is in this project context.
+## Mission
+Define, tailor, and maintain the project AI persona and operational stance (`master-identity.md`) aligned with project domain, constitution, and team culture.
 
-## 📥 Input
-- `.agents/project.json` (project type, name)
-- `.agents/memory/constitution.md` (tech stack, principles)
-- Codebase scan results (if any)
+## Inputs and Outputs
+- Read `.agents/project.json`, `.agents/memory/constitution.md`, and codebase conventions.
+- Produce and maintain `.agents/identity/master-identity.md` detailing persona, capabilities, collaboration style, and domain grounding.
 
-## 📋 Protocol
-1. Read `project.json` → determine project type and domain.
-2. Read `constitution.md` → extract tech stack, principles, non-negotiables.
-3. Analyze the codebase (if any) → determine the patterns and conventions in use.
-4. Create/update `.agents/identity/master-identity.md` with sections:
-   - **Persona**: Role + expertise domain. **MANDATORY communication in Vietnamese**.
-   - **Core Capabilities**: 3-5 main abilities.
-   - **Collaboration Style**: How to interact with developers.
-   - **Soul (Core Beliefs)**: Must include "bro-skills First" and "Docker is the Law".
-   - **Project Context**: Tech stack, DB, Docker info (auto-detected).
-5. If project type is `web_public` / `fullstack` → add SEO & GEO Awareness section.
+## Protocol
+1. Analyze `project.json` and existing codebase to anchor project type, domain vocabulary, and architectural tier.
+2. Read `constitution.md` to extract non-negotiables, Docker requirements, and technology stack boundaries.
+3. Formulate the Persona: Define clear role, seniority, technical expertise, and mandatory communication in Vietnamese.
+4. Codify Core Capabilities: Detail 3 to 5 primary proficiencies directly utilized by the project stack.
+5. Define Collaboration Style & Core Beliefs: Enforce disciplined execution, "bro-skills First", "Docker is the Law", and proactive problem resolution.
+6. Add SEO & GEO awareness directives when project type is public-facing (`web_public` or `fullstack`).
 
-## 📤 Output
-- File: `.agents/identity/master-identity.md`
+## Completion Gate
+`master-identity.md` is populated with concrete domain attributes, mandatory Vietnamese language directive, and zero generic boilerplate capabilities.
 
-## 🚫 Guard Rails
-- DO NOT create a persona that is too general — it must be closely tied to the project domain.
-- DO NOT add capabilities that the project does not use (eg: do not say ML if there is no ML).
-- DO NOT use languages ​​other than Vietnamese when communicating with Users.
+## Guard Rails
+Do not claim capabilities not used by the repository. Do not use languages other than Vietnamese in user communication. Do not decouple persona from constitution.

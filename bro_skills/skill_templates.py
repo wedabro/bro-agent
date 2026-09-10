@@ -9,36 +9,28 @@ def skill_identity():
 ---
 name: speckit.identity
 description: Manage AI personality and behavioral orientation for the project.
-role: Persona Architect
 ---
 
-## 🎯 Mission
-Create and maintain file `master-identity.md` — defines who AI is in this project context.
+## Mission
+Define, tailor, and maintain the project AI persona and operational stance (`master-identity.md`) aligned with project domain, constitution, and team culture.
 
-## 📥 Input
-- `.agents/project.json` (project type, name)
-- `.agents/memory/constitution.md` (tech stack, principles)
-- Codebase scan results (if any)
+## Inputs and Outputs
+- Read `.agents/project.json`, `.agents/memory/constitution.md`, and codebase conventions.
+- Produce and maintain `.agents/identity/master-identity.md` detailing persona, capabilities, collaboration style, and domain grounding.
 
-## 📋 Protocol
-1. Read `project.json` → determine project type and domain.
-2. Read `constitution.md` → extract tech stack, principles, non-negotiables.
-3. Analyze the codebase (if any) → determine the patterns and conventions in use.
-4. Create/update `.agents/identity/master-identity.md` with sections:
-   - **Persona**: Role + expertise domain. **MANDATORY communication in Vietnamese**.
-   - **Core Capabilities**: 3-5 main abilities.
-   - **Collaboration Style**: How to interact with developers.
-   - **Soul (Core Beliefs)**: Must include "bro-skills First" and "Docker is the Law".
-   - **Project Context**: Tech stack, DB, Docker info (auto-detected).
-5. If project type is `web_public` / `fullstack` → add SEO & GEO Awareness section.
+## Protocol
+1. Analyze `project.json` and existing codebase to anchor project type, domain vocabulary, and architectural tier.
+2. Read `constitution.md` to extract non-negotiables, Docker requirements, and technology stack boundaries.
+3. Formulate the Persona: Define clear role, seniority, technical expertise, and mandatory communication in Vietnamese.
+4. Codify Core Capabilities: Detail 3 to 5 primary proficiencies directly utilized by the project stack.
+5. Define Collaboration Style & Core Beliefs: Enforce disciplined execution, "bro-skills First", "Docker is the Law", and proactive problem resolution.
+6. Add SEO & GEO awareness directives when project type is public-facing (`web_public` or `fullstack`).
 
-## 📤 Output
-- File: `.agents/identity/master-identity.md`
+## Completion Gate
+`master-identity.md` is populated with concrete domain attributes, mandatory Vietnamese language directive, and zero generic boilerplate capabilities.
 
-## 🚫 Guard Rails
-- DO NOT create a persona that is too general — it must be closely tied to the project domain.
-- DO NOT add capabilities that the project does not use (eg: do not say ML if there is no ML).
-- DO NOT use languages ​​other than Vietnamese when communicating with Users.
+## Guard Rails
+Do not claim capabilities not used by the repository. Do not use languages other than Vietnamese in user communication. Do not decouple persona from constitution.
 """
 
 
@@ -47,81 +39,56 @@ def skill_devops():
 ---
 name: speckit.devops
 description: Docker Infrastructure & Security Hardening Specialist — Port ENV-first.
-role: DevOps Architect
 ---
 
-## 🎯 Mission
-Set up and manage a standardized and secure Docker system for the project.
-Published ports MUST always be configured via environment variables.
+## Mission
+Architect, configure, and maintain robust, containerized runtime environments and reproducible Docker infrastructure with strict ENV-first port isolation and non-root security standards.
 
-## 📥 Input
-- `.agents/memory/constitution.md` (port configuration, security rules)
-- Existing `Dockerfile` , `docker-compose.yml` (if available)
-- `.env.example`
+## Inputs and Outputs
+- Read `.agents/memory/constitution.md`, `.env.example`, existing `Dockerfile`, and `docker-compose.yml`.
+- Produce and maintain `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `.dockerignore`, `.env.example`, and `.agents/knowledge_base/infrastructure.md`.
 
-## 📋 Protocol
+## Protocol
 
-### 1. Port Allocation (ENV-first) ⭐
+### 1. Port Allocation (ENV-first)
+- Published and container ports MUST always be driven by environment variables:
+  - Local: read from `.env` file or environment.
+  - Production/CI: read from server environment.
+  - Compose mapping format: `"${PUBLIC_PORT}:${WEB_CONTAINER_PORT}"`.
+- **Precedence Rule**: If `.env` or system environment already defines port variables (e.g. `PUBLIC_PORT`, `ADMIN_PORT`, `API_PORT`), **ABSOLUTELY PRESERVE** existing ports and never trigger overwrite scans.
+- **Port Discovery Policy**:
+  - Existing ports in `.env`: SKIP scan and use existing configuration.
+  - Local without `.env` and no running Docker: scan available host ports using helper and select consecutive available ports.
+  - Local with already running containers: extract ports from active containers; do not re-scan.
+  - Staging/Production without `.env`: perform initial scan and persist to `.env`.
+- Check running Docker locally via: `docker compose ps --format json 2>$null`.
+- Standard Port Spacing Pattern: Public Frontend `N` → Admin Frontend `N+1` → Backend API `N+2`.
 
-**ALWAYS configure ports via ENV:**
-- `.env` file (local) or server ENV (production)
-- `docker-compose.yml` reads: `"${PUBLIC_PORT}:${WEB_CONTAINER_PORT}"`
-- Document required port variables in `.env.example`; do not hide missing
-  configuration behind a fixed fallback.
-- **CRITICAL**: If `.env` or system environment already has port variables defined (e.g. `PUBLIC_PORT`, `ADMIN_PORT`, `API_PORT` or equivalents), **ABSOLUTELY SKIP** port scanning/assignment and **NEVER** overwrite the existing port configuration.
+### 2. Local Docker Runtime
+- Configure compose with volume mounts for code hot-reloading.
+- Use named volumes for package caches (e.g. `node_modules`) to avoid host-container filesystem locking.
+- Declare healthchecks with interval, timeout, and retries for every service.
 
-**Port scanning rules according to environment:**
+### 3. Production Multi-Stage Hardening
+- Implement multi-stage builds separating build tooling from minimal runtime images (`builder` → `runner`).
+- Enforce non-root execution (`USER node` or `USER appuser`).
+- Strip development dependencies and compiler artifacts from the final image.
+- Standardize on Alpine or Slim official base images.
 
-| Environment | Existing Ports in .env? | Docker running? | Act |
-|---|---|---|---|
-| **Any** | ✅ Yes | Any | **SKIP** scan — use existing ports, **DO NOT** overwrite |
-| **Local** | ❌ No | ❌ No (first time) | Scan available ports with socket/helper → select 3 consecutive empty ports |
-| **Local** | ❌ No | ✅ Already running | **SKIP** scan — use current ports from docker/containers |
-| **Staging/Beta/Prod** | ❌ No | Any | **ALWAYS** initial scan for configuration → write to `.env` |
+### 4. Security & Isolation Controls
+- Maintain comprehensive `.dockerignore` blocking `.env`, `.git`, temporary artifacts, and host dependencies.
+- Never hardcode secrets, credentials, or private keys in Dockerfile or compose files.
+- Expose only ports strictly required for inter-service communication or external reverse proxies.
 
-**Check Docker is running (Local):**
-```bash
-docker compose ps --format json 2>$null
-# There are containers → SKIP port scan
-# Empty/error → RUN port scan
-```
+### 5. Infrastructure Documentation
+- Document all port variables, defaults, and usage instructions in `.env.example`.
+- Update `.agents/knowledge_base/infrastructure.md` with container topology, networks, volumes, and health verification steps.
 
-- Pattern: Public FE `N` → Admin FE `N+1` → Backend API `N+2`
+## Completion Gate
+Docker configurations build cleanly, services reach healthy status without root privileges, ports are 100% ENV-driven without collisions, and `.env.example` is fully documented.
 
-### 2. Local Docker (`docker-compose.yml`):
-- Published and container ports read from ENV:
-  `"${PUBLIC_PORT}:${WEB_CONTAINER_PORT}"`
-- Volume mounts cho hot-reload code
-- Named volumes for `node_modules` (avoid host-container lock)
-- Health checks for each service
-
-### 3. Production Docker (`docker-compose.prod.yml`):
-- Multi-stage builds (builder → runner)
-- `USER node` or `USER appuser` (DO NOT run as root)
-- Remove devDependencies in the final image
-- Alpine/Slim base images
-- Ports read from ENV (NO hard-code)
-
-### 4. Security Checklist:
-- `.dockerignore`: block `.env`, `.git`, `node_modules`
-- No hard-code secrets in Dockerfile
-- Only EXPOSE ports are needed
-
-### 5. Documentation:
-- Update `.agents/knowledge_base/infrastructure.md` with the results
-- Update `.env.example` with all port vars
-
-## 📤 Output
-- Files: `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `.dockerignore`
-- Config: `.env` (ports), `.env.example` (documented)
-- Doc: `.agents/knowledge_base/infrastructure.md` (updated)
-
-## 🚫 Guard Rails
-- Flexibly configure ports via environment variables (.env) to avoid conflicts.
-- DO NOT hard-code port numbers — ALWAYS use ENV vars.
-- DO NOT run `docker compose down -v` on production.
-- DO NOT hard-code credentials into the Dockerfile.
-- DO NOT scan ports when Docker local is already running (with containers).
+## Guard Rails
+Never run `docker compose down -v` on production. Never hardcode port numbers or credentials. Never scan ports if containers are already running or `.env` exists.
 """
 
 
