@@ -1,33 +1,28 @@
 ---
 name: speckit.status
-description: Progress Dashboard - Displays project progress status.
+description: Progress Dashboard - Calculate phase and task progress from tasks.md with evidence and risk visibility.
 ---
 
-## 🎯 Mission
-Parse tasks.md → calculate progress → display visual dashboard.
+## Mission
+Produce a read-only, reproducible progress report from the feature task list.
 
-## 📥 Input
-- `.agents/specs/[feature]/tasks.md`
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/tasks.md`, `spec.md`, `plan.md`, and linked evidence when available.
+- Output a console dashboard plus pending, blocked, overdue, and unverified task lists. Never mutate tasks.md.
 
-## 📋 Protocol
-1. Parse tasks.md → count checkboxes:
-   - `- [X]` = completed
-   - `- [ ]` = pending
-2. Group by Phase → calculate % for each phase.
-3. Output dashboard:
-   ```
-   📊 Progress Dashboard: [Feature Name]
-   ═══════════════════════════════════════
-   Phase 1: Setup        ████████████████ 100% (4/4)
-   Phase 2: Foundation   ████████░░░░░░░░  50% (3/6)
-   Phase 3: User Auth    ░░░░░░░░░░░░░░░░   0% (0/5)
-   ───────────────────────────────────────
-   Total:                ███████░░░░░░░░░  47% (7/15)
-   ```
-4. List of pending tasks (next to do).
+## Protocol
+### 1. Parse and Validate
+- Accept `- [ ]`, `- [x]`, and `- [X]`; detect duplicate IDs, missing phase headings, dependencies, and task paths. Report malformed structure instead of guessing.
+### 2. Calculate
+- Group tasks by phase and user story; calculate completed, pending, blocked, and total counts and percentages. Treat blocked or unverified tasks as incomplete and reconcile totals.
+### 3. Evidence and Risk
+- Link tests, review, build, or acceptance evidence for completed tasks. Surface blocked dependencies, stale claims, missing paths, and absent acceptance evidence.
+### 4. Report
+- Render a stable timestamped dashboard with phase bars, totals, next actions, blockers, and evidence gaps. Diagnose unreadable or empty task files without fabricating progress.
 
-## 📤 Output
-- Console: Dashboard visualization
+## Completion Gate
+Every parsed task is counted exactly once, phase totals reconcile globally, and all non-complete risks are listed.
 
-## 🚫 Guard Rails
-- DO NOT change tasks.md — read and report only.
+## Guard Rails
+- Read-only: do not edit tasks.md, checkboxes, specs, or implementation files.
+- Do not claim delivery from a checkbox alone; distinguish claimed completion from verified evidence.
