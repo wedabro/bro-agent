@@ -366,39 +366,28 @@ def skill_migrate():
     return r"""
 ---
 name: speckit.migrate
-description: Legacy Code Migrator - Reverse-engineer existing codebase to SDD standard.
-role: Migration Specialist
+description: Legacy Code Migrator - Reverse-engineer existing systems into safe SDD migration artifacts.
 ---
 
-## 🎯 Mission
-Scan legacy codebase → create spec + preliminary plan → evaluate tech debt → propose migration path.
+## Mission
+Document current behavior, risks, and a reversible migration path before changing legacy code.
 
-## 📥 Input
-- Existing codebase (source code, configs, DB schema)
-- `.agents/memory/constitution.md` (target standards)
+## Inputs and Outputs
+- Read source, configs, schemas, runtime/deployment files, tests, maps, and constitution.
+- Write `.agents/specs/migration/spec.md`, `migration-risk.md`, and a staged migration plan with evidence and rollback notes.
 
-## 📋 Protocol
-1. **Scan Phase**: Use ProjectScanner patterns to detect:
-   - Languages, frameworks, dependencies
-   - Data models (Prisma/SQL/Mongoose schemas)
-   - API routes, pages, components
-   - Docker setup (if any)
-2. **Reverse-Engineer Spec**: From code → create draft `spec.md` :
-   - Each page/route → 1 User Scenario
-   - Each data model → 1 entity description
-3. **Tech Debt Inventory** (`migration-risk.md`):
-   - 🔴 Critical: Security holes, deprecated deps, no tests
-   - 🟡 Important: Missing Docker, no CI/CD, inconsistent patterns
-   - 🟢 Minor: Code style, naming conventions
-4. **Migration Sequence**: Suggested migration order (less risk first).
+## Protocol
+1. Inventory stack, entrypoints, routes, data models, integrations, deployment, ownership, and test coverage; record tool/version confidence.
+2. Reverse-engineer observable behavior into scenarios and entities. Label inferred behavior and preserve unknowns for clarification.
+3. Classify risks by impact and likelihood: security/data loss/availability/contract breakage, then operational and editorial debt. Cite file:line evidence.
+4. Design strangler or in-place stages with seams, backfill/dual-read/dual-write rules, feature flags, rollback triggers, and exit criteria.
+5. Convert each stage into atomic tasks linked to risks and acceptance checks. Re-scan after each stage; never delete legacy paths without verified replacement.
 
-## 📤 Output
-- `.agents/specs/migration/spec.md` (draft)
-- `.agents/specs/migration/migration-risk.md`
+## Completion Gate
+Current behavior, risks, dependencies, migration stages, rollback, and verification evidence are documented; no implementation is performed in this skill.
 
-## 🚫 Guard Rails
-- DO NOT refactor code in this step — just analyze and document.
-- DO NOT delete old code.
+## Guard Rails
+Read-only analysis. Do not delete data/code, silently change behavior, or mark inferred behavior as fact.
 """
 
 
@@ -621,35 +610,28 @@ def skill_taskstoissues():
     return r"""
 ---
 name: speckit.taskstoissues
-description: Issue Tracker Syncer - Synchronize tasks.md to issue tracker.
-role: Issue Syncer
+description: Issue Tracker Syncer - Convert tasks.md into deterministic, import-ready issue artifacts without remote mutation.
 ---
 
-## 🎯 Mission
-Parse tasks.md → create issues ready to import into GitHub/GitLab/Jira.
+## Mission
+Create an idempotent export that preserves task traceability, dependencies, acceptance checks, and phase grouping.
 
-## 📥 Input
-- `.agents/specs/[feature]/tasks.md`
+## Inputs and Outputs
+- Read `spec.md`, `plan.md`, `tasks.md`, and repository issue conventions.
+- Write `.agents/memory/issues-export.md` plus a summary of skipped/malformed tasks; never create remote issues.
 
-## 📋 Protocol
-1. Parse each task → extract: ID, title, description, phase, user story link.
-2. Map sang issue format:
-   ```markdown
-   **Title**: T003 - Implement user registration API
-   **Labels**: phase-2, us-1, backend
-   **Description**:
-   - File: `src/api/auth.ts`
-   - Depends on: T002
-   - Acceptance: User can register with email/password
-   ```
-3. Group issues by Phase → create Milestones.
-4. Output file `.agents/memory/issues-export.md`.
+## Protocol
+1. Validate task IDs, titles, user-story links, paths, dependencies, priorities, and acceptance text. Report duplicates and malformed rows.
+2. Generate one stable issue block per task with deterministic title, labels, phase/milestone, body, dependency links, acceptance checks, and source task ID.
+3. Preserve ordering and IDs across reruns; escape markdown safely and avoid secrets or environment-specific URLs.
+4. Group by phase and identify dependency cycles, orphan tasks, blocked tasks, and tasks lacking acceptance evidence.
+5. Report export counts, skipped items, and import instructions. A remote sync requires separate explicit authorization and provider configuration.
 
-## 📤 Output
-- File: `.agents/memory/issues-export.md`
+## Completion Gate
+Every valid task maps exactly once to an issue block, source links are retained, and malformed/unsafe items are visible rather than silently dropped.
 
-## 🚫 Guard Rails
-- DO NOT create an issue on the remote — just generate an export file.
+## Guard Rails
+Read-only with respect to remote trackers. Do not create, update, close, or delete remote issues from this skill.
 """
 
 
@@ -2191,34 +2173,28 @@ def skill_map():
     return r"""
 ---
 name: speckit.map
-description: Codebase Mapper - Automatically analyze project structure, draw dependency diagrams, and write architectural documents.
-role: Technical Lead
+description: Codebase Mapper - Build a bounded, evidence-backed architecture and dependency map for existing projects.
 ---
 
-## 🎯 Mission
-Helps Agents and Users quickly understand the entire "map" of the codebase, especially old projects (Brownfield) or complex projects.
+## Mission
+Create a navigable map of structure, ownership, dependencies, conventions, integrations, and runtime boundaries without loading the whole repository into context.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read project config, manifests, entrypoints, exports, Docker files, and representative source slices.
+- Write `.agents/codebase/ARCHITECTURE.md`, `STRUCTURE.md`, `INTEGRATIONS.md`, and `CONVENTIONS.md` with scan scope and timestamp.
 
-### Phase 1: Structure Discovery (Scan structure)
-- Scan the entire directory with the command `tree` or `ls -R` .
-- Identify core Tech Stack (frameworks, databases, libraries).
+## Protocol
+1. Identify repository type, languages, frameworks, package managers, services, build/test commands, and generated/vendor paths.
+2. Enumerate directories and entrypoints; sample headers/exports before reading implementation details. Use CodeGraph when `.codegraph/` exists; otherwise use `rg`.
+3. Trace imports, routes, jobs, data stores, external services, configuration, and critical request/event paths. Distinguish confirmed links from inferred ones.
+4. Record ownership boundaries, shared utilities, duplication, cycles, risk hotspots, and unknowns with file:line evidence.
+5. Update maps after major refactors and compare the previous map to surface structural drift.
 
-### Phase 2: Dependency Mapping (Dependency Diagram)
-- Analyze the `import` or `require` commands to find dependencies between modules.
-- Save the results to `.agents/codebase/STRUCTURE.md` .
+## Completion Gate
+Every output states scope, date, evidence, unknowns, and confidence; major runtime and integration boundaries are traceable to source locations.
 
-### Phase 3: Integration Inventory (Integration Inventory)
-- List 3rd party services (external API, DB connection).
-- Save to `.agents/codebase/INTEGRATIONS.md` .
-
-## 📤 Output Artifacts
-- `.agents/codebase/ARCHITECTURE.md` : Architecture overview.
-- `.agents/codebase/CONVENTIONS.md` : Code conventions in use.
-
-## 🚫 Guard Rails
-- DO NOT read the contents of all files at the same time to avoid context overflow. Prioritize reading headers and exports.
-- MUST update the map after every major refactor.
+## Guard Rails
+Read-only. Do not scan secrets into reports, read every file indiscriminately, or invent dependencies from naming alone.
 """
 
 

@@ -1,30 +1,24 @@
 ---
 name: speckit.taskstoissues
-description: Issue Tracker Syncer - Synchronize tasks.md to issue tracker.
+description: Issue Tracker Syncer - Convert tasks.md into deterministic, import-ready issue artifacts without remote mutation.
 ---
 
-## 🎯 Mission
-Parse tasks.md → create issues ready to import into GitHub/GitLab/Jira.
+## Mission
+Create an idempotent export that preserves task traceability, dependencies, acceptance checks, and phase grouping.
 
-## 📥 Input
-- `.agents/specs/[feature]/tasks.md`
+## Inputs and Outputs
+- Read `spec.md`, `plan.md`, `tasks.md`, and repository issue conventions.
+- Write `.agents/memory/issues-export.md` plus a summary of skipped/malformed tasks; never create remote issues.
 
-## 📋 Protocol
-1. Parse each task → extract: ID, title, description, phase, user story link.
-2. Map sang issue format:
-   ```markdown
-   **Title**: T003 - Implement user registration API
-   **Labels**: phase-2, us-1, backend
-   **Description**:
-   - File: `src/api/auth.ts`
-   - Depends on: T002
-   - Acceptance: User can register with email/password
-   ```
-3. Group issues by Phase → create Milestones.
-4. Output file `.agents/memory/issues-export.md`.
+## Protocol
+1. Validate task IDs, titles, user-story links, paths, dependencies, priorities, and acceptance text. Report duplicates and malformed rows.
+2. Generate one stable issue block per task with deterministic title, labels, phase/milestone, body, dependency links, acceptance checks, and source task ID.
+3. Preserve ordering and IDs across reruns; escape markdown safely and avoid secrets or environment-specific URLs.
+4. Group by phase and identify dependency cycles, orphan tasks, blocked tasks, and tasks lacking acceptance evidence.
+5. Report export counts, skipped items, and import instructions. A remote sync requires separate explicit authorization and provider configuration.
 
-## 📤 Output
-- File: `.agents/memory/issues-export.md`
+## Completion Gate
+Every valid task maps exactly once to an issue block, source links are retained, and malformed/unsafe items are visible rather than silently dropped.
 
-## 🚫 Guard Rails
-- DO NOT create an issue on the remote — just generate an export file.
+## Guard Rails
+Read-only with respect to remote trackers. Do not create, update, close, or delete remote issues from this skill.

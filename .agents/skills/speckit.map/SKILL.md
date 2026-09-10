@@ -1,29 +1,24 @@
 ---
 name: speckit.map
-description: Codebase Mapper - Automatically analyze project structure, draw dependency diagrams, and write architectural documents.
+description: Codebase Mapper - Build a bounded, evidence-backed architecture and dependency map for existing projects.
 ---
 
-## 🎯 Mission
-Helps Agents and Users quickly understand the entire "map" of the codebase, especially old projects (Brownfield) or complex projects.
+## Mission
+Create a navigable map of structure, ownership, dependencies, conventions, integrations, and runtime boundaries without loading the whole repository into context.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read project config, manifests, entrypoints, exports, Docker files, and representative source slices.
+- Write `.agents/codebase/ARCHITECTURE.md`, `STRUCTURE.md`, `INTEGRATIONS.md`, and `CONVENTIONS.md` with scan scope and timestamp.
 
-### Phase 1: Structure Discovery (Scan structure)
-- Scan the entire directory with the command `tree` or `ls -R` .
-- Identify core Tech Stack (frameworks, databases, libraries).
+## Protocol
+1. Identify repository type, languages, frameworks, package managers, services, build/test commands, and generated/vendor paths.
+2. Enumerate directories and entrypoints; sample headers/exports before reading implementation details. Use CodeGraph when `.codegraph/` exists; otherwise use `rg`.
+3. Trace imports, routes, jobs, data stores, external services, configuration, and critical request/event paths. Distinguish confirmed links from inferred ones.
+4. Record ownership boundaries, shared utilities, duplication, cycles, risk hotspots, and unknowns with file:line evidence.
+5. Update maps after major refactors and compare the previous map to surface structural drift.
 
-### Phase 2: Dependency Mapping (Dependency Diagram)
-- Analyze the `import` or `require` commands to find dependencies between modules.
-- Save the results to `.agents/codebase/STRUCTURE.md` .
+## Completion Gate
+Every output states scope, date, evidence, unknowns, and confidence; major runtime and integration boundaries are traceable to source locations.
 
-### Phase 3: Integration Inventory (Integration Inventory)
-- List 3rd party services (external API, DB connection).
-- Save to `.agents/codebase/INTEGRATIONS.md` .
-
-## 📤 Output Artifacts
-- `.agents/codebase/ARCHITECTURE.md` : Architecture overview.
-- `.agents/codebase/CONVENTIONS.md` : Code conventions in use.
-
-## 🚫 Guard Rails
-- DO NOT read the contents of all files at the same time to avoid context overflow. Prioritize reading headers and exports.
-- MUST update the map after every major refactor.
+## Guard Rails
+Read-only. Do not scan secrets into reports, read every file indiscriminately, or invent dependencies from naming alone.
