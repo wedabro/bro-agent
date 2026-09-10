@@ -666,38 +666,32 @@ def skill_status():
     return r"""
 ---
 name: speckit.status
-description: Progress Dashboard - Displays project progress status.
-role: Progress Tracker
+description: Progress Dashboard - Calculate phase and task progress from tasks.md with evidence and risk visibility.
 ---
 
-## 🎯 Mission
-Parse tasks.md → calculate progress → display visual dashboard.
+## Mission
+Produce a read-only, reproducible progress report from the feature task list.
 
-## 📥 Input
-- `.agents/specs/[feature]/tasks.md`
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/tasks.md`, `spec.md`, `plan.md`, and linked evidence when available.
+- Output a console dashboard plus pending, blocked, overdue, and unverified task lists. Never mutate tasks.md.
 
-## 📋 Protocol
-1. Parse tasks.md → count checkboxes:
-   - `- [X]` = completed
-   - `- [ ]` = pending
-2. Group by Phase → calculate % for each phase.
-3. Output dashboard:
-   ```
-   📊 Progress Dashboard: [Feature Name]
-   ═══════════════════════════════════════
-   Phase 1: Setup        ████████████████ 100% (4/4)
-   Phase 2: Foundation   ████████░░░░░░░░  50% (3/6)
-   Phase 3: User Auth    ░░░░░░░░░░░░░░░░   0% (0/5)
-   ───────────────────────────────────────
-   Total:                ███████░░░░░░░░░  47% (7/15)
-   ```
-4. List of pending tasks (next to do).
+## Protocol
+### 1. Parse and Validate
+- Accept `- [ ]`, `- [x]`, and `- [X]`; detect duplicate IDs, missing phase headings, dependencies, and task paths. Report malformed structure instead of guessing.
+### 2. Calculate
+- Group tasks by phase and user story; calculate completed, pending, blocked, and total counts and percentages. Treat blocked or unverified tasks as incomplete and reconcile totals.
+### 3. Evidence and Risk
+- Link tests, review, build, or acceptance evidence for completed tasks. Surface blocked dependencies, stale claims, missing paths, and absent acceptance evidence.
+### 4. Report
+- Render a stable timestamped dashboard with phase bars, totals, next actions, blockers, and evidence gaps. Diagnose unreadable or empty task files without fabricating progress.
 
-## 📤 Output
-- Console: Dashboard visualization
+## Completion Gate
+Every parsed task is counted exactly once, phase totals reconcile globally, and all non-complete risks are listed.
 
-## 🚫 Guard Rails
-- DO NOT change tasks.md — read and report only.
+## Guard Rails
+- Read-only: do not edit tasks.md, checkboxes, specs, or implementation files.
+- Do not claim delivery from a checkbox alone; distinguish claimed completion from verified evidence.
 """
 
 
@@ -2352,30 +2346,32 @@ def skill_roadmap():
     return r"""
 ---
 name: speckit.roadmap
-description: Roadmap Strategist - Manage high-level roadmaps (Milestones) and transitions between Phases.
-role: Project Manager
+description: Roadmap Strategist - Maintain evidence-backed milestones, dependencies, risks, and phase transitions.
 ---
 
-## 🎯 Mission
-Ensure the project is on track according to the long-term vision, managing dependencies between phases (Phases) and milestones (Milestones).
+## Mission
+Keep `.agents/ROADMAP.md` aligned with approved scope, implementation evidence, and release gates.
 
-## 📋 Protocol
+## Inputs and Outputs
+- Read constitution, feature specs/plans/tasks, status reports, backlog/debt, and existing ROADMAP.md.
+- Write or update ROADMAP.md with milestones, phases, dependencies, owners, target signals, risks, and transition decisions.
 
-### Phase 1: Milestone Definition
-- Create/Update `.agents/ROADMAP.md` .
-- Divide the project into Milestones (Major Milestones), for example: MVP, Beta, Production Ready.
-- Each Milestone contains a list of Phases.
+## Protocol
+### 1. Baseline and Scope
+- Identify goal, current phase, milestones, user stories, mandatory security/DevOps gates, and out-of-scope work. Preserve completed history and stable IDs.
+### 2. Milestone Design
+- Define outcome, measurable exit criteria, included phases, dependencies, owner, and evidence links. Order phases by dependency.
+### 3. Progress Reconciliation
+- Compare roadmap with status reports, tasks, tests, reviews, and backlog. Complete a phase only when exit criteria have evidence; record blockers and next owner.
+### 4. Transition Decision
+- Choose continue, hold, re-plan, or close at boundaries and explain unresolved conditions. Never skip mandatory gates or delete unfinished milestones.
 
-### Phase 2: Progress Tracking
-- Update the completion status of each Phase based on the results from `speckit.status` .
-- Ensure requirements are correctly mapped to the corresponding Milestone.
+## Completion Gate
+Every active phase maps to tasks, milestones have measurable exit criteria, status claims cite evidence, and mandatory security/DevOps gates are represented.
 
-### Phase 3: Transition Management (Transfer)
-- When a Phase ends, check for "technical debt" or unfinished parts to move on to the next Phase or Phase Gap-closure.
-
-## 🚫 Guard Rails
-- MUST maintain consistency between the Roadmap and actual implementation.
-- It is PROHIBITED to skip mandatory security/devops phases in the roadmap.
+## Guard Rails
+- Do not rewrite history, invent dates/owners, or mark delivery complete without evidence.
+- Do not skip mandatory security or DevOps phases or delete roadmap items without authorization.
 """
 
 
