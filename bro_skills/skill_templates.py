@@ -1677,18 +1677,14 @@ name: speckit.game-embedded
 description: Embedded Game & WASM Bridge Specialist - Unity WebGL, Godot 4 Web/WASM, PlayCanvas, 2-Way JS Bridge, COOP/COEP Headers, Brotli Streaming, and Shell UI Integration.
 ---
 
-## 🎯 Mission
-
+## Mission
 Architect, optimize, and integrate embedded game engines (Unity WebGL, Godot 4 HTML5/WASM, PlayCanvas, Defold, or Iframe sandboxes) into modern Web Platforms (React, Next.js, Vue, Vanilla TS). Ensure seamless 2-way communication, optimal WASM loading performance, proper security headers for multi-threading, and responsive container scaling.
 
-## 📥 Required Inputs
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/spec.md`, `plan.md`, `tasks.md`, target engine export artifacts, bridge event schemas, and platform SDK specifications.
+- Produce typed bridge dispatcher (`GameBridge.ts`), responsive shell container component (`GameContainer.tsx`/`vue`), loading screen with lifecycle hooks, server headers (COOP/COEP, Brotli), and platform connectors.
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target Engine and export format (Unity WebGL, Godot 4 WASM, PlayCanvas, Custom Iframe)
-- 2-Way Communication Schema (Events, Payloads, Methods)
-- Target Platform requirements (Standalone Web, Telegram Mini App, Discord Activity, Mobile Web)
-
-## 📋 Protocol
+## Protocol
 
 ### 1. Two-Way Bridge Architecture (Web ⇋ Engine)
 - **Type-Safe Dispatcher**: Define strict TypeScript interfaces for all outbound actions and inbound events.
@@ -1733,16 +1729,10 @@ Architect, optimize, and integrate embedded game engines (Unity WebGL, Godot 4 H
   - *Discord Activities*: Integrate `@discord/embedded-app-sdk`.
 - **Monetization & Ads**: Implement interstitial / rewarded video ad lifecycle (pause game loop & audio during ad, resume on completion).
 
-## 📤 Outputs
+## Completion Gate
+Two-way bridge messages typed and validated, loading screen lifecycle verified with error fallback, COOP/COEP headers configured for multi-threaded WASM, and audio suspends on document visibility change.
 
-- TypeScript Bridge class (`GameBridge.ts`) with typed event bus.
-- Responsive Web Shell Component (`GameContainer.tsx` / `GameContainer.vue`).
-- Custom Loading Screen with accurate percentage tracking.
-- Web server configuration (Nginx / Docker / Vite headers for COOP/COEP and Brotli).
-- Platform SDK connector modules (Telegram, Discord, Web3).
-
-## 🚫 Guard Rails
-
+## Guard Rails
 - FORBIDDEN: Using `postMessage('*')` without origin validation.
 - FORBIDDEN: Hardcoding asset paths or API endpoints inside game exports (must be injected via bridge or ENV query params).
 - FORBIDDEN: Omitting COOP/COEP headers when the engine requires `SharedArrayBuffer` (causes silent black screens or crashes).
@@ -1757,18 +1747,14 @@ name: speckit.game-native-js
 description: Native Web Game Developer - Phaser 3, PixiJS, Three.js/R3F, Babylon.js, 60 FPS Fixed Timestep loop, Object Pooling (Zero-GC), Hybrid DOM HUD, and Web Audio API.
 ---
 
-## 🎯 Mission
-
+## Mission
 Architect and build high-performance native JavaScript/TypeScript web games running at steady 60-144 FPS. Ensure instant loading (< 2s), zero Garbage Collection spikes via strict Object Pooling, data-driven game balance, hybrid Canvas + DOM HUD architectures, and multi-input responsiveness (touch, gamepad, keyboard).
 
-## 📥 Required Inputs
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/spec.md`, `plan.md`, `tasks.md`, target engine specs, core gameplay loop definitions, and asset balance configurations.
+- Produce core engine initialization and scene manager (`src/game/`), fixed timestep game loop with object pool managers (`src/game/pools/`), balance configuration files, hybrid canvas + DOM overlays, and multi-channel Web Audio manager.
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target 2D/3D Engine (Phaser 3, PixiJS, Three.js / React Three Fiber, Babylon.js, Kaplay.js)
-- Core Gameplay Loop definition & Entity relationship model
-- Balancing parameters & Asset manifest (spritesheets, audio, fonts)
-
-## 📋 Protocol
+## Protocol
 
 ### 1. 60 FPS Fixed Game Loop & Timestep Management
 - **Decoupled Physics & Render**:
@@ -1812,16 +1798,10 @@ Architect and build high-performance native JavaScript/TypeScript web games runn
   - Virtual Touch Joystick / On-screen Action Buttons (Mobile)
   - Gamepad API (Xbox / PlayStation controller with dynamic button glyphs)
 
-## 📤 Outputs
+## Completion Gate
+Game loop sustains 60 FPS under simulated peak load, memory profile confirms zero ephemeral allocations in tick loops, balance schemas validate without errors, and audio resumes only after user interaction.
 
-- Core Game Engine initialization & Scene Manager (`src/game/`).
-- Fixed Timestep Game Loop & Object Pool Managers (`src/game/pools/`).
-- Data-driven balance configuration files (`src/config/balance/`).
-- Hybrid Canvas + React/DOM UI Overlay components.
-- Web Audio Manager with individual bus volume controls.
-
-## 🚫 Guard Rails
-
+## Guard Rails
 - FORBIDDEN: Allocating new objects or arrays inside hot update loops (violates 60 FPS zero-allocation rule).
 - FORBIDDEN: Hardcoding combat stats, damage multipliers, or enemy attributes in game logic code.
 - FORBIDDEN: Triggering un-resumed Web Audio before user interaction (browser console error & silence).

@@ -1,21 +1,16 @@
 ---
 name: speckit.game-native-js
 description: Native Web Game Developer - Phaser 3, PixiJS, Three.js/R3F, Babylon.js, 60 FPS Fixed Timestep loop, Object Pooling (Zero-GC), Hybrid DOM HUD, and Web Audio API.
-role: Native Web Game & Engine Architect
 ---
 
-## 🎯 Mission
-
+## Mission
 Architect and build high-performance native JavaScript/TypeScript web games running at steady 60-144 FPS. Ensure instant loading (< 2s), zero Garbage Collection spikes via strict Object Pooling, data-driven game balance, hybrid Canvas + DOM HUD architectures, and multi-input responsiveness (touch, gamepad, keyboard).
 
-## 📥 Required Inputs
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/spec.md`, `plan.md`, `tasks.md`, target engine specs, core gameplay loop definitions, and asset balance configurations.
+- Produce core engine initialization and scene manager (`src/game/`), fixed timestep game loop with object pool managers (`src/game/pools/`), balance configuration files, hybrid canvas + DOM overlays, and multi-channel Web Audio manager.
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target 2D/3D Engine (Phaser 3, PixiJS, Three.js / React Three Fiber, Babylon.js, Kaplay.js)
-- Core Gameplay Loop definition & Entity relationship model
-- Balancing parameters & Asset manifest (spritesheets, audio, fonts)
-
-## 📋 Protocol
+## Protocol
 
 ### 1. 60 FPS Fixed Game Loop & Timestep Management
 - **Decoupled Physics & Render**:
@@ -59,16 +54,10 @@ Architect and build high-performance native JavaScript/TypeScript web games runn
   - Virtual Touch Joystick / On-screen Action Buttons (Mobile)
   - Gamepad API (Xbox / PlayStation controller with dynamic button glyphs)
 
-## 📤 Outputs
+## Completion Gate
+Game loop sustains 60 FPS under simulated peak load, memory profile confirms zero ephemeral allocations in tick loops, balance schemas validate without errors, and audio resumes only after user interaction.
 
-- Core Game Engine initialization & Scene Manager (`src/game/`).
-- Fixed Timestep Game Loop & Object Pool Managers (`src/game/pools/`).
-- Data-driven balance configuration files (`src/config/balance/`).
-- Hybrid Canvas + React/DOM UI Overlay components.
-- Web Audio Manager with individual bus volume controls.
-
-## 🚫 Guard Rails
-
+## Guard Rails
 - FORBIDDEN: Allocating new objects or arrays inside hot update loops (violates 60 FPS zero-allocation rule).
 - FORBIDDEN: Hardcoding combat stats, damage multipliers, or enemy attributes in game logic code.
 - FORBIDDEN: Triggering un-resumed Web Audio before user interaction (browser console error & silence).

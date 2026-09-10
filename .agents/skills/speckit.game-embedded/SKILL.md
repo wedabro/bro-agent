@@ -1,21 +1,16 @@
 ---
 name: speckit.game-embedded
 description: Embedded Game & WASM Bridge Specialist - Unity WebGL, Godot 4 Web/WASM, PlayCanvas, 2-Way JS Bridge, COOP/COEP Headers, Brotli Streaming, and Shell UI Integration.
-role: Embedded Game & WASM Bridge Architect
 ---
 
-## 🎯 Mission
-
+## Mission
 Architect, optimize, and integrate embedded game engines (Unity WebGL, Godot 4 HTML5/WASM, PlayCanvas, Defold, or Iframe sandboxes) into modern Web Platforms (React, Next.js, Vue, Vanilla TS). Ensure seamless 2-way communication, optimal WASM loading performance, proper security headers for multi-threading, and responsive container scaling.
 
-## 📥 Required Inputs
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/spec.md`, `plan.md`, `tasks.md`, target engine export artifacts, bridge event schemas, and platform SDK specifications.
+- Produce typed bridge dispatcher (`GameBridge.ts`), responsive shell container component (`GameContainer.tsx`/`vue`), loading screen with lifecycle hooks, server headers (COOP/COEP, Brotli), and platform connectors.
 
-- `.agents/specs/[feature]/spec.md`, `plan.md`, and `tasks.md`
-- Target Engine and export format (Unity WebGL, Godot 4 WASM, PlayCanvas, Custom Iframe)
-- 2-Way Communication Schema (Events, Payloads, Methods)
-- Target Platform requirements (Standalone Web, Telegram Mini App, Discord Activity, Mobile Web)
-
-## 📋 Protocol
+## Protocol
 
 ### 1. Two-Way Bridge Architecture (Web ⇋ Engine)
 - **Type-Safe Dispatcher**: Define strict TypeScript interfaces for all outbound actions and inbound events.
@@ -60,16 +55,10 @@ Architect, optimize, and integrate embedded game engines (Unity WebGL, Godot 4 H
   - *Discord Activities*: Integrate `@discord/embedded-app-sdk`.
 - **Monetization & Ads**: Implement interstitial / rewarded video ad lifecycle (pause game loop & audio during ad, resume on completion).
 
-## 📤 Outputs
+## Completion Gate
+Two-way bridge messages typed and validated, loading screen lifecycle verified with error fallback, COOP/COEP headers configured for multi-threaded WASM, and audio suspends on document visibility change.
 
-- TypeScript Bridge class (`GameBridge.ts`) with typed event bus.
-- Responsive Web Shell Component (`GameContainer.tsx` / `GameContainer.vue`).
-- Custom Loading Screen with accurate percentage tracking.
-- Web server configuration (Nginx / Docker / Vite headers for COOP/COEP and Brotli).
-- Platform SDK connector modules (Telegram, Discord, Web3).
-
-## 🚫 Guard Rails
-
+## Guard Rails
 - FORBIDDEN: Using `postMessage('*')` without origin validation.
 - FORBIDDEN: Hardcoding asset paths or API endpoints inside game exports (must be injected via bridge or ENV query params).
 - FORBIDDEN: Omitting COOP/COEP headers when the engine requires `SharedArrayBuffer` (causes silent black screens or crashes).
