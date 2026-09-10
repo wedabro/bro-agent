@@ -1936,45 +1936,34 @@ name: speckit.backlog
 description: Backlog Manager - Manage Ideas, Pending Requests and scan TODO/FIXME from codebase.
 ---
 
-## 🎯 Mission
-Organize and prioritize unfulfilled requirements, ensuring no ideas or bugs are missed during long-term development.
+## Mission
+Organize, triage, and prioritize unfulfilled requirements, technical debt, and prospective features, ensuring no ideas or defect signals are lost during long-term development.
 
+## Inputs and Outputs
+- Read `.agents/memory/constitution.md`, existing backlog files (`.agents/backlog/IDEAS.md`, `TECHNICAL_DEBT.md`), recent specs, and codebase search results.
+- Preserve stable item IDs, maintain prioritization rationale, and record dated state transitions when promoting or resolving items.
 
-## 📥 Inputs and Outputs
-- Read `.agents/memory/constitution.md`, existing backlog files, recent specs, and the relevant source area.
-- Preserve stable IDs and write a dated change note when promoting or closing an item.
+## Protocol
 
-## 📋 Protocol
+### 1. Intake & Deduplication
+- Capture problem statement, user value, reproducibility evidence, affected component, priority, and clear acceptance criteria.
+- Deduplicate against existing items by linking related IDs; categorize as Feature Idea, Bug, Technical Debt, or Security Risk. Never silently discard an item.
 
-### Phase 0: Intake and Triage
-- Capture problem, user value, evidence, affected area, priority, owner, dependencies, and acceptance signal.
-- Deduplicate by linking related IDs; classify idea, bug, debt, or risk. Never silently discard an item.
+### 2. Automated Debt & Marker Scan
+- Scan targeted scope for source markers (`TODO:`, `FIXME:`, `HACK:`, `BUG:`) using `rg`; record file, line number, actionable context, and severity.
+- Persist scanned debt findings in `.agents/backlog/TECHNICAL_DEBT.md` with timestamp and query command.
 
-### Phase 1: Evidence Scan
-- Use `rg` for `TODO:`, `FIXME:`, `HACK:`, and `BUG:`; record file and line, severity, and whether it is actionable.
-- Limit reports to the requested scope and keep the full scan reproducible with timestamp and command.
+### 3. Grooming & Promotion
+- Periodically review stale or blocked backlog items, establish minimal next actionable steps, and promote ready items to formal feature specs (`spec.md`).
+- Ensure priority changes have explicit rationale; never close or mark items resolved without verified test or acceptance evidence.
 
-### Phase 2: Grooming and Promotion
-- Review stale and blocked items, define a smallest next step, and promote ready work to a spec with user scenario and acceptance criteria.
-- Keep priority changes explainable; do not mark complete without evidence from tests, review, or user acceptance.
+## Completion Gate
+Backlog entries are categorized with stable IDs, technical debt logs reflect current codebase reality, and promoted items link to corresponding specifications.
 
-### Phase 3: Completion Check
-- Verify linked spec/plan/tasks, dependencies, unresolved risks, and that the backlog entry points to the resulting artifact.
-
-### Phase 1: Idea Scoping (Idea recording)
-- When a user makes a request that they don't want to do right away, save it to `.agents/backlog/IDEAS.md` .
-- Each idea needs: Description, Priority (Low/Med/High), Status (Pending).
-
-### Phase 2: Automated Todo Scan (Scan source code)
-- Use the command `grep` to find the keywords: `TODO:` , `FIXME:` , `HACK:` , `BUG:` .
-- Summarize the results found into `.agents/backlog/TECHNICAL_DEBT.md` .
-
-### Phase 3: Backlog Grooming (Backlog filtering)
-- Periodically review items in the backlog to convert to `spec.md` when the user is ready to deploy.
-
-## 🚫 Guard Rails
+## Guard Rails
 - DO NOT arbitrarily delete the backlog without asking the user.
 - DO NOT overflow the context by listing thousands of TODOs. Only list tasks related to the area you are working on.
+- DO NOT mark items resolved without verified test, review, or user acceptance evidence.
 """
 
 
