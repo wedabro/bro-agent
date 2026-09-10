@@ -1015,6 +1015,54 @@ description: Payment Gateway & Idempotent Ledger Workflow
 
 
 # =============================================================================
+
+def wf_game_embedded():
+    return r"""
+---
+description: Embedded Game Lifecycle - Unity WebGL / Godot WASM bridge and responsive shell
+---
+
+# Embedded Game Lifecycle
+
+## Preconditions
+- Confirm the engine export, target browsers, and `game_embedded` project type.
+- Identify cross-origin, compression, asset-cache, input, audio, and platform constraints.
+
+## Steps
+1. Configure COOP/COEP, WASM MIME types, and Brotli/Gzip assets.
+2. Define typed host-to-game and game-to-host events with lifecycle failures.
+3. Build responsive shell, loading progress, fullscreen, orientation, and focus isolation.
+4. Verify bridge round trips, cache behavior, mobile input, and cross-browser support in Docker.
+
+## Completion Gate
+Evidence shows valid headers, bridge payload integrity, responsive loading, and no console errors.
+"""
+
+
+def wf_game_native_js():
+    return r"""
+---
+description: Native JS/TS Web Game Lifecycle - fixed loop, pooling, HUD, input, and profiling
+---
+
+# Native JS/TS Web Game Lifecycle
+
+## Preconditions
+- Confirm the engine, target browsers, frame budget, and `game_native_js` project type.
+- Identify simulation, rendering, asset, input, audio, and multiplayer boundaries.
+
+## Steps
+1. Establish a clamped fixed-step simulation and interpolated render loop.
+2. Pool hot-path entities, use atlases, and externalize typed balance data.
+3. Compose canvas rendering with accessible DOM HUD and unified input.
+4. Profile frame time, memory, input, audio, and responsive behavior in Docker.
+
+## Completion Gate
+Evidence shows stable frame budget, deterministic mechanics, readable HUD, and no memory leaks.
+"""
+
+
+# =============================================================================
 # WORKFLOW TEMPLATE MAP — Complete mapping for all workflows
 # =============================================================================
 WORKFLOW_TEMPLATE_MAP = {
@@ -1059,6 +1107,8 @@ WORKFLOW_TEMPLATE_MAP = {
     "speckit.sre-observability": wf_sre_observability,
     "speckit.event-realtime": wf_event_realtime,
     "speckit.payment-fintech": wf_payment_fintech,
+    "speckit.game-embedded": wf_game_embedded,
+    "speckit.game-native-js": wf_game_native_js,
 }
 
 
