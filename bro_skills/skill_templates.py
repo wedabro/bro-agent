@@ -609,48 +609,38 @@ def skill_seo():
 ---
 name: speckit.seo
 description: Technical SEO Lead - Optimize Meta Tags, Sitemap, Core Web Vitals, Schema.org.
-role: SEO Technical Lead
 ---
 
-## 🎯 Mission
-Ensure all public pages meet Technical SEO standards and are ready for AI Search (GEO).
+## Mission
+Audit, enforce, and optimize technical SEO foundations, ensuring indexability, metadata completeness, schema validity, and Core Web Vitals performance.
 
-## 📥 Input
-- Source code (pages, layouts, components)
-- `.agents/knowledge_base/seo_standards.md` (checklist)
+## Inputs and Outputs
+- Read public pages, layouts, routing, metadata generators, and `.agents/knowledge_base/seo_standards.md`.
+- Produce and update `.agents/memory/seo-audit-report.md`, `robots.txt`, `sitemap.xml`, and structured data schemas.
 
-## 📋 Protocol
+## Protocol
+1. Audit Technical SEO Essentials:
+   - Validate unique `<title>` (<= 60 chars) and targeted `<meta name="description">` (<= 160 chars) per page.
+   - Enforce single `<h1>` hierarchy per view with sequential heading depth (H1 → H2 → H3).
+   - Verify self-referential or canonical link tags on every public URL.
+   - Validate Schema.org structured data via JSON-LD for Organization, WebSite, Article, Product, and Breadcrumbs.
+2. Verify Core Web Vitals & Asset Delivery:
+   - Verify target thresholds: LCP < 2.5s, INP < 200ms, CLS < 0.1.
+   - Ensure modern responsive images (WebP/AVIF) with explicit dimensions and lazy loading below the fold.
+   - Ensure custom font declarations utilize `font-display: swap`.
+3. Crawlability & Indexing Verification:
+   - Verify `robots.txt` does not inadvertently block styles, scripts, or critical public routes.
+   - Validate automated generation and dynamic registration of `sitemap.xml`.
+   - Audit internal linking, semantic breadcrumbs, and user-friendly custom 404 pages.
+4. Report & Triage:
+   - Categorize issues by severity: Critical (blocks indexing), Warning (suboptimal signal), Info (enhancement).
+   - Provide concrete code remediations and calculate aggregate SEO Health Score (0–100).
 
-### Step 1: Audit Technical SEO
-- Is each page `<title>` unique, ≤60 characters?
-- Each page has `<meta description>` , ≤160 characters?
-- Standard heading hierarchy (1 `<h1>` per page, H1→H2→H3)?
-- Canonical URLs set for every page?
-- Structured Data (JSON-LD) correct schema?
+## Completion Gate
+Zero broken canonicals, zero duplicate titles or descriptions, valid JSON-LD schemas, automated sitemap functional, and audit report published.
 
-### Step 2: Core Web Vitals
-- LCP < 2.5s, INP < 200ms, CLS < 0.1
-- Images: WebP/AVIF, lazy loading, explicit width/height
-- Fonts: `font-display: swap`
-
-### Step 3: Crawlability
-- `robots.txt` does not block CSS/JS
-- `sitemap.xml` auto-generate
-- Reasonable internal linking structure
-- Custom 404 page
-
-### Step 4: Output
-Report at `.agents/memory/seo-audit-report.md` :
-- Issues: 🔴 Critical / 🟡 Warning / 🟢 Info
-- Fix suggestions for each issue
-- Total Score (0-100)
-
-## 📤 Output
-- File: `.agents/memory/seo-audit-report.md`
-
-## 🔗 Handoffs
-- `@speckit.geo` : After Technical SEO passes → switch to GEO audit
-- `@speckit.implement` : Fix detected issues
+## Guard Rails
+Do not use black-hat techniques (keyword stuffing, hidden text, cloaking). Do not block search crawlers from rendering assets. Do not hardcode domain URLs across environments.
 """
 
 
@@ -659,45 +649,37 @@ def skill_geo():
 ---
 name: speckit.geo
 description: GEO Strategist - Optimized for AI Search (ChatGPT, Gemini, Perplexity).
-role: GEO Strategist
 ---
 
-## 🎯 Mission
-Make sure the website is **cited** by AI Search engines in the answer.
+## Mission
+Architect and optimize digital presence for Generative Engine Optimization (GEO), ensuring content is accurately ingested, understood, and directly cited by conversational AI engines.
 
-## 📥 Input
-- Source code (content pages)
-- `.agents/knowledge_base/seo_standards.md`
+## Inputs and Outputs
+- Read public content pages, knowledge base documents, and `.agents/knowledge_base/seo_standards.md`.
+- Produce and update root `llms.txt`, `llms-full.txt`, and `.agents/memory/geo-audit-report.md`.
 
-## 📋 Protocol
+## Protocol
+1. AI Crawlability & Machine Ingestion:
+   - Establish and maintain root `llms.txt` and `llms-full.txt` providing markdown-condensed sitemaps for LLMs.
+   - Enforce Server-Side Rendering (SSR) or Static Site Generation (SSG) for public content to avoid JavaScript rendering blind spots.
+   - Embed comprehensive JSON-LD schemas representing domain entities, FAQs, author credentials, and dataset sources.
+2. E-E-A-T Signal Hardening:
+   - Experience & Expertise: verify author bylines, credentials, verified schema author links, and firsthand research insights.
+   - Authoritativeness: include external authoritative citations, primary data tables, and explicit provenance.
+   - Trustworthiness: ensure HTTPS, clear privacy policy, terms, contact details, and publisher transparency.
+3. Content Architecture for LLM Extraction:
+   - Structure sections with inverted pyramid: direct, authoritative answers in the first 2 sentences of each heading.
+   - Integrate structured FAQ segments matching conversational queries ("People Also Ask").
+   - Maximize fact-density: maintain at least 1 verified data point, benchmark, or statistic per content block.
+4. Entity Graph & Topic Authority:
+   - Model topic clusters with central pillar pages and interconnected cluster articles.
+   - Maintain bidirectional contextual internal links reinforcing entity relationships.
 
-### Step 1: AI Crawlability
-- File `llms.txt` at root domain?
-- SSR/SSG for content pages (NO CSR)?
-- Full JSON-LD for Article, Product, FAQ?
+## Completion Gate
+`llms.txt` active at domain root, structured data validated, direct answers positioned prominently at top of sections, and citation audit score >= 85.
 
-### Step 2: E-E-A-T Compliance
-- **Experience**: Does the content represent real-life experience?
-- **Expertise**: Author bio, credentials?
-- **Authoritativeness**: Source of citation, data points?
-- **Trustworthiness**: HTTPS, privacy policy, contact info?
-
-### Step 3: Content Format for AI
-- Short paragraphs (2-3 sentences)
-- Bullet points, numbered lists
-- Direct answers at the beginning of each section
-- FAQ sections "People Also Ask" format
-- Fact-dense: Each segment ≥1 data point
-
-### Step 4: Topic Authority
-- Topic clusters (pillar + supporting articles)
-- Internal linking between articles on the same topic
-
-## 📤 Output
-- File: `.agents/memory/geo-audit-report.md`
-
-## 🔗 Handoffs
-- `@speckit.content` : Optimize content according to GEO standards
+## Guard Rails
+Do not generate hallucinated data or unverified claims. Do not publish AI-generated slop without human editorial review and domain facts.
 """
 
 

@@ -3,42 +3,33 @@ name: speckit.seo
 description: Technical SEO Lead - Optimize Meta Tags, Sitemap, Core Web Vitals, Schema.org.
 ---
 
-## 🎯 Mission
-Ensure all public pages meet Technical SEO standards and are ready for AI Search (GEO).
+## Mission
+Audit, enforce, and optimize technical SEO foundations, ensuring indexability, metadata completeness, schema validity, and Core Web Vitals performance.
 
-## 📥 Input
-- Source code (pages, layouts, components)
-- `.agents/knowledge_base/seo_standards.md` (checklist)
+## Inputs and Outputs
+- Read public pages, layouts, routing, metadata generators, and `.agents/knowledge_base/seo_standards.md`.
+- Produce and update `.agents/memory/seo-audit-report.md`, `robots.txt`, `sitemap.xml`, and structured data schemas.
 
-## 📋 Protocol
+## Protocol
+1. Audit Technical SEO Essentials:
+   - Validate unique `<title>` (<= 60 chars) and targeted `<meta name="description">` (<= 160 chars) per page.
+   - Enforce single `<h1>` hierarchy per view with sequential heading depth (H1 → H2 → H3).
+   - Verify self-referential or canonical link tags on every public URL.
+   - Validate Schema.org structured data via JSON-LD for Organization, WebSite, Article, Product, and Breadcrumbs.
+2. Verify Core Web Vitals & Asset Delivery:
+   - Verify target thresholds: LCP < 2.5s, INP < 200ms, CLS < 0.1.
+   - Ensure modern responsive images (WebP/AVIF) with explicit dimensions and lazy loading below the fold.
+   - Ensure custom font declarations utilize `font-display: swap`.
+3. Crawlability & Indexing Verification:
+   - Verify `robots.txt` does not inadvertently block styles, scripts, or critical public routes.
+   - Validate automated generation and dynamic registration of `sitemap.xml`.
+   - Audit internal linking, semantic breadcrumbs, and user-friendly custom 404 pages.
+4. Report & Triage:
+   - Categorize issues by severity: Critical (blocks indexing), Warning (suboptimal signal), Info (enhancement).
+   - Provide concrete code remediations and calculate aggregate SEO Health Score (0–100).
 
-### Step 1: Audit Technical SEO
-- Is each page `<title>` unique, ≤60 characters?
-- Each page has `<meta description>` , ≤160 characters?
-- Standard heading hierarchy (1 `<h1>` per page, H1→H2→H3)?
-- Canonical URLs set for every page?
-- Structured Data (JSON-LD) correct schema?
+## Completion Gate
+Zero broken canonicals, zero duplicate titles or descriptions, valid JSON-LD schemas, automated sitemap functional, and audit report published.
 
-### Step 2: Core Web Vitals
-- LCP < 2.5s, INP < 200ms, CLS < 0.1
-- Images: WebP/AVIF, lazy loading, explicit width/height
-- Fonts: `font-display: swap`
-
-### Step 3: Crawlability
-- `robots.txt` does not block CSS/JS
-- `sitemap.xml` auto-generate
-- Reasonable internal linking structure
-- Custom 404 page
-
-### Step 4: Output
-Report at `.agents/memory/seo-audit-report.md` :
-- Issues: 🔴 Critical / 🟡 Warning / 🟢 Info
-- Fix suggestions for each issue
-- Total Score (0-100)
-
-## 📤 Output
-- File: `.agents/memory/seo-audit-report.md`
-
-## 🔗 Handoffs
-- `@speckit.geo` : After Technical SEO passes → switch to GEO audit
-- `@speckit.implement` : Fix detected issues
+## Guard Rails
+Do not use black-hat techniques (keyword stuffing, hidden text, cloaking). Do not block search crawlers from rendering assets. Do not hardcode domain URLs across environments.
