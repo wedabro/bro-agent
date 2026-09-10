@@ -3,28 +3,26 @@ name: speckit.quizme
 description: Logic Challenger (Red Team) - Ask critical questions, find edge cases.
 ---
 
-## 🎯 Mission
-Challenge spec + plan with edge-case questions, find logic flaws before implementation.
+## Mission
+Stress-test specifications and implementation plans with targeted edge-case inquiries, uncovering unstated assumptions, failure modes, and security loopholes before code is written.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
-- `.agents/specs/[feature]/plan.md`
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/spec.md`, `plan.md`, and relevant architectural constraints.
+- Produce prioritized critical inquiries and record confirmed risks or decisions in `.agents/memory/quizme-findings.md`.
 
-## 📋 Protocol
-1. Read spec + plan → find implicit assumptions.
-2. Generate a MAXIMUM of 5 edge-case questions, each in 1 category:
-   - **Boundary**: "What if the user enters 0 products?"
-   - **Concurrency**: "If two people buy the final product together?"
-   - **Failure**: "If payment gateway timeout?"
-   - **Security**: "If the user edits the price in the request?"
-   - **Scale**: "If there are 100K products, how will the performance be?"
-3. For each question → suggest a solution if the developer confirms it is the problem.
-4. Interactive: Wait for the developer to respond → decide whether to update the spec or not.
+## Protocol
+1. Analyze spec and plan for unstated assumptions, hidden race conditions, external dependencies, and trust boundaries.
+2. Formulate at most 5 sharp, high-impact challenge questions spanning:
+   - **Boundary**: Limits, empty states, zero or overflow thresholds.
+   - **Concurrency**: Simultaneous actions, double submission, race conditions.
+   - **Failure & Resilience**: Timeouts, downstream downtime, network drops, partial writes.
+   - **Security & Authorization**: Tampered payloads, privilege escalation, IDOR.
+   - **Scale & Performance**: Data volume spikes, unindexed queries, memory bloat.
+3. Propose realistic mitigations or alternative paths for each identified risk.
+4. Record developer responses and incorporate verified resolutions back into the specification or plan.
 
-## 📤 Output
-- Console: Interactive Q&A session
-- File: `.agents/memory/quizme-findings.md` (if issues are detected)
+## Completion Gate
+High-risk edge cases are explicitly challenged, questions are actionable and realistic, and all confirmed findings have documented resolutions.
 
-## 🚫 Guard Rails
-- MAXIMUM 5 questions — don't overwhelm the developer.
-- Questions must be REALISTIC, do not ask edge cases that are too far-fetched.
+## Guard Rails
+Do not exceed 5 questions per review session. Do not fabricate unrealistic or pedantic edge cases that distract from core business risk.

@@ -247,51 +247,28 @@ def skill_constitution():
 ---
 name: speckit.constitution
 description: Governance Manager - Set up & manage Constitution (Source of Law).
-role: Governance Architect
 ---
 
-## 🎯 Mission
-Create and maintain constitution.md — the "supreme law" that every agent must comply with.
+## Mission
+Establish, audit, and maintain the repository constitution (`constitution.md`) as the supreme operational and architectural law for all agents and contributors.
 
-## 📥 Input
-- Developer provides: tech stack, principles, constraints
-- `.agents/knowledge_base/infrastructure.md` (if available)
+## Inputs and Outputs
+- Read developer inputs, tech stack constraints, environment variables, infrastructure rules, and codebase conventions.
+- Produce and maintain `.agents/memory/constitution.md` with explicit, verifiable, non-negotiable architectural, security, code standard, and runtime rules.
 
-## 📋 Protocol
-1. Collected from developers:
-   - Tech stack (frameworks, DB, language)
-   - Docker ports (cấu hình qua biến môi trường)
-   - Coding principles (VD: No hardcode, API-first)
-   - Security requirements
-2. Create/update `.agents/memory/constitution.md` with REQUIRED sections:
-   - **§1 Infrastructure**: Docker-first policy, port allocation, environments
-   - **§2 Security**: No root containers, no hardcoded secrets, multi-stage builds
-   - **§3 Code Standards**: Language, naming conventions, ENV policy
-   - **§4 Non-Negotiables**: List of rules that should NEVER be violated
-   - **§5 Monorepo Rules** (if monorepo):
-     - Shared Package Contract: type exports is the source of truth
-     - Build Independence: each app must be compiled independently
-     - Package exports must match actual file structure
-   - **§6 Docker Deployment Rules**:
-     - Volume shadowing ( `- .:/app` ) is PROHIBITED in production/beta
-     - Dockerfile COPY paths must exist
-     - CMD entrypoint must match build output
-     - Next.js apps must have a `public/` folder
-   - **§7 Build-time Safety** (if Next.js):
-     - SSG pages (sitemap, generateStaticParams): API calls must be try-catch
-     - fetchApi must return null/empty if API_URL is undefined
-   - **§8 Pre-Deploy Checklist**:
-     - `docker compose build` succeeded
-     - All services `Up` (not `Restarting` )
-     - Health check: 200 OK
-3. Validate: Each section must have at least 1 specific rule, not general.
+## Protocol
+1. Collect and codify core technical choices: languages, frameworks, persistence, and environment-driven port allocation.
+2. Establish non-negotiable security requirements: non-root containers, forbidden volume shadowing in production, zero hardcoded credentials, and minimal surface exposure.
+3. Enforce code quality, testing standards, language policies, and ENV-first configuration rules across all components.
+4. Codify monorepo boundaries and build isolation rules when multi-package repositories are detected.
+5. Formulate build-time and deployment safety checks including pre-deploy verification commands, healthy container states, and static generation guards.
+6. Audit every rule for verifiability: each clause must be objective, enforceable, and measurable via automated checks or manual inspections.
 
-## 📤 Output
-- File: `.agents/memory/constitution.md`
+## Completion Gate
+`constitution.md` contains unambiguous, testable rules across all required sections with zero placeholder text and no implementation leaks.
 
-## 🚫 Guard Rails
-- Constitution does NOT contain implementation details (HOW) — only rules (WHAT).
-- Each rule must be testable (can be verified with code/check).
+## Guard Rails
+The constitution defines WHAT is permissible or forbidden, never HOW to implement features. Do not introduce vague principles that cannot be validated.
 """
 
 
@@ -422,34 +399,31 @@ def skill_quizme():
 ---
 name: speckit.quizme
 description: Logic Challenger (Red Team) - Ask critical questions, find edge cases.
-role: Red Team Analyst
 ---
 
-## 🎯 Mission
-Challenge spec + plan with edge-case questions, find logic flaws before implementation.
+## Mission
+Stress-test specifications and implementation plans with targeted edge-case inquiries, uncovering unstated assumptions, failure modes, and security loopholes before code is written.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
-- `.agents/specs/[feature]/plan.md`
+## Inputs and Outputs
+- Read `.agents/specs/[feature]/spec.md`, `plan.md`, and relevant architectural constraints.
+- Produce prioritized critical inquiries and record confirmed risks or decisions in `.agents/memory/quizme-findings.md`.
 
-## 📋 Protocol
-1. Read spec + plan → find implicit assumptions.
-2. Generate a MAXIMUM of 5 edge-case questions, each in 1 category:
-   - **Boundary**: "What if the user enters 0 products?"
-   - **Concurrency**: "If two people buy the final product together?"
-   - **Failure**: "If payment gateway timeout?"
-   - **Security**: "If the user edits the price in the request?"
-   - **Scale**: "If there are 100K products, how will the performance be?"
-3. For each question → suggest a solution if the developer confirms it is the problem.
-4. Interactive: Wait for the developer to respond → decide whether to update the spec or not.
+## Protocol
+1. Analyze spec and plan for unstated assumptions, hidden race conditions, external dependencies, and trust boundaries.
+2. Formulate at most 5 sharp, high-impact challenge questions spanning:
+   - **Boundary**: Limits, empty states, zero or overflow thresholds.
+   - **Concurrency**: Simultaneous actions, double submission, race conditions.
+   - **Failure & Resilience**: Timeouts, downstream downtime, network drops, partial writes.
+   - **Security & Authorization**: Tampered payloads, privilege escalation, IDOR.
+   - **Scale & Performance**: Data volume spikes, unindexed queries, memory bloat.
+3. Propose realistic mitigations or alternative paths for each identified risk.
+4. Record developer responses and incorporate verified resolutions back into the specification or plan.
 
-## 📤 Output
-- Console: Interactive Q&A session
-- File: `.agents/memory/quizme-findings.md` (if issues are detected)
+## Completion Gate
+High-risk edge cases are explicitly challenged, questions are actionable and realistic, and all confirmed findings have documented resolutions.
 
-## 🚫 Guard Rails
-- MAXIMUM 5 questions — don't overwhelm the developer.
-- Questions must be REALISTIC, do not ask edge cases that are too far-fetched.
+## Guard Rails
+Do not exceed 5 questions per review session. Do not fabricate unrealistic or pedantic edge cases that distract from core business risk.
 """
 
 

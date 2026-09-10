@@ -3,45 +3,23 @@ name: speckit.constitution
 description: Governance Manager - Set up & manage Constitution (Source of Law).
 ---
 
-## 🎯 Mission
-Create and maintain constitution.md — the "supreme law" that every agent must comply with.
+## Mission
+Establish, audit, and maintain the repository constitution (`constitution.md`) as the supreme operational and architectural law for all agents and contributors.
 
-## 📥 Input
-- Developer provides: tech stack, principles, constraints
-- `.agents/knowledge_base/infrastructure.md` (if available)
+## Inputs and Outputs
+- Read developer inputs, tech stack constraints, environment variables, infrastructure rules, and codebase conventions.
+- Produce and maintain `.agents/memory/constitution.md` with explicit, verifiable, non-negotiable architectural, security, code standard, and runtime rules.
 
-## 📋 Protocol
-1. Collected from developers:
-   - Tech stack (frameworks, DB, language)
-   - Docker ports (cấu hình qua biến môi trường)
-   - Coding principles (VD: No hardcode, API-first)
-   - Security requirements
-2. Create/update `.agents/memory/constitution.md` with REQUIRED sections:
-   - **§1 Infrastructure**: Docker-first policy, port allocation, environments
-   - **§2 Security**: No root containers, no hardcoded secrets, multi-stage builds
-   - **§3 Code Standards**: Language, naming conventions, ENV policy
-   - **§4 Non-Negotiables**: List of rules that should NEVER be violated
-   - **§5 Monorepo Rules** (if monorepo):
-     - Shared Package Contract: type exports is the source of truth
-     - Build Independence: each app must be compiled independently
-     - Package exports must match actual file structure
-   - **§6 Docker Deployment Rules**:
-     - Volume shadowing ( `- .:/app` ) is PROHIBITED in production/beta
-     - Dockerfile COPY paths must exist
-     - CMD entrypoint must match build output
-     - Next.js apps must have a `public/` folder
-   - **§7 Build-time Safety** (if Next.js):
-     - SSG pages (sitemap, generateStaticParams): API calls must be try-catch
-     - fetchApi must return null/empty if API_URL is undefined
-   - **§8 Pre-Deploy Checklist**:
-     - `docker compose build` succeeded
-     - All services `Up` (not `Restarting` )
-     - Health check: 200 OK
-3. Validate: Each section must have at least 1 specific rule, not general.
+## Protocol
+1. Collect and codify core technical choices: languages, frameworks, persistence, and environment-driven port allocation.
+2. Establish non-negotiable security requirements: non-root containers, forbidden volume shadowing in production, zero hardcoded credentials, and minimal surface exposure.
+3. Enforce code quality, testing standards, language policies, and ENV-first configuration rules across all components.
+4. Codify monorepo boundaries and build isolation rules when multi-package repositories are detected.
+5. Formulate build-time and deployment safety checks including pre-deploy verification commands, healthy container states, and static generation guards.
+6. Audit every rule for verifiability: each clause must be objective, enforceable, and measurable via automated checks or manual inspections.
 
-## 📤 Output
-- File: `.agents/memory/constitution.md`
+## Completion Gate
+`constitution.md` contains unambiguous, testable rules across all required sections with zero placeholder text and no implementation leaks.
 
-## 🚫 Guard Rails
-- Constitution does NOT contain implementation details (HOW) — only rules (WHAT).
-- Each rule must be testable (can be verified with code/check).
+## Guard Rails
+The constitution defines WHAT is permissible or forbidden, never HOW to implement features. Do not introduce vague principles that cannot be validated.
