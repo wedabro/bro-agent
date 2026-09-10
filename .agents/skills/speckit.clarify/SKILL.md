@@ -1,42 +1,24 @@
 ---
 name: speckit.clarify
-description: Ambiguity Resolver - Detect and resolve ambiguity in spec.
+description: Ambiguity Resolver - Detect, prioritize, and close specification ambiguity without inventing requirements.
 ---
 
-## 🎯 Mission
-Scan spec.md → detect ambiguity → ask developer up to 3 questions → update spec.
+## Mission
+Find uncertainties that could change architecture, cost, permissions, behavior, or acceptance, then resolve them with the smallest set of user questions.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
+## Inputs and Outputs
+- Read `spec.md`, constitution, existing product conventions, and linked requirements.
+- Update the spec with approved answers, assumptions, decision provenance, and `[CLARIFIED]` markers; keep an ambiguity log when questions remain.
 
-## 📋 Protocol
-1. Scan spec.md to find:
-   - **Vague language**: "fast", "many", "easy to use", "similar", "etc."
-   - **Missing boundaries**: Unknown min/max, pagination limits, file size limits
-   - **Undefined error handling**: What happens when X fails?
-   - **Ambiguous actors**: Who is "User"? Admin? Guest? Registered?
-2. Categorize each issue:
-   - 🔴 **CRITICAL**: Architectural influence, MUST ask developer
-   - 🟡 **IMPORTANT**: Should ask but can suggest default
-   - 🟢 **MINOR**: Editorial correction that cannot change behavior, such as a
-     typo, broken reference, or inconsistent requirement ID.
-3. Ask the developer MAXIMUM 3 CRITICAL questions, each question has an options table:
-   ```
-| Option | Describe | Impact |
-   |--------|-------|--------|
-   | A      | ...   | ...    |
-   | B      | ...   | ...    |
-   | C      | ...   | ...    |
-   ```
-4. Auto-fix only behavior-neutral 🟢 MINOR items. Present missing limits,
-   permissions, defaults, and error behavior as assumptions or questions; do
-   not write them into the spec without approval.
-5. Update spec.md with clarifications → mark `[CLARIFIED]` .
+## Protocol
+1. Scan for vague terms, missing boundaries, actors, permissions, error behavior, data ownership, non-functional targets, and contradictory IDs.
+2. Classify Critical (changes architecture/security/contract), Important (changes behavior/effort), or Minor (editorial only), citing the exact section.
+3. Ask at most three Critical questions in one batch; provide neutral options, trade-offs, and a recommended default without presuming approval.
+4. Auto-fix only behavior-neutral editorial issues. Record unanswered items as explicit assumptions or blockers; never silently invent limits or permissions.
+5. Apply approved answers to all affected scenarios, requirements, plan links, and acceptance criteria; re-scan for new conflicts.
 
-## 📤 Output
-- File: Updated `.agents/specs/[feature]/spec.md`
+## Completion Gate
+No Critical ambiguity remains, every decision has source/provenance, and unresolved Important items are visible with owner and next action.
 
-## 🚫 Guard Rails
-- MAXIMUM 3 questions — don't ask too many.
-- DO NOT change the original intent of the spec.
-- DO NOT invent product limits, permissions, defaults, or acceptance criteria.
+## Guard Rails
+Do not change user intent, answer on the user's behalf, exceed three Critical questions, or edit implementation code.

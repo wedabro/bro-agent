@@ -1,29 +1,24 @@
 ---
 name: speckit.checklist
-description: Requirements Validator - Create and validate checklist from spec.
+description: Requirements Validator - Build an evidence-linked checklist from a specification and verify its status.
 ---
 
-## 🎯 Mission
-Extract all functional requirements from spec.md into a trackable checklist.
+## Mission
+Turn approved requirements and success criteria into a traceable checklist that exposes partial and unverified delivery.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
-- `.agents/specs/[feature]/tasks.md` (if available)
+## Inputs and Outputs
+- Read `spec.md`, `plan.md`, `tasks.md`, implementation evidence, and test/review reports when available.
+- Write `.agents/specs/[feature]/checklist.md` with quoted requirement text, links, status, evidence, and gaps.
 
-## 📋 Protocol
-1. Read spec.md → extract all requirements (from User Scenarios + Success Criteria).
-2. Create checklist format:
-   ```markdown
-   ## Functional Requirements
-   - [ ] FR01: User can register an account → T003, T004
-   - [ ] FR02: User can log in → T005
-   - [x] FR03: User can view product → T010 ✅
-   ```
-3. If there is tasks.md → link each requirement to task IDs.
-4. Enter status: ✅ Met / ❌ Not Met / ⚠️ Partial.
+## Protocol
+1. Extract each user scenario, functional/non-functional requirement, constraint, and success criterion with stable IDs and exact source quotes.
+2. Map each item to plan sections, task IDs, implementation paths, tests, and acceptance evidence; report missing links instead of guessing.
+3. Set status only from evidence: Met, Partial, Not Met, Blocked, or Unverified. A checkbox alone is not proof.
+4. Check for duplicate IDs, orphan tasks, contradictory acceptance criteria, and requirements omitted from tasks or tests.
+5. Summarize coverage by category and list the smallest next action for every gap.
 
-## 📤 Output
-- File: `.agents/specs/[feature]/checklist.md`
+## Completion Gate
+Every extracted requirement appears exactly once, mappings reconcile, statuses cite evidence, and unverified items are explicit.
 
-## 🚫 Guard Rails
-- Each requirement MUST be quoted from spec.md (not made up).
+## Guard Rails
+Quote rather than rewrite requirements, do not modify spec/tasks/source, and do not mark an item Met without verifiable evidence.

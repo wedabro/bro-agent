@@ -188,34 +188,28 @@ def skill_checklist():
     return r"""
 ---
 name: speckit.checklist
-description: Requirements Validator - Create and validate checklist from spec.
-role: Requirements Auditor
+description: Requirements Validator - Build an evidence-linked checklist from a specification and verify its status.
 ---
 
-## 🎯 Mission
-Extract all functional requirements from spec.md into a trackable checklist.
+## Mission
+Turn approved requirements and success criteria into a traceable checklist that exposes partial and unverified delivery.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
-- `.agents/specs/[feature]/tasks.md` (if available)
+## Inputs and Outputs
+- Read `spec.md`, `plan.md`, `tasks.md`, implementation evidence, and test/review reports when available.
+- Write `.agents/specs/[feature]/checklist.md` with quoted requirement text, links, status, evidence, and gaps.
 
-## 📋 Protocol
-1. Read spec.md → extract all requirements (from User Scenarios + Success Criteria).
-2. Create checklist format:
-   ```markdown
-   ## Functional Requirements
-   - [ ] FR01: User can register an account → T003, T004
-   - [ ] FR02: User can log in → T005
-   - [x] FR03: User can view product → T010 ✅
-   ```
-3. If there is tasks.md → link each requirement to task IDs.
-4. Enter status: ✅ Met / ❌ Not Met / ⚠️ Partial.
+## Protocol
+1. Extract each user scenario, functional/non-functional requirement, constraint, and success criterion with stable IDs and exact source quotes.
+2. Map each item to plan sections, task IDs, implementation paths, tests, and acceptance evidence; report missing links instead of guessing.
+3. Set status only from evidence: Met, Partial, Not Met, Blocked, or Unverified. A checkbox alone is not proof.
+4. Check for duplicate IDs, orphan tasks, contradictory acceptance criteria, and requirements omitted from tasks or tests.
+5. Summarize coverage by category and list the smallest next action for every gap.
 
-## 📤 Output
-- File: `.agents/specs/[feature]/checklist.md`
+## Completion Gate
+Every extracted requirement appears exactly once, mappings reconcile, statuses cite evidence, and unverified items are explicit.
 
-## 🚫 Guard Rails
-- Each requirement MUST be quoted from spec.md (not made up).
+## Guard Rails
+Quote rather than rewrite requirements, do not modify spec/tasks/source, and do not mark an item Met without verifiable evidence.
 """
 
 
@@ -223,47 +217,28 @@ def skill_clarify():
     return r"""
 ---
 name: speckit.clarify
-description: Ambiguity Resolver - Detect and resolve ambiguity in spec.
-role: Clarity Engineer
+description: Ambiguity Resolver - Detect, prioritize, and close specification ambiguity without inventing requirements.
 ---
 
-## 🎯 Mission
-Scan spec.md → detect ambiguity → ask developer up to 3 questions → update spec.
+## Mission
+Find uncertainties that could change architecture, cost, permissions, behavior, or acceptance, then resolve them with the smallest set of user questions.
 
-## 📥 Input
-- `.agents/specs/[feature]/spec.md`
+## Inputs and Outputs
+- Read `spec.md`, constitution, existing product conventions, and linked requirements.
+- Update the spec with approved answers, assumptions, decision provenance, and `[CLARIFIED]` markers; keep an ambiguity log when questions remain.
 
-## 📋 Protocol
-1. Scan spec.md to find:
-   - **Vague language**: "fast", "many", "easy to use", "similar", "etc."
-   - **Missing boundaries**: Unknown min/max, pagination limits, file size limits
-   - **Undefined error handling**: What happens when X fails?
-   - **Ambiguous actors**: Who is "User"? Admin? Guest? Registered?
-2. Categorize each issue:
-   - 🔴 **CRITICAL**: Architectural influence, MUST ask developer
-   - 🟡 **IMPORTANT**: Should ask but can suggest default
-   - 🟢 **MINOR**: Editorial correction that cannot change behavior, such as a
-     typo, broken reference, or inconsistent requirement ID.
-3. Ask the developer MAXIMUM 3 CRITICAL questions, each question has an options table:
-   ```
-| Option | Describe | Impact |
-   |--------|-------|--------|
-   | A      | ...   | ...    |
-   | B      | ...   | ...    |
-   | C      | ...   | ...    |
-   ```
-4. Auto-fix only behavior-neutral 🟢 MINOR items. Present missing limits,
-   permissions, defaults, and error behavior as assumptions or questions; do
-   not write them into the spec without approval.
-5. Update spec.md with clarifications → mark `[CLARIFIED]` .
+## Protocol
+1. Scan for vague terms, missing boundaries, actors, permissions, error behavior, data ownership, non-functional targets, and contradictory IDs.
+2. Classify Critical (changes architecture/security/contract), Important (changes behavior/effort), or Minor (editorial only), citing the exact section.
+3. Ask at most three Critical questions in one batch; provide neutral options, trade-offs, and a recommended default without presuming approval.
+4. Auto-fix only behavior-neutral editorial issues. Record unanswered items as explicit assumptions or blockers; never silently invent limits or permissions.
+5. Apply approved answers to all affected scenarios, requirements, plan links, and acceptance criteria; re-scan for new conflicts.
 
-## 📤 Output
-- File: Updated `.agents/specs/[feature]/spec.md`
+## Completion Gate
+No Critical ambiguity remains, every decision has source/provenance, and unresolved Important items are visible with owner and next action.
 
-## 🚫 Guard Rails
-- MAXIMUM 3 questions — don't ask too many.
-- DO NOT change the original intent of the spec.
-- DO NOT invent product limits, permissions, defaults, or acceptance criteria.
+## Guard Rails
+Do not change user intent, answer on the user's behalf, exceed three Critical questions, or edit implementation code.
 """
 
 
@@ -324,32 +299,28 @@ def skill_diff():
     return r"""
 ---
 name: speckit.diff
-description: Artifact Comparator - Compares differences between artifacts.
-role: Diff Analyst
+description: Artifact Comparator - Compare versions of specs, plans, tasks, or code and trace downstream impact.
 ---
 
-## 🎯 Mission
-Compare 2 versions of artifact → highlight changes → evaluate impact.
+## Mission
+Explain what changed, why it matters, and which artifacts or gates must be revisited.
 
-## 📥 Input
-- 2 files or 2 versions to compare (spec, plan, tasks, code)
+## Inputs and Outputs
+- Read two revisions/files plus their metadata, related spec/plan/tasks, and repository conventions.
+- Write `.agents/memory/diff-report.md` with section-level changes, risk, affected links, and required follow-up.
 
-## 📋 Protocol
-1. Read both versions.
-2. Compare section-by-section:
-   - ➕ **Added**: New Sections/requirements
-   - ➖ **Removed**: Sections/requirements are removed
-   - ✏️ **Changed**: Sections have changed content
-3. Impact Analysis: What downstream artifact does each change affect?
-   - For example: Add fields in spec → need to update plan → need to add tasks
-4. Output summary table.
+## Protocol
+1. Identify source revisions, comparison direction, author/date when available, and whether generated/vendor content is excluded.
+2. Compare structure and semantics: added, removed, changed, moved, renamed, and unchanged requirements; preserve exact references and line locations.
+3. Classify impact as None, Editorial, Behavioral, Contract, Data, Security, Operational, or Release; explain confidence and assumptions.
+4. Trace downstream effects: spec → plan → tasks → code → tests → docs/release. Flag stale links, missing migration/rollback/test work, and breaking changes.
+5. Produce a concise table and an ordered follow-up list. Remain read-only unless explicitly used as part of an approved artifact update workflow.
 
-## 📤 Output
-- Console: Diff summary table
-- File: `.agents/memory/diff-report.md` (if needed to save)
+## Completion Gate
+The report is reproducible, both revisions are identified, every material change has an impact classification, and follow-up gaps are actionable.
 
-## 🚫 Guard Rails
-- Compare and report ONLY — DO NOT arbitrarily edit artifacts.
+## Guard Rails
+Do not edit compared artifacts, hide removals, or infer semantic equivalence without evidence.
 """
 
 
