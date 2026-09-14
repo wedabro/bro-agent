@@ -145,6 +145,40 @@ def bump_version(new_version, auto_push=False, skip_tests=False):
             f.write(content)
         print("  ✓ bro_skills/generator.py")
 
+    # .agents/project.json
+    proj_path = os.path.join(".agents", "project.json")
+    if os.path.exists(proj_path):
+        with open(proj_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        content = re.sub(r'"bro_skills_version":\s*"[^"]+"', f'"bro_skills_version": "{new_version}"', content)
+        with open(proj_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        print("  ✓ .agents/project.json")
+
+    # README docs
+    for rm_path in ["README.md", "README.vi.md"]:
+        if os.path.exists(rm_path):
+            with open(rm_path, "r", encoding="utf-8") as f:
+                content = f.read()
+            content = re.sub(r'# → bro-skills v[0-9.]+', f'# → bro-skills v{new_version}', content)
+            with open(rm_path, "w", encoding="utf-8") as f:
+                f.write(content)
+            print(f"  ✓ {rm_path}")
+
+    # uv.lock
+    uv_path = "uv.lock"
+    if os.path.exists(uv_path):
+        with open(uv_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        content = re.sub(
+            r'(\[\[package\]\]\s*\nname = "bro-skills"\s*\nversion = )"[^"]+"',
+            rf'\g<1>"{new_version}"',
+            content,
+        )
+        with open(uv_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        print("  ✓ uv.lock")
+
     print("\n🎉 All configuration files updated to version " + new_version)
 
     # 4. Show Recent Commits Summary
@@ -160,7 +194,16 @@ def bump_version(new_version, auto_push=False, skip_tests=False):
     if auto_push:
         print("\n🚀 Executing Git Release Workflow (commit, tag, push)...")
         try:
-            files_to_add = ["package.json", "pyproject.toml", "bro_skills/__init__.py", "bro_skills/generator.py"]
+            files_to_add = [
+                "package.json",
+                "pyproject.toml",
+                "bro_skills/__init__.py",
+                "bro_skills/generator.py",
+                ".agents/project.json",
+                "README.md",
+                "README.vi.md",
+                "uv.lock",
+            ]
             subprocess.run(["git", "add"] + files_to_add, check=True)
             subprocess.run(["git", "commit", "-m", f"chore(release): bump version to {new_version}"], check=True)
             subprocess.run(["git", "tag", f"v{new_version}"], check=True)
