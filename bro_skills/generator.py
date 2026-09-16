@@ -934,12 +934,33 @@ No tag -> inferred from keyword + project_type.
 
                 fname = os.path.basename(filepath)
                 if not self.force:
-                    # Protect core user-customized knowledge/memory files
-                    if fname in ("constitution.md", "data_schema.md", "business_logic.md", "api_standards.md", "infrastructure.md"):
-                        print(f"  🔒 Preserved customized file: {fname}")
+                    # Protect core user-customized rules, knowledge, identity, and memory files
+                    protected_project_files = (
+                        "constitution.md",
+                        "data_schema.md",
+                        "business_logic.md",
+                        "api_standards.md",
+                        "infrastructure.md",
+                        "master-identity.md",
+                        "lessons_learned.md",
+                        "AGENTS.md",
+                        "CLAUDE.md",
+                        "GEMINI.md",
+                        "bro-skills.mdc",
+                        "bro-skills.md",
+                        ".clinerules",
+                        ".roomember",
+                        ".traerules",
+                        "copilot-instructions.md",
+                        "script_guidelines.md",
+                        "prompt_templates.md",
+                        "multi_tier_ai_architecture.md",
+                    )
+                    if fname in protected_project_files:
+                        print(f"  🔒 Preserved customized project file: {fname}")
                         return
                 
-                # If force or overwriting, make a backup first
+                # If force or overwriting, make a safety backup first
                 self._backup_file_or_dir(filepath, category="overwritten_files")
             except Exception:
                 pass
