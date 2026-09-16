@@ -27,6 +27,10 @@ description: Full Pipeline (Brainstorm → Specify → Clarify → Plan → Task
 
 ## Success Criteria
 - ✅ Thư mục `.agents/specs/[feature]/` có đầy đủ: `spec.md`, `plan.md`, `contracts/`, `tasks.md`.
-- ✅ Không tự ý code chi tiết; sẵn sàng bàn giao cho Antigravity qua lệnh `/07-speckit.implement`.
-- ✅ Does not violate the Constitution.
+- ✅ Không vi phạm Hiến pháp (`constitution.md`).
+
+## 🛑 Execution Boundary (HARD STOP — ĐIỂM DỪNG BẮT BUỘC)
+- **DỪNG LẠI NGAY TẠI ĐÂY**: Sau khi hoàn tất Step 7 (`@speckit.analyze`) và tạo xong `tasks.md`, Agent **BẮT BUỘC DỪNG LẠI HOÀN TOÀN**.
+- **CẤM TỰ Ý CODE**: Tuyệt đối **KHÔNG** tự động chuyển sang `/07-speckit.implement` và **KHÔNG** viết bất kỳ mã nguồn triển khai nào.
+- **Bàn giao**: Thông báo cho người dùng rằng bộ Spec, Contracts và Tasks đã sẵn sàng, và hướng dẫn người dùng mở Antigravity gõ lệnh `/07-speckit.implement` để Senior Coder bắt đầu thi công.
 
