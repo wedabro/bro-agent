@@ -13,7 +13,7 @@
 Công cụ này tự động tạo cấu trúc `.agents/` tiêu chuẩn cho Antigravity IDE, bao gồm:
 
 - **Skills** (46 skill lõi được sinh tự động + 13 skill mở rộng trong repository) — Các năng lực AI cho từng giai đoạn SDLC, builder theo domain và các gói thiết kế/tạo ảnh tùy chọn.
-- **Workflows** (37 workflows) — Các lệnh điều phối với điều kiện tiền quyết, kiểm tra cổng chặn và tiêu chí thành công.
+- **Workflows** (44 workflows) — Các lệnh điều phối với điều kiện tiền quyết, kiểm tra cổng chặn và tiêu chí thành công.
 - **Templates** — Các mẫu tài liệu Spec, Plan, Tasks, Constitution, Infrastructure, SEO, và tiêu chuẩn **UI/UX Standards**.
 - **Scripts** — 4 tiện ích bash (create-feature, setup-plan, check-prerequisites, update-context).
 
@@ -293,6 +293,65 @@ Bước 6: Thực thi → /07-speckit.implement
 # Hoặc chỉ chạy luồng chuẩn bị (không thực thi viết code):
 /speckit.prepare "Mô tả tính năng..."
 ```
+
+---
+
+## 🏛️ Mô hình Multi-Tier AI Architecture (4 Cấp Bậc)
+
+`bro-skills` hỗ trợ phối hợp nhiều công cụ AI trong cùng một dự án theo mô hình phân quyền rõ ràng, chuẩn hóa và tránh xung đột:
+
+```
+┌────────────────────────────────────────────────────────┐
+│  Tier 1 (Highest): Tech Lead & System Architect        │
+│  Thực thể: Cursor (Claude 3.5 / 3.7) / Astra           │
+│  Trách nhiệm: Spec, Architecture, Data Contracts, Sign-off Gatekeeper
+└──────────────────────────┬─────────────────────────────┘
+                           │ Bàn giao: spec.md, plan.md, tasks.md, contracts/
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│  Tier 2: Senior Software Engineer / Coder              │ ◄── Tier 4: Codex Extension
+│  Thực thể: Antigravity (Gemini Engine)                 │     (Inline Auto-complete,
+│  Trách nhiệm: Hands-on Coding, Docker-First, Commits   │      Mock Data tại chỗ)
+└──────────────┬───────────────────────────▲─────────────┘
+               │ Bàn giao diff & walkthrough│ Sửa lỗi theo Bug Report
+               ▼                           │
+┌──────────────────────────────────────────┴─────────────┐
+│  Tier 3: QA Lead & Automation Test Runner              │
+│  Thực thể: ChatGPT + Antigravity CLI (`agy`)           │
+│  Trách nhiệm: Viết Test Cases, Chạy CLI, Lập Bug Report│
+└────────────────────────────────────────────────────────┘
+```
+
+| Cấp bậc | Thực thể / Công cụ | Vai trò chính | Thẩm quyền & Trách nhiệm chính |
+|---|---|---|---|
+| **Tier 1 (Highest)** | **Cursor (Claude 3.5/3.7) / Astra** | Tech Lead & System Architect | Ra quyết định kỹ thuật cao nhất. Tạo `spec.md`, `plan.md`, `contracts/`, `tasks.md`. Duyệt Sign-off trước khi merge code. |
+| **Tier 2** | **Antigravity (Gemini)** | Senior Software Engineer (Coder) | Hiện thực hóa yêu cầu từ Tier 1 thành code sạch, tuân thủ Contracts, chạy trong Docker, commit git atomic, xuất `walkthrough.md`. |
+| **Tier 3** | **ChatGPT + Antigravity CLI** | QA Lead & Automation Test Runner | Viết kịch bản test (`tests/`), chạy kiểm thử tự động trong Docker. Lập `bug_report.md` (P0-P3) khi có lỗi hoặc `qa_report.md` khi pass 100%. |
+| **Tier 4 (Support)** | **Codex Extension** | Junior Pair-Programmer / Local Inspector | Hỗ trợ gõ nhanh (inline auto-complete), soát lỗi cú pháp nhanh, sinh mock data tại chỗ trong IDE. |
+
+---
+
+## ⚡ Chu trình 4 Lệnh Gọi Nhanh 1-Dòng (Fast 1-Line Commands)
+
+Không cần gõ những câu prompt dài dòng, toàn bộ vòng đời phát triển giữa Tech Lead (ChatGPT/Claude) và Senior Coder (Antigravity) được thu gọn thành 4 lệnh ngắn:
+
+| Bước | Bên thực hiện | Lệnh gọi nhanh | Hành vi tự động hóa |
+|---|---|---|---|
+| **1. Khởi tạo tính năng** | **ChatGPT / Claude** | `/00-speckit.all <mô tả feature>` | Tự động phân tích, tạo `spec.md`, `plan.md`, `contracts/`, `tasks.md`. **Có Hard Stop** dừng lại ngay tại khâu chuẩn bị, không tự ý viết code. |
+| **2. Bắt đầu thi công** | **Antigravity** | `/07-speckit.implement` | Tự động quét feature mới nhất, duyệt `tasks.md`, thi công từng task, test trong Docker, commit git atomic, xuất `walkthrough.md`. |
+| **3. Review / Thẩm định** | **ChatGPT / Claude** | `/10-speckit.reviewer` | Đọc `walkthrough.md` và git diff. Nếu có lỗi -> tạo `bug_report.md`. Nếu đạt chuẩn -> tạo `signoff.md`. |
+| **4. Sửa lỗi theo review** | **Antigravity** | `/speckit.fix` | Tự động mở `bug_report.md`. Nếu lỗi đúng -> sửa và commit git `fix(...)`. Nếu code đã đúng -> ghi giải trình kỹ thuật. |
+
+---
+
+## 🔒 Cơ Chế Bảo Vệ Cấu Hình Riêng Của Dự Án (Smart Config Preservation)
+
+Mỗi dự án đều có quy tắc, tech stack, rules IDE và biến môi trường riêng. `bro-skills` cam kết **không bao giờ xóa hoặc ghi đè cấu hình riêng** của bạn khi cài đặt hoặc nâng cấp:
+- **Tự động bảo tồn:** Khi chạy `bro-skills init` hoặc nâng cấp, các file `constitution.md`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/bro-skills.mdc`, `master-identity.md`, `data_schema.md`... sẽ được tự động nhận diện và khóa bảo vệ (`🔒 Preserved customized project file`).
+- **Hộp đen An toàn (.backup/):** Kể cả khi sử dụng cờ cưỡng chế `--force`, CLI luôn tự động sao lưu toàn bộ file cũ vào `.agents/.backup/[timestamp]/` trước khi cập nhật.
+- **Rào chắn cấm nhầm lẫn `/goal`:** Nghiêm cấm Agent tự ý kích hoạt hoặc suy diễn chế độ `/goal` chạy nền không kiểm soát; mọi task phải kết thúc tuần tự và minh bạch.
+
+---
 
 ### Chi tiết từng bước
 

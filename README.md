@@ -13,7 +13,7 @@
 This tool automatically creates the standard `.agents/` structure for Antigravity IDE, including:
 
 - **Skills** (46 generated core skills + 13 repository extension skills) — Autonomous AI capabilities for each SDLC phase, domain builders, and optional design/image-generation packs
-- **Workflows** (37 workflows) — Orchestration commands with pre-conditions, gate checks, and success criteria
+- **Workflows** (44 workflows) — Orchestration commands with pre-conditions, gate checks, and success criteria
 - **Templates** — Spec, Plan, Tasks, Constitution, Infrastructure, SEO, **UI/UX Standards** templates
 - **Scripts** — 4 bash utilities (create-feature, setup-plan, check-prerequisites, update-context)
 
@@ -295,6 +295,65 @@ Step 6: Implement → /07-speckit.implement
 # Or run the prep pipeline (without Implement):
 /speckit.prepare "Feature description..."
 ```
+
+---
+
+## 🏛️ Multi-Tier AI Architecture (4-Tier Model)
+
+`bro-skills` supports seamless coordination between multiple AI tools in the same project through a clear hierarchy and separation of concerns:
+
+```
+┌────────────────────────────────────────────────────────┐
+│  Tier 1 (Highest): Tech Lead & System Architect        │
+│  Entity: Cursor (Claude 3.5 / 3.7) / Astra             │
+│  Scope: Spec, Architecture, Data Contracts, Sign-off Gatekeeper
+└──────────────────────────┬─────────────────────────────┘
+                           │ Handoff: spec.md, plan.md, tasks.md, contracts/
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│  Tier 2: Senior Software Engineer / Coder              │ ◄── Tier 4: Codex Extension
+│  Entity: Antigravity (Gemini Engine)                   │     (Inline Auto-complete,
+│  Scope: Hands-on Coding, Docker-First, Commits         │      Local Mock Data)
+└──────────────┬───────────────────────────▲─────────────┘
+               │ Handoff diff & walkthrough│ Bug fixes via Bug Report
+               ▼                           │
+┌──────────────────────────────────────────┴─────────────┐
+│  Tier 3: QA Lead & Automation Test Runner              │
+│  Entity: ChatGPT + Antigravity CLI (`agy`)             │
+│  Scope: Test Suites, Docker Test Execution, Bug Reports│
+└────────────────────────────────────────────────────────┘
+```
+
+| Tier | Entity / Tool | Primary Role | Authorities & Responsibilities |
+|---|---|---|---|
+| **Tier 1 (Highest)** | **Cursor (Claude 3.5/3.7) / Astra** | Tech Lead & System Architect | Supreme technical authority. Creates `spec.md`, `plan.md`, `contracts/`, `tasks.md`. Final Sign-off gatekeeper before merge. |
+| **Tier 2** | **Antigravity (Gemini)** | Senior Software Engineer (Coder) | Realizes Tier 1 requirements into clean code. Strictly adheres to contracts, runs in Docker, atomic git commits, produces `walkthrough.md`. |
+| **Tier 3** | **ChatGPT + Antigravity CLI** | QA Lead & Automation Test Runner | Writes test suites (`tests/`), runs automation tests in Docker. Produces `bug_report.md` (P0-P3) or `qa_report.md` upon 100% pass. |
+| **Tier 4 (Support)** | **Codex Extension** | Junior Pair-Programmer / Local Inspector | Inline auto-completion, rapid syntax checks, generates mock fixtures in IDE. |
+
+---
+
+## ⚡ Fast 1-Line Commands Workflow
+
+No need for long repetitive prompts — the entire development lifecycle between Tech Lead (ChatGPT/Claude) and Senior Coder (Antigravity) is streamlined into 4 concise commands:
+
+| Step | Performed By | Slash Command | Automated Behavior |
+|---|---|---|---|
+| **1. Feature Inception** | **ChatGPT / Claude** | `/00-speckit.all <feature description>` | Automatically analyzes requirements, generates `spec.md`, `plan.md`, `contracts/`, `tasks.md`. **Enforces Hard Stop** before writing implementation code. |
+| **2. Implementation** | **Antigravity** | `/07-speckit.implement` | Automatically picks up the active feature, reads `tasks.md`, implements code in Docker, creates atomic git commits, generates `walkthrough.md`. |
+| **3. Review & Verification** | **ChatGPT / Claude** | `/10-speckit.reviewer` | Reviews `walkthrough.md` and git diff against `spec.md`. Outputs `bug_report.md` if issues exist, or `signoff.md` if approved. |
+| **4. Fix Review Issues** | **Antigravity** | `/speckit.fix` | Automatically reads `bug_report.md`. If valid bug -> fixes in Docker and commits `fix(...)`. If valid implementation -> provides technical explanation. |
+
+---
+
+## 🔒 Smart Project Config Preservation
+
+Every project has unique conventions, tech stacks, IDE rules, and environment configurations. `bro-skills` guarantees **zero accidental overwrites** of your project-specific files during updates:
+- **Automatic Preservation:** When running `bro-skills init` or updating, files such as `constitution.md`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/bro-skills.mdc`, `master-identity.md`, `data_schema.md`... are automatically recognized and protected (`🔒 Preserved customized project file`).
+- **Safety Blackbox (.backup/):** Even when forced with `--force`, the CLI automatically snapshots and backs up all previous files to `.agents/.backup/[timestamp]/` before touching any file.
+- **Strict `/goal` Policy:** AI agents are strictly forbidden from accidentally inferring or launching unattended `/goal` loops; tasks close sequentially and transparently.
+
+---
 
 ### Details step by step
 
