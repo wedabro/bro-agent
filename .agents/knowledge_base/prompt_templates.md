@@ -119,3 +119,16 @@ Tiêu chí nghiệm thu:
 
 Nếu ĐẠT CHUẨN: Hãy tạo file .agents/specs/[tên-feature]/signoff.md ghi nhận quyết định phê duyệt và hướng dẫn merge vào nhánh chính.
 ```
+
+---
+
+## ⚡ BẢNG LỆNH GỌI NHANH (SLASH COMMANDS CHEAT-SHEET)
+
+Dưới đây là chuỗi lệnh ngắn gọn 1-dòng cho toàn bộ vòng đời phát triển mà không cần gõ prompt dài:
+
+| Bước | Bên thực hiện | Lệnh gọi nhanh | Hành vi tự động hóa |
+| :--- | :--- | :--- | :--- |
+| **1. Khởi tạo tính năng** | **ChatGPT / Claude** | `/00-speckit.all <mô tả feature>` | Tự động phân tích, tạo `spec.md`, `plan.md`, `contracts/`, `tasks.md` trong `.agents/specs/[feature]/`. |
+| **2. Bắt đầu thi công** | **Antigravity** | `/07-speckit.implement` | Tự động đọc feature mới nhất, đọc `tasks.md`, code tuần tự, chạy Docker, commit git atomic, xuất `walkthrough.md`. |
+| **3. Review / Thẩm định** | **ChatGPT / Claude** | `/10-speckit.reviewer` | Đọc `walkthrough.md` và `git diff`. Nếu lỗi -> xuất `bug_report.md`. Nếu đạt -> xuất `signoff.md`. |
+| **4. Sửa lỗi theo review** | **Antigravity** | `/speckit.fix` | Đọc `bug_report.md`. Nếu lỗi đúng -> tự sửa trong Docker và commit git `fix(...)`. Nếu code đã đúng -> giải trình kỹ thuật. |

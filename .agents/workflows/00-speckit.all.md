@@ -18,13 +18,15 @@ description: Full Pipeline (Brainstorm → Specify → Clarify → Plan → Task
 4. **@speckit.roadmap** — Updated `.agents/ROADMAP.md` with new Phase/Milestone.
 
 5. **@speckit.plan** — Create architecture (Goal-Backward).
-   - Output: plan.md, must_haves.
+   - Output: `plan.md`, `contracts/` (Data contracts, Types, DB Schema).
 
-6. **@speckit.tasks** — Breakdown to atomic tasks (Task Anatomy).
-   - Output: tasks.md.
+6. **@speckit.tasks** — Breakdown to atomic tasks (Task Anatomy - 15-Minute Rule).
+   - Output: `tasks.md` (Gồm danh sách `- [ ] TASK-xxx` có tag rõ ràng để Antigravity thi công).
 
 7. **@speckit.analyze** — 360 degree consistency check.
 
 ## Success Criteria
-- ✅ spec.md, plan.md, tasks.md exist and are consistent
-- ✅ Does not violate the Constitution
+- ✅ Thư mục `.agents/specs/[feature]/` có đầy đủ: `spec.md`, `plan.md`, `contracts/`, `tasks.md`.
+- ✅ Không tự ý code chi tiết; sẵn sàng bàn giao cho Antigravity qua lệnh `/07-speckit.implement`.
+- ✅ Does not violate the Constitution.
+
