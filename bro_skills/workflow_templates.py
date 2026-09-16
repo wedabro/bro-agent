@@ -26,16 +26,21 @@ description: Full Pipeline (Brainstorm → Specify → Clarify → Plan → Task
 4. **@speckit.roadmap** — Updated `.agents/ROADMAP.md` with new Phase/Milestone.
 
 5. **@speckit.plan** — Create architecture (Goal-Backward).
-   - Output: plan.md, must_haves.
+   - Output: `plan.md`, `contracts/` (Data contracts, Types, DB Schema).
 
-6. **@speckit.tasks** — Breakdown to atomic tasks (Task Anatomy).
-   - Output: tasks.md.
+6. **@speckit.tasks** — Breakdown to atomic tasks (Task Anatomy - 15-Minute Rule).
+   - Output: `tasks.md` (Gồm danh sách `- [ ] TASK-xxx` có tag rõ ràng để Antigravity thi công).
 
 7. **@speckit.analyze** — 360 degree consistency check.
 
 ## Success Criteria
-- ✅ spec.md, plan.md, tasks.md exist and are consistent
-- ✅ Does not violate the Constitution
+- ✅ Thư mục `.agents/specs/[feature]/` có đầy đủ: `spec.md`, `plan.md`, `contracts/`, `tasks.md`.
+- ✅ Không vi phạm Hiến pháp (`constitution.md`).
+
+## 🛑 Execution Boundary (HARD STOP — ĐIỂM DỪNG BẮT BUỘC)
+- **DỪNG LẠI NGAY TẠI ĐÂY**: Sau khi hoàn tất Step 7 (`@speckit.analyze`) và tạo xong `tasks.md`, Agent **BẮT BUỘC DỪNG LẠI HOÀN TOÀN**.
+- **CẤM TỰ Ý CODE**: Tuyệt đối **KHÔNG** tự động chuyển sang `/07-speckit.implement` và **KHÔNG** viết bất kỳ mã nguồn triển khai nào.
+- **Bàn giao**: Thông báo cho người dùng rằng bộ Spec, Contracts và Tasks đã sẵn sàng, và hướng dẫn người dùng mở Antigravity gõ lệnh `/07-speckit.implement` để Senior Coder bắt đầu thi công.
 """
 
 
@@ -196,22 +201,39 @@ def wf_07_implement():
 description: Deploy code according to tasks (Anti-Regression)
 ---
 
-# 🛠️ Implementation
+# 🛠️ Implementation (Senior Coder Execution)
+
+Workflow này dành cho **Antigravity (Tier 2 - Senior Coder)** tự động tiếp nhận và thực thi các tasks do Tech Lead (ChatGPT/Claude) tạo ra.
+
+## Pre-conditions
+- Thư mục `.agents/specs/[feature]/` đã có đầy đủ `tasks.md`, `plan.md`, `spec.md` và `contracts/`.
 
 ## Steps
 
-For EACH task `- [ ]` in tasks.md:
+1. **Tự động Định vị Feature**:
+   - Nếu có tham số `[feature]`: Mở trực tiếp `.agents/specs/[feature]/`.
+   - Nếu không có tham số: Tự động quét thư mục `.agents/specs/` và chọn feature mới nhất hoặc đang có tasks chưa hoàn thành (`- [ ]`).
 
-1. **@speckit.implement** — Implementation of IRONCLAD Protocols:
-   - P1: Blast Radius Analysis.
-   - P2: Strategy Selection.
-   - P3: TDD (Repro fail first).
-   - P4: Context Anchoring.
-   - P5: Applicable targeted verification, followed by the configured phase
-     build/test gate.
-   - P6: **Deviation Rules** (Auto-fix bugs/missing).
-2. Mark `- [X]` when the task and its applicable targeted checks pass.
-3. **Auto-Map**: When ALL tasks are completed, automatically run **@speckit.map** to update the architecture document.
+2. **Đọc Hợp đồng & Chuẩn bị**:
+   - Đọc kỹ `plan.md` và các contracts trong `contracts/` để nắm vững Data Types, Schemas, API endpoints.
+   - Tuyệt đối tuân thủ contracts, không tự ý sửa đổi.
+
+3. **Thực thi từng Task tuần tự (`- [ ]` trong `tasks.md`)**:
+   - Tuân thủ quy tắc **15-Minute Rule** (mỗi task chỉ sửa ≤ 3 files).
+   - Viết mã nguồn hoàn chỉnh, sạch, tối ưu (không để lại TODO / placeholder).
+   - Chạy và kiểm tra trong Docker container (`docker compose up -d` hoặc `docker compose run`).
+   - Đánh dấu hoàn thành `- [x]` vào `tasks.md`.
+   - Tạo Atomic Git Commit ngay sau mỗi task theo chuẩn Conventional Commits (ví dụ: `feat(scope): implement component`).
+
+4. **Tổng kết & Bàn giao**:
+   - Xuất file `.agents/specs/[feature]/walkthrough.md` tóm tắt:
+     * Danh sách các file đã tạo/chỉnh sửa.
+     * Kết quả và bằng chứng test local.
+   - Bàn giao lại để Tech Lead / QA kiểm tra.
+
+## Guard Rails
+- TUYỆT ĐỐI KHÔNG tự ý kích hoạt hoặc gợi ý lệnh `/goal`.
+- Đóng task tuần tự sau khi hoàn thành.
 """
 
 
@@ -1062,6 +1084,48 @@ Evidence shows stable frame budget, deterministic mechanics, readable HUD, and n
 """
 
 
+def wf_speckit_fix():
+    return r"""
+---
+description: Tự động đọc Bug Report / Review của ChatGPT/Tech Lead và tiến hành sửa lỗi
+---
+
+# 🔧 Fix Code theo Review / Bug Report
+
+Workflow này dành cho **Antigravity (Tier 2 - Senior Coder)** tự động đọc kết quả review hoặc báo cáo lỗi từ **ChatGPT / Tech Lead (Tier 1 & 3)** và tiến hành sửa lỗi hoặc giải trình.
+
+## Pre-conditions
+- Đã có file `.agents/specs/[feature]/bug_report.md` hoặc ghi chú review từ ChatGPT/Tech Lead.
+
+## Steps
+
+1. **Xác định Feature & Đọc Báo cáo Lỗi**:
+   - Mở file `.agents/specs/[feature]/bug_report.md` (hoặc file review gần nhất).
+   - Đọc từng lỗi, phân loại mức độ nghiêm trọng (P0 Blocker, P1 Critical, P2 Major, P3 Minor).
+
+2. **Kiểm tra và Thẩm tra Thực tế**:
+   - Đối chiếu từng lỗi được báo với mã nguồn hiện tại và hợp đồng trong `plan.md` / `spec.md`.
+   - Phân định rõ:
+     - **Nếu lỗi ĐÚNG**: Tái hiện lỗi, viết test case tái hiện, tiến hành vá lỗi tận gốc (không chắp vá).
+     - **Nếu code ĐÃ ĐÚNG (False Positive)**: Giữ nguyên code, chuẩn bị lý lẽ giải trình kỹ thuật rõ ràng dựa trên `spec.md` và `plan.md`.
+
+3. **Chạy Kiểm thử trong Docker**:
+   - Mọi bản vá lỗi phải được chạy thử và vượt qua kiểm thử trong Docker container (Docker-First Policy).
+
+4. **Atomic Git Commit**:
+   - Commit Git cho từng lỗi đã sửa: `fix([scope]): [mô tả ngắn gọn lỗi đã vá]`.
+
+5. **Cập nhật Báo cáo**:
+   - Đánh dấu trạng thái `[RESOLVED]` vào các lỗi đã sửa trong `bug_report.md`.
+   - Nếu có lỗi không cần sửa, ghi chú lý do `[INVALID - EXPLAINED]`.
+   - Xuất báo cáo ngắn gọn và bàn giao lại cho ChatGPT/Tech Lead kiểm tra lại.
+
+## Guard Rails
+- TUYỆT ĐỐI KHÔNG tự ý kích hoạt hoặc gợi ý lệnh `/goal`.
+- Đóng task tuần tự sau khi sửa xong.
+"""
+
+
 # =============================================================================
 # WORKFLOW TEMPLATE MAP — Complete mapping for all workflows
 # =============================================================================
@@ -1093,6 +1157,7 @@ WORKFLOW_TEMPLATE_MAP = {
     "util-speckit.bumpversion": wf_bumpversion,
     "util-speckit.uiux": wf_util_uiux,
     "speckit.debug": wf_debug,
+    "speckit.fix": wf_speckit_fix,
     "speckit.backlog": wf_backlog,
     "speckit.roadmap": wf_roadmap,
     "speckit.map": wf_map,
@@ -1110,5 +1175,3 @@ WORKFLOW_TEMPLATE_MAP = {
     "speckit.game-embedded": wf_game_embedded,
     "speckit.game-native-js": wf_game_native_js,
 }
-
-

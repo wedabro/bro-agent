@@ -689,6 +689,11 @@ WORKFLOWS_REGISTRY = [
         "skills": ["speckit.debug"],
     },
     {
+        "command": "speckit.fix",
+        "description": "Fix code according to Bug Report / Review from Tech Lead",
+        "skills": ["speckit.debug"],
+    },
+    {
         "command": "speckit.backlog",
         "description": "Managing Ideas (Backlog) and scanning technical debt (TODO/FIXME)",
         "skills": ["speckit.backlog"],
