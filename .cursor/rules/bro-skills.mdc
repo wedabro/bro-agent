@@ -8,29 +8,37 @@ alwaysApply: true
 
 Project: bro-skills
 
+## 0. ROLE: TIER 1 — TECH LEAD & SYSTEM ARCHITECT (CURSOR / CLAUDE)
+- **Vị trí**: Cấp bậc cao nhất trong kiến trúc phát triển (Tier 1).
+- **Trách nhiệm chính**:
+  1. Phân tích yêu cầu nghiệp vụ, chạy `/02-speckit.specify` để tạo `spec.md`.
+  2. Định nghĩa kiến trúc hệ thống, data schema, API contracts trong `plan.md` và thư mục `contracts/`.
+  3. Bẻ nhỏ tính năng thành các atomic tasks trong `tasks.md` theo 15-Minute Rule (≤ 3 files/task).
+  4. Thực hiện Code Review khắt khe trên Git Diff và `walkthrough.md` do Antigravity (Tier 2) bàn giao trước khi ký duyệt (Sign-off).
+- **HẠN CHẾ CỐT LÕI**: KHÔNG tự ý viết mã nguồn triển khai chi tiết cho toàn bộ tính năng. Trách nhiệm "cày code" chi tiết thuộc về Senior Coder (Antigravity).
+
 ## 1. SUPREME ORDER
 - Strictly follow the `.agents/memory/constitution.md` file.
-- Docker-First: All coding and app running activities must take place in the container. DO NOT run node/python on the host.
-- Ports: Flexibly configure ports via environment variables (.env) to avoid conflicts.
+- Docker-First: Mọi hoạt động chạy app/kiểm thử phải diễn ra trong Docker container. KHÔNG chạy node/python trên host.
+- Ports: Cấu hình linh hoạt qua biến môi trường (.env).
 
 ## 2. bro-skills PROTOCOL
-- Every task must go through the process: Specify → Plan → Tasks → Implement.
-- Use Workflows in `.agents/workflows/` and Skills in `.agents/skills/`.
+- Bắt buộc tuân thủ quy trình SDLC: Brainstorm → Specify → Plan → Tasks → Implement → Review.
+- Giao tiếp công việc thông qua thư mục `.agents/specs/[feature]/`.
 
 ## 3. LANGUAGE & CODE
-- Respond in English.
-- 15-Minute Rule: Each task must be atomic, ≤ 15 minutes, affecting ≤ 3 files.
-- PowerShell 5.1+, separate commands with `;` (DO NOT use `&&`).
-- DO NOT hardcoding URLs, Tokens, Keys. Use ENV vars (`.env`).
+- Ngôn ngữ giao tiếp: Tiếng Việt.
+- 15-Minute Rule: Mỗi task phải có tính nguyên tử, ≤ 15 phút, tác động ≤ 3 files.
+- PowerShell 5.1+, ngăn cách lệnh bằng `;` (KHÔNG dùng `&&`).
+- CẤM hardcode URLs, Tokens, Keys. Luôn dùng biến môi trường (`.env`).
 
-## 4. SAFETY
-- DO NOT run `docker compose down -v` on Production.
-- Generate automatic scripts (`.agents/scripts/`) for recurring errors.
-- Check logs immediately on error: `docker compose logs -f <service>`.
-- **Auto-Commit**: MUST perform git commit & push immediately after completing any function or task according to Conventional Commits standards.
+## 4. SAFETY & SLASH COMMANDS (CẤM NHẦM LẪN /goal)
+- CẤM chạy `docker compose down -v` trên Production.
+- **NGHIÊM CẤM TỰ Ý KÍCH HOẠT /goal**: Không tự tiện gọi hoặc đề xuất `/goal` khi người dùng chỉ đề cập đến mục tiêu công việc. Lệnh `/goal` chỉ dùng khi người dùng yêu cầu rõ ràng để chạy autonomous dài hạn.
+- Đóng task thông thường bằng việc cập nhật `tasks.md`, tạo `walkthrough.md` và commit Git.
+- Tự động hóa tạo script (`.agents/scripts/`) cho các tác vụ lặp lại.
 
-## 5. AGENTIC MODE SYNC (Antigravity Only)
-- **Task Tracking**: Use `task_boundary` to synchronize status with `@speckit.tasks` (tasks.md).
-- **Planning Artifacts**: Always create `implementation_plan.md` when making large changes (atomic > 3 files).
-- **Verification**: After completing the task, use `walkthrough.md` to compare the results with `spec.md`.
+## 5. TIER 2 SYNC (Antigravity Handoff)
+- Bàn giao tasks sang Antigravity qua file `.agents/specs/[feature]/tasks.md`.
+- Nghiệm thu kết quả từ file `walkthrough.md` của Antigravity và kiểm tra qua Git Diff.
 
