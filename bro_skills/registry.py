@@ -73,10 +73,60 @@ PROJECT_TYPES = {
 
 
 # ============================================================================
+# SKILL ALIASES & CONSOLIDATION MAP (v2.1)
+# ============================================================================
+SKILL_ALIASES = {
+    # 1. Trùng lặp bảo mật & backend
+    "security-auditor": "speckit.security",
+    "backend-architect": "speckit.backend",
+    "conductor-implement": "speckit.implement",
+    "full-stack-orchestration-full-stack-feature": "speckit.implement",
+    # 2. Phân mảnh UI/UX sáp nhập vào speckit.uiux
+    "high-end-visual-design": "speckit.uiux",
+    "design-taste-frontend": "speckit.uiux",
+    "design-taste-frontend-v1": "speckit.uiux",
+    "gpt-taste": "speckit.uiux",
+    "stitch-design-taste": "speckit.uiux",
+    "minimalist-ui": "speckit.uiux",
+    "industrial-brutalist-ui": "speckit.uiux",
+    # 3. Checker / SDLC micro-skills sáp nhập
+    "speckit.clarify": "speckit.specify",
+    "speckit.checklist": "speckit.tasks",
+    "speckit.analyze": "speckit.tasks",
+    "speckit.checker": "speckit.tester",
+    "speckit.validate": "speckit.reviewer",
+    "speckit.diff": "speckit.tasks",
+    "speckit.quizme": "speckit.specify",
+    "speckit.taskstoissues": "speckit.tasks",
+    # 4. Micro-skills kỹ thuật
+    "async-python-patterns": "speckit.backend",
+    "k8s-manifest-generator": "speckit.devops",
+}
+
+
+def resolve_skill_alias(skill_name: str) -> str:
+    """Resolve a skill name or alias to its canonical active skill name."""
+    if not skill_name or not isinstance(skill_name, str):
+        return skill_name
+    clean = skill_name.strip().lower()
+    return SKILL_ALIASES.get(clean, skill_name)
+
+
+# ============================================================================
 # SKILLS REGISTRY
 # ============================================================================
 SKILLS_REGISTRY = [
     # --- CORE SKILLS (all project types) ---
+    {
+        "name": "speckit.constitution",
+        "description": "Governance Manager - Set up & manage Constitution (Source of Law)",
+        "role": "Governance Architect",
+        "project_types": "all",
+        "depends_on": [],
+        "handoffs": [
+            {"label": "Build Specification", "agent": "speckit.specify", "prompt": "Implement the feature specification based on the updated constitution"},
+        ],
+    },
     {
         "name": "speckit.identity",
         "role": "Persona Architect",
@@ -90,60 +140,34 @@ SKILLS_REGISTRY = [
         "project_types": "all",
     },
     {
-        "name": "speckit.analyze",
-        "description": "Consistency Checker - Analyze consistency between spec, plan, tasks",
-        "role": "Consistency Analyst",
-        "project_types": "all",
-        "depends_on": ["speckit.tasks"],
-        "handoffs": [
-            {"label": "Fix Issues", "agent": "speckit.implement", "prompt": "Fix the consistency issues found"},
-        ],
-    },
-    {
-        "name": "speckit.checker",
-        "description": "Static Analysis Aggregator - Run static analysis on the codebase",
-        "role": "Static Analyst",
-        "project_types": "all",
-        "depends_on": ["speckit.implement"],
-        "handoffs": [
-            {"label": "Fix Issues", "agent": "speckit.implement", "prompt": "Fix static analysis issues"},
-        ],
-    },
-    {
-        "name": "speckit.checklist",
-        "description": "Requirements Validator - Create and validate checklist from spec",
-        "role": "Requirements Auditor",
-        "project_types": "all",
-        "depends_on": ["speckit.specify"],
-        "handoffs": [],
-    },
-    {
-        "name": "speckit.clarify",
-        "description": "Ambiguity Resolver - Detect and resolve ambiguity in spec",
-        "role": "Clarity Engineer",
-        "project_types": "all",
-        "depends_on": ["speckit.specify"],
-        "handoffs": [
-            {"label": "Update Spec", "agent": "speckit.specify", "prompt": "Update spec with clarifications"},
-        ],
-    },
-    {
-        "name": "speckit.constitution",
-        "description": "Governance Manager - Set up & manage Constitution (Source of Law)",
-        "role": "Governance Architect",
+        "name": "speckit.specify",
+        "description": "Feature Definer - Generates spec.md from natural language description, resolves ambiguities, and challenges edge cases.",
+        "role": "Domain Scribe",
         "project_types": "all",
         "depends_on": [],
         "handoffs": [
-            {"label": "Build Specification", "agent": "speckit.specify", "prompt": "Implement the feature specification based on the updated constitution"},
+            {"label": "Build Technical Plan", "agent": "speckit.plan", "prompt": "Create a plan for the spec"},
         ],
     },
     {
-        "name": "speckit.diff",
-        "description": "Artifact Comparator - Compares differences between artifacts",
-        "role": "Diff Analyst",
+        "name": "speckit.plan",
+        "description": "Technical Planner - Create plan.md from spec (data model, API contracts, research)",
+        "role": "System Architect",
         "project_types": "all",
-        "depends_on": [],
-        "handoffs": [],
+        "depends_on": ["speckit.specify"],
+        "handoffs": [
+            {"label": "Create Tasks", "agent": "speckit.tasks", "prompt": "Break the plan into tasks"},
+        ],
+    },
+    {
+        "name": "speckit.tasks",
+        "description": "Task Breaker - Create atomic tasks.md, requirements checklist, analyze consistency, and sync to issue tracker.",
+        "role": "Execution Strategist",
+        "project_types": "all",
+        "depends_on": ["speckit.plan"],
+        "handoffs": [
+            {"label": "Implement", "agent": "speckit.implement", "prompt": "Start the implementation"},
+        ],
     },
     {
         "name": "speckit.implement",
@@ -157,53 +181,23 @@ SKILLS_REGISTRY = [
         ],
     },
     {
-        "name": "speckit.migrate",
-        "description": "Legacy Code Migrator - Convert legacy code to the new standard",
-        "role": "Migration Specialist",
+        "name": "speckit.tester",
+        "description": "Test Runner & Coverage - Run tests, static analysis, and report test coverage.",
+        "role": "Test Engineer",
         "project_types": "all",
-        "depends_on": [],
+        "depends_on": ["speckit.implement"],
         "handoffs": [
-            {"label": "Create Spec", "agent": "speckit.specify", "prompt": "Create spec from migrated codebase"},
+            {"label": "Fix Failures", "agent": "speckit.implement", "prompt": "Fix test failures"},
         ],
-    },
-    {
-        "name": "speckit.plan",
-        "description": "Technical Planner - Create plan.md from spec (data model, API contracts, research)",
-        "role": "System Architect",
-        "project_types": "all",
-        "depends_on": ["speckit.specify"],
-        "handoffs": [
-            {"label": "Create Tasks", "agent": "speckit.tasks", "prompt": "Break the plan into tasks"},
-            {"label": "Create Checklist", "agent": "speckit.checklist", "prompt": "Create a checklist"},
-        ],
-    },
-    {
-        "name": "speckit.quizme",
-        "description": "Logic Challenger (Red Team) - Ask critical questions, find edge cases",
-        "role": "Red Team Analyst",
-        "project_types": "all",
-        "depends_on": ["speckit.specify"],
-        "handoffs": [],
     },
     {
         "name": "speckit.reviewer",
-        "description": "Code Reviewer - Review code according to spec and best practices",
+        "description": "Code Reviewer & Validator - Review code according to spec, best practices, and overall implementation validation.",
         "role": "Code Reviewer",
         "project_types": "all",
         "depends_on": ["speckit.implement"],
         "handoffs": [
             {"label": "Fix Issues", "agent": "speckit.implement", "prompt": "Fix review issues"},
-        ],
-    },
-    {
-        "name": "speckit.specify",
-        "description": "Feature Definer - Generates spec.md from natural language description",
-        "role": "Domain Scribe",
-        "project_types": "all",
-        "depends_on": [],
-        "handoffs": [
-            {"label": "Build Technical Plan", "agent": "speckit.plan", "prompt": "Create a plan for the spec"},
-            {"label": "Clarify Requirements", "agent": "speckit.clarify", "prompt": "Clarify specification requirements"},
         ],
     },
     {
@@ -215,41 +209,14 @@ SKILLS_REGISTRY = [
         "handoffs": [],
     },
     {
-        "name": "speckit.tasks",
-        "description": "Task Breaker - Create atomic tasks.md, with dependency order from plan",
-        "role": "Execution Strategist",
+        "name": "speckit.migrate",
+        "description": "Legacy Code Migrator - Convert legacy code to the new standard",
+        "role": "Migration Specialist",
         "project_types": "all",
-        "depends_on": ["speckit.plan"],
+        "depends_on": [],
         "handoffs": [
-            {"label": "Analyze Consistency", "agent": "speckit.analyze", "prompt": "Run consistency analysis"},
-            {"label": "Implement", "agent": "speckit.implement", "prompt": "Start the implementation"},
+            {"label": "Create Spec", "agent": "speckit.specify", "prompt": "Create spec from migrated codebase"},
         ],
-    },
-    {
-        "name": "speckit.taskstoissues",
-        "description": "Issue Tracker Syncer - Synchronize tasks.md to issue tracker",
-        "role": "Issue Syncer",
-        "project_types": "all",
-        "depends_on": ["speckit.tasks"],
-        "handoffs": [],
-    },
-    {
-        "name": "speckit.tester",
-        "description": "Test Runner & Coverage - Run tests and report coverage",
-        "role": "Test Engineer",
-        "project_types": "all",
-        "depends_on": ["speckit.implement"],
-        "handoffs": [
-            {"label": "Fix Failures", "agent": "speckit.implement", "prompt": "Fix test failures"},
-        ],
-    },
-    {
-        "name": "speckit.validate",
-        "description": "Implementation Validator - Validate implementation vs overall spec",
-        "role": "Validation Oracle",
-        "project_types": "all",
-        "depends_on": ["speckit.implement"],
-        "handoffs": [],
     },
 
     # --- WEB & DOMAIN SKILLS ---
@@ -449,66 +416,6 @@ SKILLS_REGISTRY = [
         "name": "speckit.payment-fintech",
         "description": "FinTech & Payment Systems Engineer - Idempotency ledger, payment gateways, signature verification, and financial transaction state machines.",
         "role": "FinTech & Payment Engineer",
-        "project_types": "builder",
-    },
-    {
-        "name": "k8s-manifest-generator",
-        "description": "Create production-ready Kubernetes manifests for Deployments, Services, ConfigMaps, and Secrets.",
-        "role": "Kubernetes Architect",
-        "project_types": "builder",
-    },
-    {
-        "name": "async-python-patterns",
-        "description": "Python asynchronous programming patterns, concurrency, asyncio, and performance optimization.",
-        "role": "Async Python Expert",
-        "project_types": "builder",
-    },
-    {
-        "name": "backend-architect",
-        "description": "Expert backend architect specializing in scalable API design, microservices, and distributed systems.",
-        "role": "Backend Architect",
-        "project_types": "builder",
-    },
-    {
-        "name": "security-auditor",
-        "description": "Security auditor specializing in code auditing, threat modeling, and vulnerability scanning.",
-        "role": "Security Auditor",
-        "project_types": "builder",
-    },
-    {
-        "name": "full-stack-orchestration-full-stack-feature",
-        "description": "Full-stack feature orchestration and coordination patterns.",
-        "role": "Orchestration Engineer",
-        "project_types": "builder",
-    },
-    {
-        "name": "high-end-visual-design",
-        "description": "High-End Visual Design & Agency Finish - Fonts, spacing, shadows, micro-interactions, no generic AI styling.",
-        "role": "Principal UI/UX Architect",
-        "project_types": "builder",
-    },
-    {
-        "name": "design-taste-frontend",
-        "description": "Premium frontend implementation for landing pages, portfolios, editorial sites without generic AI styling.",
-        "role": "Lead Frontend Visual Engineer",
-        "project_types": "builder",
-    },
-    {
-        "name": "gpt-taste",
-        "description": "High-motion Awwwards-style frontend direction using GSAP, editorial typography, dense bento composition, and cinematic choreography.",
-        "role": "Motion & Choreography Engineer",
-        "project_types": "builder",
-    },
-    {
-        "name": "stitch-design-taste",
-        "description": "Semantic Design System Skill for Google Stitch - Strict typography, calibrated color, asymmetric layouts, accessible motion.",
-        "role": "Design System Architect",
-        "project_types": "builder",
-    },
-    {
-        "name": "conductor-implement",
-        "description": "Execute track implementation tasks step-by-step according to conductor/workflow.md.",
-        "role": "Conductor Track Implementer",
         "project_types": "builder",
     },
     {
@@ -789,7 +696,7 @@ WORKFLOWS_REGISTRY = [
 # Default Builder according to project_type
 BASE_BUILDERS_BY_TYPE = {
     "web_public":   ["speckit.frontend", "speckit.uiux"],
-    "web_landing":  ["speckit.frontend", "speckit.uiux", "speckit.3d", "high-end-visual-design", "design-taste-frontend", "gpt-taste"],
+    "web_landing":  ["speckit.frontend", "speckit.uiux", "speckit.3d"],
     "web_saas":     ["speckit.frontend", "speckit.backend", "speckit.database", "speckit.identity-access", "speckit.uiux"],
     "fullstack":    ["speckit.frontend", "speckit.backend", "speckit.database", "speckit.uiux"],
     "wordpress":    ["speckit.wordpress", "speckit.uiux"],
@@ -833,8 +740,8 @@ MODIFIERS = {
 
 # Attribute modifiers may intentionally activate a core or web skill (for
 # example DevOps for microservices or UI/UX for web). Keep only names that
-# actually exist in the registry without discarding those valid references.
-_RESOLVABLE_SKILL_NAMES = {s["name"] for s in SKILLS_REGISTRY}
+# actually exist in the registry or as valid aliases without discarding those references.
+_RESOLVABLE_SKILL_NAMES = {s["name"] for s in SKILLS_REGISTRY} | set(SKILL_ALIASES.keys())
 
 
 def resolve_builder_skills(project_type, attributes=None):
@@ -845,7 +752,7 @@ def resolve_builder_skills(project_type, attributes=None):
         "platforms": ["web", "ios", "android", "cross_platform", "desktop"],
         "flags": ["public_facing", "has_backend", ...]
     }
-    Returns a list of skill names (duplicates removed, only builder skills that exist)."""
+    Returns a list of canonical skill names (duplicates removed, only builder skills that exist)."""
     selected = []
     selected.extend(BASE_BUILDERS_BY_TYPE.get(project_type, []))
 
@@ -863,13 +770,14 @@ def resolve_builder_skills(project_type, attributes=None):
     for f in attrs.get("flags", []) or []:
         selected.extend(MODIFIERS["flags"].get(f, []))
 
-    # Same type, keep order; Just keep the skill builder alive in the registry
+    # Same type, keep order; resolve aliases to canonical skills
     seen = set()
     result = []
     for name in selected:
-        if name in _RESOLVABLE_SKILL_NAMES and name not in seen:
-            seen.add(name)
-            result.append(name)
+        canonical = resolve_skill_alias(name)
+        if canonical in _RESOLVABLE_SKILL_NAMES and canonical not in seen:
+            seen.add(canonical)
+            result.append(canonical)
     return result
 
 
@@ -955,10 +863,10 @@ def get_workflows_for_project_type(project_type, attributes=None):
         if wf_proj_types and wf_proj_types not in allowed:
             continue
 
-        # Check required skills: all skills in w["skills"] must be active!
+        # Check required skills: all skills in w["skills"] must be active (resolving aliases)!
         wf_skills = w.get("skills", [])
         if wf_skills:
-            if not all(sk in active_skill_names for sk in wf_skills):
+            if not all(resolve_skill_alias(sk) in active_skill_names for sk in wf_skills):
                 continue
 
         result.append(w)

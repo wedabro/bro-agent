@@ -12,6 +12,7 @@ from .registry import (
     SKILLS_REGISTRY, WORKFLOWS_REGISTRY, PROJECT_TYPES,
     get_skills_for_project_type, get_workflows_for_project_type,
     BASE_BUILDERS_BY_TYPE, MODIFIERS, resolve_builder_skills,
+    resolve_skill_alias,
 )
 from .templates import (
     SKILL_TEMPLATE_MAP,
@@ -98,12 +99,13 @@ class ProjectGenerator:
                 s_clean = s.strip().lower()
                 if not s_clean:
                     continue
-                if s_clean in registry_names:
-                    normalized_selected.add(s_clean)
-                elif f"speckit.{s_clean}" in registry_names:
-                    normalized_selected.add(f"speckit.{s_clean}")
+                s_resolved = resolve_skill_alias(s_clean)
+                if s_resolved in registry_names:
+                    normalized_selected.add(s_resolved)
+                elif f"speckit.{s_resolved}" in registry_names:
+                    normalized_selected.add(f"speckit.{s_resolved}")
                 else:
-                    normalized_selected.add(s_clean)
+                    normalized_selected.add(s_resolved)
             
             # Select from ALL SKILLS in registry, not just project type defaults
             self.filtered_skills = [
@@ -111,15 +113,15 @@ class ProjectGenerator:
                 if s["name"] in normalized_selected or s.get("project_types") == "all"
             ]
             
-            # Select from ALL WORKFLOWS in registry where all referenced skills are active
+            # Select from ALL WORKFLOWS in registry where all referenced skills are active (resolving aliases)
             active_skill_names = {s["name"] for s in self.filtered_skills}
             self.filtered_workflows = [
                 w for w in WORKFLOWS_REGISTRY
-                if all(s_name in active_skill_names for s_name in w.get("skills", []))
+                if all(resolve_skill_alias(s_name) in active_skill_names for s_name in w.get("skills", []))
             ]
         else:
             self.filtered_skills = get_skills_for_project_type(project_type, self.attributes)
-            self.filtered_workflows = get_workflows_for_project_type(project_type)
+            self.filtered_workflows = get_workflows_for_project_type(project_type, self.attributes)
 
         self.stats = {
             "skills": 0,

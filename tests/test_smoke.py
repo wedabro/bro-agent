@@ -10,9 +10,11 @@ from bro_skills.validators import validate_agent_structure
 from bro_skills.registry import (
     REPOSITORY_EXTENSION_SKILLS,
     SKILLS_REGISTRY,
+    SKILL_ALIASES,
     WORKFLOWS_REGISTRY,
     get_skills_for_project_type,
     resolve_builder_skills,
+    resolve_skill_alias,
 )
 from bro_skills.skill_templates import SKILL_TEMPLATE_MAP
 from bro_skills.templates import doc_ui_ux_standards_template
@@ -179,14 +181,16 @@ def test_checked_in_skills_have_lean_valid_entrypoints():
 
 def test_skill_registry_matches_embedded_templates_and_documented_extensions():
     registered = {skill["name"] for skill in SKILLS_REGISTRY}
+    aliases = set(SKILL_ALIASES.keys())
     checked_in = {
         path.name
         for path in (REPO_ROOT / ".agents" / "skills").iterdir()
         if path.is_dir()
     }
 
-    assert registered == set(SKILL_TEMPLATE_MAP)
-    assert not checked_in - registered - set(REPOSITORY_EXTENSION_SKILLS)
+    embedded_aliases = aliases & set(SKILL_TEMPLATE_MAP)
+    assert (registered | embedded_aliases) == set(SKILL_TEMPLATE_MAP)
+    assert not checked_in - registered - aliases - set(REPOSITORY_EXTENSION_SKILLS)
     assert set(REPOSITORY_EXTENSION_SKILLS) <= checked_in
 
 
@@ -347,10 +351,47 @@ def test_checked_in_workflows_match_embedded_templates_semantically():
 
 
 def test_workflow_skill_references_are_registered():
-    skill_names = {skill["name"] for skill in SKILLS_REGISTRY}
+    skill_names = {skill["name"] for skill in SKILLS_REGISTRY} | set(SKILL_ALIASES.keys())
     for workflow in WORKFLOWS_REGISTRY:
         unknown = set(workflow["skills"]) - skill_names
         assert not unknown, f"{workflow['command']} references unknown skills: {unknown}"
+
+
+def test_skill_alias_resolution_and_consolidation():
+    # 1. Redundant security & backend
+    assert resolve_skill_alias("security-auditor") == "speckit.security"
+    assert resolve_skill_alias("backend-architect") == "speckit.backend"
+    assert resolve_skill_alias("conductor-implement") == "speckit.implement"
+    assert resolve_skill_alias("full-stack-orchestration-full-stack-feature") == "speckit.implement"
+
+    # 2. Fragmented UI/UX merged into speckit.uiux
+    assert resolve_skill_alias("high-end-visual-design") == "speckit.uiux"
+    assert resolve_skill_alias("design-taste-frontend") == "speckit.uiux"
+    assert resolve_skill_alias("design-taste-frontend-v1") == "speckit.uiux"
+    assert resolve_skill_alias("gpt-taste") == "speckit.uiux"
+    assert resolve_skill_alias("stitch-design-taste") == "speckit.uiux"
+    assert resolve_skill_alias("minimalist-ui") == "speckit.uiux"
+    assert resolve_skill_alias("industrial-brutalist-ui") == "speckit.uiux"
+
+    # 3. SDLC micro-checkers merged
+    assert resolve_skill_alias("speckit.clarify") == "speckit.specify"
+    assert resolve_skill_alias("speckit.quizme") == "speckit.specify"
+    assert resolve_skill_alias("speckit.analyze") == "speckit.tasks"
+    assert resolve_skill_alias("speckit.checklist") == "speckit.tasks"
+    assert resolve_skill_alias("speckit.diff") == "speckit.tasks"
+    assert resolve_skill_alias("speckit.taskstoissues") == "speckit.tasks"
+    assert resolve_skill_alias("speckit.checker") == "speckit.tester"
+    assert resolve_skill_alias("speckit.validate") == "speckit.reviewer"
+
+    # 4. Technical micro-skills
+    assert resolve_skill_alias("async-python-patterns") == "speckit.backend"
+    assert resolve_skill_alias("k8s-manifest-generator") == "speckit.devops"
+
+    # 5. Canonical skills return themselves
+    assert resolve_skill_alias("speckit.frontend") == "speckit.frontend"
+    assert resolve_skill_alias("speckit.database") == "speckit.database"
+    assert resolve_skill_alias("speckit.implement") == "speckit.implement"
+    assert resolve_skill_alias("unknown-custom-skill") == "unknown-custom-skill"
 
 
 def test_documented_microservices_architecture_resolves_builders():
