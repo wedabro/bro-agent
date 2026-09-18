@@ -46,6 +46,11 @@ class ProjectScanner:
             "project_name": "",
             "project_version": "",
             "source_structure": [],
+            "monorepo": {
+                "is_monorepo": False,
+                "tool": None,
+                "packages": [],
+            },
         }
 
     def scan(self):
@@ -60,6 +65,7 @@ class ProjectScanner:
             self._scan_pages,
             self._scan_readme,
             self._scan_source_structure,
+            self._scan_monorepo,
             self._detect_framework,
         ]:
             try:
@@ -732,6 +738,250 @@ class ProjectScanner:
             pass
 
     # =========================================================================
+    # MONOREPO SCANNING V2
+    # =========================================================================
+    def _infer_package_type(self, pkg_name: str, rel_path: str, deps: dict = None) -> str:
+        """Infer functional package type: web_frontend, backend_service, shared_library, documentation, or package."""
+        name_lower = pkg_name.lower()
+        path_lower = rel_path.lower().replace("\\", "/")
+        path_parts = [p for p in path_lower.split("/") if p]
+
+        # 1. Check dependencies first if available
+        if deps:
+            all_d = set(deps.keys())
+            if any(d in all_d for d in ["next", "react", "vue", "nuxt", "svelte", "@angular/core"]):
+                return "web_frontend"
+            if any(d in all_d for d in ["express", "fastapi", "@nestjs/core", "koa", "django", "flask"]):
+                return "backend_service"
+
+        # 2. Check documentation
+        if any(d in name_lower for d in ["doc", "docs"]) or "docs" in path_parts or "doc" in path_parts:
+            return "documentation"
+
+        # 3. Check backend / service
+        backend_keywords = ["api", "backend", "service", "server", "microservice", "gateway", "worker"]
+        if any(b in name_lower for b in backend_keywords) or any(p in ["services", "backend", "api"] for p in path_parts):
+            return "backend_service"
+
+        # 4. Check shared libraries / ui components
+        shared_keywords = ["ui", "components", "design-system", "shared", "common", "core", "utils", "sdk", "types"]
+        if any(s in name_lower for s in shared_keywords):
+            return "shared_library"
+
+        # 5. Check web frontend
+        web_keywords = ["web", "frontend", "client", "portal", "site", "landing"]
+        if any(w in name_lower for w in web_keywords) or "apps/web" in path_lower or "frontend" in path_parts:
+            return "web_frontend"
+
+        # 6. Check if strictly inside libs
+        if "libs" in path_parts:
+            return "shared_library"
+
+        return "package"
+
+    def _scan_monorepo(self):
+        """Detect monorepo architecture (Turborepo, Nx, pnpm workspaces, Lerna, Go/Cargo workspaces)."""
+        is_monorepo = False
+        tool = None
+        workspace_patterns = []
+
+        # 1. Check pnpm-workspace.yaml
+        pnpm_workspace = os.path.join(self.target_dir, "pnpm-workspace.yaml")
+        if os.path.exists(pnpm_workspace):
+            is_monorepo = True
+            tool = "pnpm workspaces"
+            try:
+                with open(pnpm_workspace, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line_clean = line.strip()
+                        m = re.match(r"^[-\s*]+\s*['\"]?([a-zA-Z0-9_\-./*]+)['\"]?", line_clean)
+                        if m and not line_clean.startswith("packages:"):
+                            pattern = m.group(1).strip()
+                            if pattern and not pattern.startswith("!"):
+                                workspace_patterns.append(pattern)
+            except OSError:
+                pass
+
+        # 2. Check turbo.json
+        turbo_json = os.path.join(self.target_dir, "turbo.json")
+        if os.path.exists(turbo_json):
+            is_monorepo = True
+            tool = "Turborepo" if not tool else f"Turborepo + {tool}"
+
+        # 3. Check nx.json
+        nx_json = os.path.join(self.target_dir, "nx.json")
+        if os.path.exists(nx_json):
+            is_monorepo = True
+            tool = "Nx" if not tool else f"Nx + {tool}"
+
+        # 4. Check lerna.json
+        lerna_json = os.path.join(self.target_dir, "lerna.json")
+        if os.path.exists(lerna_json):
+            is_monorepo = True
+            if not tool:
+                tool = "Lerna"
+            try:
+                with open(lerna_json, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    pkgs = data.get("packages", [])
+                    if isinstance(pkgs, list):
+                        workspace_patterns.extend(pkgs)
+            except (json.JSONDecodeError, OSError):
+                pass
+
+        # 5. Check package.json workspaces
+        pkg_path = os.path.join(self.target_dir, "package.json")
+        if os.path.exists(pkg_path):
+            try:
+                with open(pkg_path, "r", encoding="utf-8") as f:
+                    pkg_data = json.load(f)
+                    ws = pkg_data.get("workspaces")
+                    if ws:
+                        is_monorepo = True
+                        if not tool:
+                            tool = "npm/yarn workspaces"
+                        if isinstance(ws, list):
+                            workspace_patterns.extend(ws)
+                        elif isinstance(ws, dict) and isinstance(ws.get("packages"), list):
+                            workspace_patterns.extend(ws["packages"])
+            except (json.JSONDecodeError, OSError):
+                pass
+
+        # 6. Check go.work
+        go_work = os.path.join(self.target_dir, "go.work")
+        if os.path.exists(go_work):
+            is_monorepo = True
+            tool = "Go Workspaces" if not tool else f"{tool} + Go Workspaces"
+            try:
+                with open(go_work, "r", encoding="utf-8") as f:
+                    content = f.read()
+                    in_use_block = False
+                    for line in content.splitlines():
+                        stripped = line.strip()
+                        if stripped.startswith("use ("):
+                            in_use_block = True
+                            continue
+                        if in_use_block:
+                            if stripped.startswith(")"):
+                                in_use_block = False
+                            elif stripped and not stripped.startswith("//"):
+                                workspace_patterns.append(stripped)
+                        elif stripped.startswith("use "):
+                            path_part = stripped[4:].strip()
+                            if path_part:
+                                workspace_patterns.append(path_part)
+            except OSError:
+                pass
+
+        # 7. Check Cargo.toml [workspace]
+        cargo_path = os.path.join(self.target_dir, "Cargo.toml")
+        if os.path.exists(cargo_path):
+            try:
+                with open(cargo_path, "r", encoding="utf-8") as f:
+                    content = f.read()
+                    if "[workspace]" in content:
+                        is_monorepo = True
+                        tool = "Cargo Workspaces" if not tool else f"{tool} + Cargo Workspaces"
+                        m = re.search(r'members\s*=\s*\[(.*?)\]', content, re.DOTALL)
+                        if m:
+                            members_str = m.group(1)
+                            for mem in re.findall(r'["\']([^"\']+)["\']', members_str):
+                                workspace_patterns.append(mem)
+            except OSError:
+                pass
+
+        # Default fallback candidate directories if no patterns defined yet
+        if not workspace_patterns:
+            candidates = ["apps/*", "packages/*", "services/*", "crates/*", "libs/*", "modules/*"]
+            for cand in candidates:
+                cand_dir = cand.split("/")[0]
+                if os.path.isdir(os.path.join(self.target_dir, cand_dir)):
+                    workspace_patterns.append(cand)
+                    is_monorepo = True
+                    if not tool:
+                        tool = "Monorepo (Multi-Package)"
+
+        # Discovered sub-packages
+        packages = []
+        seen_paths = set()
+
+        for pattern in workspace_patterns:
+            pattern = pattern.strip().strip("'\"").rstrip("/")
+            if not pattern:
+                continue
+            norm_pattern = pattern.replace("/", os.sep)
+            search_path = os.path.join(self.target_dir, norm_pattern)
+            matched_dirs = glob.glob(search_path)
+            for m_path in matched_dirs:
+                if not os.path.isdir(m_path):
+                    continue
+                rel = os.path.relpath(m_path, self.target_dir).replace("\\", "/")
+                if rel in (".", "") or rel.startswith(".") or "node_modules" in rel:
+                    continue
+                if rel in seen_paths:
+                    continue
+                seen_paths.add(rel)
+
+                pkg_name = os.path.basename(rel)
+                sub_deps = {}
+
+                # Check sub package.json
+                sub_pkg_json = os.path.join(m_path, "package.json")
+                if os.path.exists(sub_pkg_json):
+                    try:
+                        with open(sub_pkg_json, "r", encoding="utf-8") as pf:
+                            pj = json.load(pf)
+                            if isinstance(pj, dict):
+                                pkg_name = pj.get("name") or pkg_name
+                                sub_deps = {**pj.get("dependencies", {}), **pj.get("devDependencies", {})}
+                    except (json.JSONDecodeError, OSError):
+                        pass
+
+                # Check sub Cargo.toml
+                sub_cargo = os.path.join(m_path, "Cargo.toml")
+                if os.path.exists(sub_cargo):
+                    try:
+                        with open(sub_cargo, "r", encoding="utf-8") as cf:
+                            c_content = cf.read()
+                            cm = re.search(r'name\s*=\s*["\']([^"\']+)["\']', c_content)
+                            if cm:
+                                pkg_name = cm.group(1)
+                    except OSError:
+                        pass
+
+                # Check sub go.mod
+                sub_gomod = os.path.join(m_path, "go.mod")
+                if os.path.exists(sub_gomod):
+                    try:
+                        with open(sub_gomod, "r", encoding="utf-8") as gf:
+                            for gline in gf:
+                                if gline.startswith("module "):
+                                    pkg_name = gline.split()[1].strip()
+                                    break
+                    except OSError:
+                        pass
+
+                pkg_type = self._infer_package_type(pkg_name, rel, sub_deps)
+                packages.append({
+                    "name": pkg_name,
+                    "path": rel,
+                    "type": pkg_type,
+                })
+
+        if packages:
+            is_monorepo = True
+            if not tool:
+                tool = "Monorepo (Multi-Package)"
+
+        if is_monorepo:
+            self.profile["monorepo"]["is_monorepo"] = True
+            self.profile["monorepo"]["tool"] = tool or "Monorepo"
+            self.profile["monorepo"]["packages"] = packages
+            stack_entry = f"Monorepo ({tool or 'Generic'})"
+            if stack_entry not in self.profile["tech_stack"]:
+                self.profile["tech_stack"].append(stack_entry)
+
+    # =========================================================================
     # FRAMEWORK DETECTION
     # =========================================================================
     def _detect_framework(self):
@@ -778,6 +1028,13 @@ class ProjectScanner:
         if p["tech_stack"]:
             lines.append(f"  🛠️ Tech Stack: {', '.join(p['tech_stack'])}")
 
+        if p.get("monorepo") and p["monorepo"].get("is_monorepo"):
+            lines.append(f"  🏢 Monorepo:    {p['monorepo'].get('tool')} ({len(p['monorepo'].get('packages', []))} packages)")
+            for pkg in p["monorepo"].get("packages", [])[:6]:
+                lines.append(f"     ├─ {pkg['name']} [{pkg['type']}] -> {pkg['path']}")
+            if len(p["monorepo"].get("packages", [])) > 6:
+                lines.append(f"     └─ ...and {len(p['monorepo']['packages']) - 6} other packages")
+
         if p["docker"]["has_compose"]:
             lines.append(f"  🐳 Docker:     {len(p['docker']['services'])} services")
             for port in p["docker"]["ports"]:
@@ -821,6 +1078,15 @@ class ProjectScanner:
             sections.append("## 🛠️ Tech Stack")
             for tech in p["tech_stack"]:
                 sections.append(f"- {tech}")
+            sections.append("")
+
+        # Monorepo
+        if p.get("monorepo") and p["monorepo"].get("is_monorepo"):
+            sections.append(f"## 🏢 Monorepo Architecture ({p['monorepo'].get('tool')})")
+            sections.append(f"- **Tooling**: `{p['monorepo'].get('tool')}`")
+            sections.append(f"- **Sub-packages**: {len(p['monorepo'].get('packages', []))} detected")
+            for pkg in p["monorepo"].get("packages", []):
+                sections.append(f"  - `{pkg['name']}` ({pkg['type']}) at `{pkg['path']}`")
             sections.append("")
 
         # Docker

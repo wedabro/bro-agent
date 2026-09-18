@@ -690,4 +690,90 @@ def test_scan_pages_ignore_test_files(tmp_path: Path):
     assert "/about.spec" not in scanner.profile["pages"]
 
 
+def test_infer_package_type():
+    scanner = ProjectScanner(".")
+    assert scanner._infer_package_type("my-web-app", "apps/web") == "web_frontend"
+    assert scanner._infer_package_type("api-server", "services/api") == "backend_service"
+    assert scanner._infer_package_type("ui-kit", "packages/ui") == "shared_library"
+    assert scanner._infer_package_type("docs-site", "apps/docs") == "documentation"
+    assert scanner._infer_package_type("random-pkg", "packages/random-pkg") == "package"
+
+
+def test_scan_monorepo_pnpm_workspaces(tmp_path: Path):
+    pnpm_ws = tmp_path / "pnpm-workspace.yaml"
+    pnpm_ws.write_text("packages:\n  - 'apps/*'\n  - 'packages/*'\n", encoding="utf-8")
+
+    web_dir = tmp_path / "apps" / "web"
+    web_dir.mkdir(parents=True)
+    (web_dir / "package.json").write_text(json.dumps({"name": "@repo/web", "dependencies": {"next": "^14.0.0"}}), encoding="utf-8")
+
+    api_dir = tmp_path / "packages" / "api"
+    api_dir.mkdir(parents=True)
+    (api_dir / "package.json").write_text(json.dumps({"name": "@repo/api", "dependencies": {"express": "^4.18.0"}}), encoding="utf-8")
+
+    ui_dir = tmp_path / "packages" / "ui"
+    ui_dir.mkdir(parents=True)
+    (ui_dir / "package.json").write_text(json.dumps({"name": "@repo/ui"}), encoding="utf-8")
+
+    scanner = ProjectScanner(str(tmp_path))
+    scanner._scan_monorepo()
+
+    assert scanner.profile["monorepo"]["is_monorepo"] is True
+    assert "pnpm workspaces" in scanner.profile["monorepo"]["tool"]
+    packages = scanner.profile["monorepo"]["packages"]
+    assert len(packages) == 3
+
+    pkg_names = {p["name"] for p in packages}
+    assert "@repo/web" in pkg_names
+    assert "@repo/api" in pkg_names
+    assert "@repo/ui" in pkg_names
+
+    types = {p["name"]: p["type"] for p in packages}
+    assert types["@repo/web"] == "web_frontend"
+    assert types["@repo/api"] == "backend_service"
+    assert types["@repo/ui"] == "shared_library"
+
+
+def test_scan_monorepo_turborepo_and_nx(tmp_path: Path):
+    (tmp_path / "turbo.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "package.json").write_text(json.dumps({
+        "name": "root-monorepo",
+        "workspaces": ["apps/*"]
+    }), encoding="utf-8")
+
+    web_dir = tmp_path / "apps" / "dashboard"
+    web_dir.mkdir(parents=True)
+    (web_dir / "package.json").write_text(json.dumps({"name": "dashboard"}), encoding="utf-8")
+
+    scanner = ProjectScanner(str(tmp_path))
+    scanner._scan_monorepo()
+
+    assert scanner.profile["monorepo"]["is_monorepo"] is True
+    assert "Turborepo" in scanner.profile["monorepo"]["tool"]
+    assert len(scanner.profile["monorepo"]["packages"]) == 1
+    assert scanner.profile["monorepo"]["packages"][0]["name"] == "dashboard"
+
+
+def test_scan_monorepo_cargo_workspaces(tmp_path: Path):
+    (tmp_path / "Cargo.toml").write_text(
+        '[workspace]\nmembers = ["crates/*"]\n',
+        encoding="utf-8"
+    )
+    crate_dir = tmp_path / "crates" / "core-service"
+    crate_dir.mkdir(parents=True)
+    (crate_dir / "Cargo.toml").write_text(
+        '[package]\nname = "core-service"\nversion = "0.1.0"\n',
+        encoding="utf-8"
+    )
+
+    scanner = ProjectScanner(str(tmp_path))
+    scanner._scan_monorepo()
+
+    assert scanner.profile["monorepo"]["is_monorepo"] is True
+    assert "Cargo Workspaces" in scanner.profile["monorepo"]["tool"]
+    assert len(scanner.profile["monorepo"]["packages"]) == 1
+    assert scanner.profile["monorepo"]["packages"][0]["name"] == "core-service"
+
+
+
 
