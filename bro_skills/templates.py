@@ -76,20 +76,23 @@ def doc_tasks_template():
     return """# 📋 Task Registry
 
 ## 📊 Progress Overview
-- [ ] Phase 1: Setup & Foundation (0%)
-- [ ] Phase 2: Core Features (0%)
-- [ ] Phase 3: Polish (0%)
+- [ ] Phase 1: Setup & Architecture (0%)
+- [ ] Phase 2: Core Implementation (0%)
+- [ ] Phase 3: Testing & Hardening (0%)
 
 ## 🛠️ Tasks
 
-### Phase 1: Setup
-- [ ] T001 [P] Setup project structure per plan.md
+### Phase 1: Setup & Architecture
+- [ ] T001 [P] Establish system boundary & data contracts in plan.md <!-- @agent:architect -->
 
-### Phase 2: Core Features
-- [ ] T002 [P] [US1] Implement feature per spec.md
+### Phase 2: Core Implementation
+- [ ] T002 [P] Implement database models, relations & migrations <!-- @agent:database -->
+- [ ] T003 [P] Build server API endpoints, authentication & validation <!-- @agent:backend -->
+- [ ] T004 [P] Build responsive UI components per Zero-Annotation standard <!-- @agent:frontend -->
 
-### Phase 3: Polish
-- [ ] T003 Error handling & edge cases
+### Phase 3: Testing & Hardening
+- [ ] T005 [P] Implement automated unit, integration & edge-case test suite <!-- @agent:qa_tester -->
+- [ ] T006 [P] Conduct security audit, dependency scan & secret check <!-- @agent:security -->
 """
 
 def doc_identity_template(project_name="Project", project_type="fullstack", use_docker=True, lang="dynamic"):

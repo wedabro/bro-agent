@@ -38,6 +38,7 @@ from .templates import (
 )
 from .scanner import ProjectScanner
 from .diff_engine import DiffResolver
+from .subagents import generate_subagent_profiles
 
 
 class AgentMatcher:
@@ -741,10 +742,13 @@ You are **{skill['role']}**.
             os.path.join(agents_dir, "registry.json"),
             json.dumps(registry, indent=2, ensure_ascii=False),
         )
-        self._write_file(
-            os.path.join(agents_dir, "orchestrator.md"),
-            self._orchestrator_content(active_skill_names, builder_names),
-        )
+        # Generate full roster of specialized subagent profiles
+        profiles = generate_subagent_profiles(self.project_name, self.project_type, self.lang)
+        for prof_file, prof_content in profiles.items():
+            self._write_file(
+                os.path.join(agents_dir, prof_file),
+                prof_content,
+            )
 
     def _orchestrator_content(self, active_skill_names, builder_names):
         active_list = ", ".join(active_skill_names) if active_skill_names else "(none)"
