@@ -1258,6 +1258,14 @@ def cmd_uninstall(args):
     print(f"\n✅ Hoàn tất gỡ bỏ! Đã dọn dẹp {deleted_count} tệp/thư mục.")
 
 
+def cmd_status(args):
+    """Display Kanban task dashboard for features in .agents/specs/."""
+    from bro_skills.dashboard import run_dashboard
+    target = getattr(args, "target", None) or os.getcwd()
+    feature = getattr(args, "feature", None)
+    run_dashboard(target_dir=target, feature=feature)
+
+
 def main():
     if sys.platform.startswith('win'):
         try:
@@ -1279,6 +1287,8 @@ def main():
     bro-skills list-skills # View skills list
     bro-skills list-workflows # View list of workflows
     bro-skills validate # Validate the .agents/ structure
+    bro-skills status # View TUI Kanban task progress
+    bro-skills dashboard # Alias of status
     bro-skills version # View version
     bro-skills update # Update to the latest version
 
@@ -1342,6 +1352,16 @@ AVAILABLE project process:
     validate_parser = subparsers.add_parser("validate", help="Validate the .agents/ structure")
     validate_parser.add_argument("--target", "-t", help="Destination directory (default: current directory)")
 
+    # status
+    status_parser = subparsers.add_parser("status", help="View progress Kanban dashboard from .agents/specs/*/tasks.md")
+    status_parser.add_argument("--target", "-t", help="Destination directory (default: current directory)")
+    status_parser.add_argument("--feature", help="Filter by specific feature name")
+
+    # dashboard (alias of status)
+    dash_parser = subparsers.add_parser("dashboard", help="Alias for status: view progress Kanban dashboard")
+    dash_parser.add_argument("--target", "-t", help="Destination directory (default: current directory)")
+    dash_parser.add_argument("--feature", help="Filter by specific feature name")
+
     # version
     subparsers.add_parser("version", help="Show version")
 
@@ -1369,6 +1389,8 @@ AVAILABLE project process:
         "version": cmd_version,
         "update": cmd_update,
         "uninstall": cmd_uninstall,
+        "status": cmd_status,
+        "dashboard": cmd_status,
     }
 
     commands[args.command](args)
