@@ -176,6 +176,10 @@ bro-skills list-workflows
 # Validate the .agent structure
 bro-skills validate --target /path/to/project
 
+# View TUI Kanban task progress dashboard
+bro-skills status
+bro-skills dashboard
+
 # Xem version
 bro-skills version
 bro-skills -v
