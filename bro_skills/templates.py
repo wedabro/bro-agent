@@ -399,10 +399,17 @@ Always reserve space for dynamic content and images:
 def doc_ui_ux_standards_template():
     return """# 🎨 UI/UX Standards (Anti-Slop & Premium)
 
+## 🚫 Zero-Annotation & Self-Explanatory UI (Quy Tắc Tuyệt Đối Không Thêm Chú Thích)
+- **Tuyệt Đối Không Thêm Chú Thích**: Trên toàn bộ website của dự án này, **TUYỆT ĐỐI KHÔNG thêm các khối chú thích, thanh chú giải (legend), ghi chú màu sắc, dòng diễn giải dài dòng hay hint text thừa thãi** dưới các card, biểu đồ, bảng hay sơ đồ.
+- **Tối Giản & Trực Quan (Self-Explanatory)**: Giao diện phải tự giải thích thông qua tên nút bấm, icon rõ ràng và luồng thao tác thực tế. Dành trọn vẹn diện tích màn hình cho dữ liệu nghiệp vụ chính và các nút hành động trực tiếp.
+- **Biểu Đồ Clean & Focused**: Tất cả biểu đồ (Chart.js, Recharts, SVG, Canvas, v.v.) BẮT BUỘC tắt thanh chú giải (`legend: { display: false }`). Dữ liệu được thể hiện trực quan qua trục tọa độ, đường xu hướng hoặc tooltip hover khi tương tác, không chiếm dụng không gian hiển thị bằng thanh legend tĩnh.
+- **Không Ghi Chú Hint Thừa**: Không đặt các đoạn văn bản hướng dẫn hiển nhiên kiểu "Ghi chú: màu đỏ thể hiện..., màu xanh thể hiện...". Màu sắc và trạng thái UI phải tuân theo chuẩn ngữ nghĩa tự nhiên (Semantic: Đỏ = Lỗi/Cảnh báo, Xanh = Tốt, Vàng = Chú ý).
+
 ## 🌈 Brand Palette & Color Calibration
 - **Anti-Default**: FORBIDDEN to use default browser colors (pure red/blue/green). FORBIDDEN to overuse "AI Purple" gradients.
 - **Premium Consumer Ban**: Avoid AI default beige + brass/clay palettes unless explicitly requested. Use alternatives like Cold Luxury (silver-grey + chrome), Forest (deep green + bone), or Black and Tan.
 - **1 Accent Rule**: Choose a single Accent color and use it consistently across the entire site.
+
 
 ## 🧭 Systemic Layout & Ownership
 - **Shared Page Shell**: Manage the header, sidebar, footer, content container,
