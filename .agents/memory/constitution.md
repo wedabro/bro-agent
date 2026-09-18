@@ -43,6 +43,8 @@
 - **REQUIRED**: Use the `design-taste-frontend` skill or `/util-speckit.uiux` for UI design.
 - **FORBIDDEN**: Using standard template-like UI patterns, default browser colors, or overused AI gradients/shadows.
 - **Design System**: MUST comply with Anti-Slop principles (Asymmetric layout, bento grids, Typography-first, Micro-interactions).
+- **Zero-Annotation & Self-Explanatory UI**: TUYỆT ĐỐI KHÔNG thêm các khối chú thích, thanh chú giải (legend), ghi chú màu sắc, dòng diễn giải dài dòng hay hint text thừa thãi dưới các card, biểu đồ, bảng hay sơ đồ. Giao diện phải tự giải thích qua icon, nhãn nút bấm rõ ràng và luồng thao tác tự nhiên. Dành toàn bộ diện tích cho dữ liệu nghiệp vụ chính và hành động trực tiếp.
+
 
 ## §6 Multi-Tier AI Architecture (ORGANIZATIONAL PROTOCOL)
 - **Tier 1 (Highest) — Tech Lead / System Architect (Cursor / Claude / Astra)**:

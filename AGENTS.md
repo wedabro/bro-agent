@@ -14,6 +14,8 @@ Project: bro-skills
 ## 1. SUPREME ORDER
 - Strictly follow the `.agents/memory/constitution.md` file.
 - **UI/UX Absolute Priority**: All frontend design, styling, and page rendering MUST strictly follow the UI/UX standards in `.agents/knowledge_base/ui_ux_standards.md` as the absolute source of truth. UI/UX is the highest priority directive; functional code with poor design is considered a failure.
+  - **Zero-Annotation & Self-Explanatory UI**: TUYỆT ĐỐI KHÔNG thêm khối chú thích, thanh chú giải (legend), ghi chú màu sắc hay hint text thừa thãi dưới các card, biểu đồ, bảng. Giao diện phải tự giải thích (Self-Explanatory), dành 100% không gian cho dữ liệu nghiệp vụ chính và các nút hành động trực tiếp.
+
 - Docker-First: All coding and app running activities must take place in the container. DO NOT run node/python on the host.
 - Ports: Flexibly configure ports via environment variables (.env) to avoid conflicts.
 
