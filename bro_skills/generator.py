@@ -37,6 +37,7 @@ from .templates import (
     doc_continue_config_template,
 )
 from .scanner import ProjectScanner
+from .diff_engine import DiffResolver
 
 
 class AgentMatcher:
@@ -47,7 +48,7 @@ class AgentMatcher:
             self.agents = {a.strip().lower() for a in ai_agent_str if a.strip()}
         else:
             self.agents = {a.strip().lower() for a in str(ai_agent_str).split(",") if a.strip()}
-            
+
     def __eq__(self, other):
         if isinstance(other, str):
             other_clean = other.lower().strip()
@@ -70,7 +71,7 @@ class AgentMatcher:
 class ProjectGenerator:
     """Scaffold .agents/ structure for a project compliant with Spec-Kit & ASF 4.0 Elite."""
 
-    def __init__(self, target_dir: str, project_name: str, project_type: str = "fullstack", scan_profile: dict = None, attributes: dict = None, lang: str = "dynamic", ai_agent: str = "all", selected_skills: list = None, vault_path: str = None, force: bool = False):
+    def __init__(self, target_dir: str, project_name: str, project_type: str = "fullstack", scan_profile: dict = None, attributes: dict = None, lang: str = "dynamic", ai_agent: str = "all", selected_skills: list = None, vault_path: str = None, force: bool = False, diff_resolver: DiffResolver = None):
         self.target_dir = target_dir
         self.project_name = project_name
         self.project_type = project_type
@@ -82,6 +83,7 @@ class ProjectGenerator:
         self.selected_skills = selected_skills
         self.vault_path = vault_path
         self.force = force
+        self.diff_resolver = diff_resolver or DiffResolver(force_all=force)
 
         from datetime import datetime
         self.backup_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -957,9 +959,17 @@ No tag -> inferred from keyword + project_type.
                         "multi_tier_ai_architecture.md",
                     )
                     if fname in protected_project_files:
-                        print(f"  🔒 Preserved customized project file: {fname}")
-                        return
-                
+                        if self.diff_resolver:
+                            import sys
+                            is_interactive = getattr(self.diff_resolver, "is_custom_input", False) or sys.stdin.isatty()
+                            action = self.diff_resolver.resolve(filepath, existing_content, content, interactive=is_interactive)
+                            if action == "keep":
+                                print(f"  🔒 Preserved customized project file: {fname}")
+                                return
+                        else:
+                            print(f"  🔒 Preserved customized project file: {fname}")
+                            return
+
                 # If force or overwriting, make a safety backup first
                 self._backup_file_or_dir(filepath, category="overwritten_files")
             except Exception:
