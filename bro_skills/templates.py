@@ -520,6 +520,35 @@ def doc_ui_ux_standards_template():
 - Use `framer-motion` or `gsap` intentionally.
 - Animations must respect `prefers-reduced-motion`.
 - FORBIDDEN to repeat marquee texts more than once per page.
+
+## 🎭 Design Style Presets (Khẩu Vị & Phong Cách Thiết Kế Tùy Chọn)
+Mặc định, mọi thiết kế giao diện đều BẮT BUỘC tuân thủ các nguyên tắc cốt lõi **Anti-AI Slop** (Zero-Annotation, Bento Grid, 1 Accent Color, cấm tím neon AI, cấm 3-card lặp lại vô nghĩa, cấm H1 Inter).
+Khi người dùng hoặc dự án yêu cầu một khẩu vị/phong cách thẩm mỹ cụ thể, Agent áp dụng một trong các Preset chuẩn hóa dưới đây mà không vi phạm các rào chắn Anti-AI Slop:
+
+### 1. Preset Minimalist Editorial (Tối Giản Bản In & Thanh Lịch)
+- **Cảm hứng**: Tạp chí kiến trúc, Notion, Linear, iA Writer.
+- **Màu sắc**: Warm monochrome. Nền trắng ấm (`#FFFFFF`) hoặc off-white/bone (`#FBFBFA` / `#F7F6F3`), text off-black (`#111111` / `#2F3437`). Điểm xuyết spot pastels rất nhạt (`#FDEBEC`, `#E1F3FE`, `#EDF3EC`) cho tag/badge.
+- **Bóng đổ & Hiệu ứng**: Cực kỳ phẳng (Ultra-flat). Không dùng drop shadows mặc định của Tailwind (`shadow-md`, `shadow-lg` bị cấm). Viền mảnh `1px solid #EAEAEA`.
+- **Typography**: Tương phản mạnh. Headline có thể dùng Editorial Serif (`Newsreader`, `Instrument Serif`, `Playfair Display`) với `letter-spacing: -0.02em`. Body dùng Sans-serif hình học (`Geist`, `SF Pro`).
+
+### 2. Preset High-End Agency & Bento 2.0 (Agency Công Nghệ Cao Cấp)
+- **Cảm hứng**: Apple, Vercel, Stripe, Raycast.
+- **Bố cục**: Asymmetric Bento Grid (chia tỉ lệ so le 2:1 hoặc 70/30). Các card dẫn dắt luồng mắt, không chia 3 cột bằng nhau tẻ nhạt.
+- **Vật liệu & Chiều sâu**: Diffusion Shadow (`shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]`). Khi dùng kính mờ, thêm viền khúc xạ phản chiếu 1px inner border (`border-white/10`).
+- **Typography**: Display sans-serif đanh thép (`Geist`, `Cabinet Grotesk`, `Satoshi`) với `tracking-tight`. Tuyệt đối cấm Serif trên dashboard.
+- **Tương tác**: Phản hồi xúc giác `active:scale-[0.98]`, spring physics mượt mà.
+
+### 3. Preset Industrial Brutalist (Kỹ Thuật Thô Ráp & Terminal)
+- **Cảm hứng**: Bloomberg Terminal, Teenage Engineering, declassified blueprints.
+- **Thích hợp cho**: Dashboard dữ liệu dày đặc, công cụ DevOps, CLI, tài chính chuyên sâu.
+- **Lưới & Viền**: Rigid Grids, borders sắc cạnh (bo góc 0px hoặc 2px, cấm bo góc tròn lớn). Đường phân chia 1px dứt khoát.
+- **Typography**: Monospace làm chủ đạo cho toàn bộ số liệu và nhãn (`Geist Mono`, `JetBrains Mono`). Chữ in hoa (all-caps) có khoảng cách dãn rộng (`tracking-widest`).
+- **Màu sắc**: Đen than chì, xám kim loại, màu nhấn cảnh báo kỹ thuật (Amber, Signal Green).
+
+### 4. Preset Cinematic / Showcase (Sự Kiện & Trình Diễn)
+- **Cảm hứng**: Awwwards Site of the Day, Apple Special Events.
+- **Chuyển động**: GSAP ScrollTrigger hoặc Three.js canvas cho phần Hero/Storytelling.
+- **Quy tắc an toàn**: Luôn cô lập logic chuyển động nặng trong leaf client component có khối dọn dẹp (cleanup), tôn trọng tuyệt đối `prefers-reduced-motion`.
 """
 
 

@@ -433,7 +433,6 @@ REPOSITORY_EXTENSION_SKILLS = (
     "brandkit",
     "ci-security-scanning-with-strix",
     "design-taste-frontend",
-    "design-taste-frontend-v1",
     "fix-security-vulnerabilities-with-strix",
     "full-output-enforcement",
     "gpt-taste",
