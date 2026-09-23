@@ -93,7 +93,7 @@ pip install git+https://github.com/wedabro/bro-skills.git
 
 # Kiểm tra
 bro-skills version
-# → bro-skills v1.12.1
+# → bro-skills v1.13.0
 ```
 
 ### Cách 4: `pipx install` (Cô lập - Không ảnh hưởng đến Python hệ thống)

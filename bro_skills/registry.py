@@ -101,6 +101,8 @@ SKILL_ALIASES = {
     # 4. Micro-skills kỹ thuật
     "async-python-patterns": "speckit.backend",
     "k8s-manifest-generator": "speckit.devops",
+    # 5. Extension loop
+    "bro-mcp-loop": "bro-mcp-loop",
 }
 
 
@@ -431,6 +433,7 @@ SKILLS_REGISTRY = [
 # CLI until they have embedded templates and project-type selection metadata.
 REPOSITORY_EXTENSION_SKILLS = (
     "brandkit",
+    "bro-mcp-loop",
     "ci-security-scanning-with-strix",
     "design-taste-frontend",
     "fix-security-vulnerabilities-with-strix",
@@ -678,6 +681,11 @@ WORKFLOWS_REGISTRY = [
         "command": "speckit.payment-fintech",
         "description": "Payment Gateway & Idempotent Ledger Workflow",
         "skills": ["speckit.payment-fintech"],
+    },
+    {
+        "command": "bro-mcp-loop",
+        "description": "Run the autonomous multi-agent development loop with bro-mcp (Plan -> Dispatch -> Implement -> Review Triad -> Self-Healing Loop)",
+        "skills": ["bro-mcp-loop"],
     },
 ]
 

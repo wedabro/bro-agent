@@ -95,7 +95,7 @@ pip install git+https://github.com/wedabro/bro-skills.git
 
 # Check
 bro-skills version
-# → bro-skills v1.12.1
+# → bro-skills v1.13.0
 ```
 
 ### Method 4: `pipx install` (Isolated - Does not affect system Python)

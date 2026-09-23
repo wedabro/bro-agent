@@ -4,5 +4,5 @@
 Entry point for the console script.
 """
 
-__version__ = "1.12.1"
+__version__ = "1.13.0"
 __app_name__ = "bro-skills"
