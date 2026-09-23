@@ -408,10 +408,27 @@ def doc_ui_ux_standards_template():
 - **Biểu Đồ Clean & Focused**: Tất cả biểu đồ (Chart.js, Recharts, SVG, Canvas, v.v.) BẮT BUỘC tắt thanh chú giải (`legend: { display: false }`). Dữ liệu được thể hiện trực quan qua trục tọa độ, đường xu hướng hoặc tooltip hover khi tương tác, không chiếm dụng không gian hiển thị bằng thanh legend tĩnh.
 - **Không Ghi Chú Hint Thừa**: Không đặt các đoạn văn bản hướng dẫn hiển nhiên kiểu "Ghi chú: màu đỏ thể hiện..., màu xanh thể hiện...". Màu sắc và trạng thái UI phải tuân theo chuẩn ngữ nghĩa tự nhiên (Semantic: Đỏ = Lỗi/Cảnh báo, Xanh = Tốt, Vàng = Chú ý).
 
-## 🌈 Brand Palette & Color Calibration
-- **Anti-Default**: FORBIDDEN to use default browser colors (pure red/blue/green). FORBIDDEN to overuse "AI Purple" gradients.
-- **Premium Consumer Ban**: Avoid AI default beige + brass/clay palettes unless explicitly requested. Use alternatives like Cold Luxury (silver-grey + chrome), Forest (deep green + bone), or Black and Tan.
-- **1 Accent Rule**: Choose a single Accent color and use it consistently across the entire site.
+## 🌈 Brand Palette & Color Calibration (Chống Chói Mắt & Êm Dịu Thị Giác)
+- **Anti-Glare Canvas (Quy Tắc Chống Chói Nền Toàn Màn Hình)**:
+  - **TUYỆT ĐỐI CẤM dùng màu trắng tinh 100% (`#FFFFFF`) làm nền toàn trang (Body / Full-Page Canvas)**. Nền trắng tinh khiết trên màn hình LED/OLED phát quang cực đại đập thẳng vào mắt, gây chói lóa, co thắt đồng tử và nhức mỏi mắt chỉ sau 15-20 phút làm việc.
+  - Toàn bộ nền trang (Body / App Shell) BẮT BUỘC dùng màu nền **Off-White / Warm Bone / Muted Neutral** dịu mắt (ví dụ: `#F8F9FA`, `#F9F9F8`, `#F5F6F8`, `#FBFBFA`, `#FAFAFA`).
+  - Nền trắng tinh `#FFFFFF` **chỉ được dùng cho bề mặt các thẻ (Cards), bảng điều khiển (Panels), hoặc Modal nổi lên trên nền Canvas**, tạo độ sâu và phân tầng thị giác êm ái mà không bị lóa mắt.
+- **Eye-Friendly Contrast (Tương Phản Êm Dịu Bảo Vệ Mắt: Tỷ Lệ 7:1 – 12:1)**:
+  - **TUYỆT ĐỐI CẤM dùng chữ đen tuyền 100% (`#000000`) trên nền trắng**: Chữ đen tuyệt đối tạo độ tương phản quá gắt (21:1), gây ra hiệu ứng quầng sáng (Halation) làm mỏi cơ mắt khi đọc lâu.
+  - Văn bản chính (Body Text & Headings) BẮT BUỘC dùng tông **Deep Charcoal / Off-Black / Slate** mềm mại (ví dụ: `#1E293B`, `#111827`, `#2B2D42`, `#0F172A`).
+  - Văn bản phụ (Secondary / Muted Text): Dùng xám trung tính mềm (`#64748B`, `#6B7280`), đảm bảo tỷ lệ tương phản đạt chuẩn WCAG AA/AAA ($\ge 4.5:1$) mà mắt nhìn dễ chịu liên tục hàng giờ.
+- **Saturation Cap $\le 75\%$ & Không Dùng Màu Neon**:
+  - TUYỆT ĐỐI KHÔNG dùng các gam màu neon chói lọi (Electric Lime, Hot Pink, Cyberpunk Yellow, Pure Cyan) trên các nút bấm lớn hoặc diện tích rộng.
+  - Màu nhấn (Accent Color) phải được giảm độ bão hòa (Desaturated / Muted, Saturation $\le 75\%$) để võng mạc không bị kích thích quá độ.
+- **1 Accent Rule & Tỷ Lệ 60-30-10**:
+  - Chọn duy nhất 1 màu nhấn (1 Accent Rule) xuyên suốt toàn bộ website.
+  - Áp dụng nghiêm ngặt tỷ lệ phân bổ thị giác: **60% Nền dịu mắt (Canvas Neutral)** - **30% Bề mặt cấu trúc (Cards/Containers)** - **10% Điểm nhấn tương tác (Primary CTA/Active Elements)**.
+- **Soft Dark Mode (Giao Diện Tối Êm Dịu - Không Đen Tuyền)**:
+  - Khi hỗ trợ giao diện tối (Dark Mode), **TUYỆT ĐỐI CẤM dùng nền đen tuyền `#000000`**. Phải dùng tông xám than chì sâu / Slate ấm (`#090D16`, `#0F172A`, `#18181B`).
+  - Chữ trong Dark Mode không dùng `#FFFFFF` chói mắt mà dùng **Soft White / Off-White** (`#F1F5F9`, `#E2E8F0`, `#CBD5E1`) để triệt tiêu hiện tượng lóa mắt ban đêm và bóng ma (OLED smearing).
+- **Anti-Default & Palette Tự Nhiên**:
+  - CẤM dùng màu mặc định trình duyệt (pure red `#FF0000`, pure green `#00FF00`, pure blue `#0000FF`). CẤM lạm dụng gradient tím xanh "AI Purple glow".
+  - Tránh các bảng màu vàng đất/be rẻ tiền của AI trừ khi có yêu cầu riêng. Ưu tiên các bảng màu tự nhiên, sang trọng và dịu mắt như: Cold Luxury (silver-grey + chrome), Forest (deep green + bone), Slate & Navy, hoặc Warm Charcoal & Off-White.
 
 
 ## 🧭 Systemic Layout & Ownership

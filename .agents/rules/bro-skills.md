@@ -21,6 +21,7 @@ Project: bro-skills
 - Strictly follow the `.agents/memory/constitution.md` file.
 - **UI/UX Absolute Priority**: All frontend design, styling, and page rendering MUST strictly follow the UI/UX standards in `.agents/knowledge_base/ui_ux_standards.md` as the absolute source of truth. UI/UX is the highest priority directive; functional code with poor design is considered a failure.
   - **Zero-Annotation & Self-Explanatory UI**: TUYỆT ĐỐI KHÔNG thêm khối chú thích, thanh chú giải (legend), ghi chú màu sắc hay hint text thừa thãi dưới các card, biểu đồ, bảng. Giao diện phải tự giải thích (Self-Explanatory), dành 100% không gian cho dữ liệu nghiệp vụ chính và các nút hành động trực tiếp.
+  - **Ergonomic Eye Comfort & Anti-Glare (Chống Chói & Bảo Vệ Thị Giác)**: TUYỆT ĐỐI CẤM dùng màu trắng tinh 100% (#FFFFFF) làm nền toàn màn hình (Body/Canvas) hoặc chữ đen tuyền 100% (#000000). Bắt buộc sử dụng nền canvas Off-White/Bone/Slate dịu mắt (#F8F9FA, #F9F9F8, #F5F6F8), chữ Deep Charcoal/Slate (#1E293B, #111827), và giới hạn độ bão hòa (Saturation ≤ 75%) để website đạt độ tương phản êm ái (7:1 – 12:1), dễ nhìn, nhìn lâu không bị chói hoặc mỏi mắt.
 
 - Docker-First: All coding and app running activities must take place in the container. DO NOT run node/python on the host.
 - Ports: Flexibly configure ports via environment variables (.env) to avoid conflicts.
