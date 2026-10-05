@@ -880,7 +880,7 @@ description: Game Development Full Lifecycle - GDD Core Loop, Game UI/UX, Audio,
 6. **@speckit.gamedev** — Save/Load & State Persistence
    - Multi-slot versioned serialization, schema migration, Steam Cloud / mobile cloud compatibility.
 
-7. **@speckit.gamedev & @speckit.3d** — Asset Optimization & Performance
+7. **@speckit.gamedev & @speckit.game-native-js** — Asset Optimization & Performance
    - 60 FPS frame-budget profiling, zero allocation in hot loops (Object Pooling), 2D texture atlas / 3D LODs.
 
 8. **@speckit.gamedev** — Store Discovery & Game GEO
@@ -900,34 +900,41 @@ description: Game Development Full Lifecycle - GDD Core Loop, Game UI/UX, Audio,
 
 def wf_3d():
     return r"""---
-description: 3D Modeling, Web 3D & Game 3D Workflow
+description: 3D Modeling, Web 3D & Game 3D Workflow (Three.js, WebGL, Shader Optimization)
 ---
 
-# Workflow: speckit.3d
+# 🧊 Workflow: speckit.3d
 
-1. Run @speckit.3d
+1. **@speckit.game-native-js** — Khởi tạo scene 3D (Three.js/R3F), camera, lights và asset loaders (GLTF/DRACO).
+2. **@speckit.game-native-js** — Tối ưu hóa 60 FPS frame-budget, draw calls, LODs và PBR materials.
+3. **@speckit.tester** — Kiểm thử render performance, zero memory leak và mobile fallback.
 """
 
 
 def wf_full_stack_feature():
     return r"""---
-description: Full-Stack Feature Orchestration Workflow
+description: Full-Stack Feature Orchestration Workflow (Frontend + Backend + DB Coordination)
 ---
 
-# Workflow: full-stack-orchestration-full-stack-feature
+# 🌐 Workflow: full-stack-orchestration
 
-1. Run @full-stack-orchestration-full-stack-feature
+1. **@speckit.orchestrate** — Phân rã luồng kiến trúc Full-Stack thành các hợp đồng dữ liệu (API schemas, DDL).
+2. **@speckit.backend** — Triển khai API, logic dịch vụ, xác thực và bảo mật endpoints.
+3. **@speckit.frontend** — Xây dựng giao diện UI/UX theo chuẩn Anti-Glare & Zero-Annotation.
+4. **@speckit.tester** — Kiểm thử tích hợp toàn diện qua Docker.
 """
 
 
 def wf_conductor_implement():
     return r"""---
-description: Conductor Feature Implementation Workflow
+description: Conductor Feature Implementation Workflow (Spec-Driven Execution)
 ---
 
-# Workflow: conductor-implement
+# 🚀 Workflow: conductor-implement
 
-1. Run @conductor-implement
+1. **@speckit.implement** — Thực thi task atomic từ `tasks.md` theo kiến trúc `plan.md`.
+2. **@speckit.tester** — Chạy test suites trong Docker container, chứng minh kết quả PASS 100%.
+3. **@speckit.reviewer** — Kiểm duyệt chất lượng code, bảo mật và chuẩn UI Anti-Glare.
 """
 
 

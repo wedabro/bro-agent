@@ -7,14 +7,14 @@ WORKDIR /app
 
 RUN useradd --create-home --uid 10001 appuser
 
-COPY pyproject.toml README.md LICENSE ./
-COPY bro_skills ./bro_skills
-COPY tests ./tests
-COPY .agents/skills ./.agents/skills
-COPY .agents/knowledge_base ./.agents/knowledge_base
-COPY .agents/workflows ./.agents/workflows
+COPY --chown=appuser:appuser pyproject.toml README.md LICENSE ./
+COPY --chown=appuser:appuser bro_skills ./bro_skills
+COPY --chown=appuser:appuser tests ./tests
+COPY --chown=appuser:appuser .agents/skills ./.agents/skills
+COPY --chown=appuser:appuser .agents/knowledge_base ./.agents/knowledge_base
+COPY --chown=appuser:appuser .agents/workflows ./.agents/workflows
 
-RUN pip install --no-cache-dir ".[test]"
+RUN pip install --no-cache-dir ".[test]" && chown -R appuser:appuser /app
 
 USER appuser
 

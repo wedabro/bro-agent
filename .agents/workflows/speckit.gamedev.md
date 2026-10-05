@@ -32,7 +32,7 @@ description: Game Development Full Lifecycle - GDD Core Loop, Game UI/UX, Audio,
 6. **@speckit.gamedev** — Save/Load & State Persistence
    - Multi-slot versioned serialization, schema migration, Steam Cloud / mobile cloud compatibility.
 
-7. **@speckit.gamedev & @speckit.3d** — Asset Optimization & Performance
+7. **@speckit.gamedev & @speckit.game-native-js** — Asset Optimization & Performance
    - 60 FPS frame-budget profiling, zero allocation in hot loops (Object Pooling), 2D texture atlas / 3D LODs.
 
 8. **@speckit.gamedev** — Store Discovery & Game GEO

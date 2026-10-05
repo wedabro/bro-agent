@@ -14,10 +14,10 @@
 - **Eye-Friendly Contrast (Tương Phản Êm Dịu Bảo Vệ Mắt: Tỷ Lệ 7:1 – 12:1)**:
   - **TUYỆT ĐỐI CẤM dùng chữ đen tuyền 100% (`#000000`) trên nền trắng**: Chữ đen tuyệt đối tạo độ tương phản quá gắt (21:1), gây ra hiệu ứng quầng sáng (Halation) làm mỏi cơ mắt khi đọc lâu.
   - Văn bản chính (Body Text & Headings) BẮT BUỘC dùng tông **Deep Charcoal / Off-Black / Slate** mềm mại (ví dụ: `#1E293B`, `#111827`, `#2B2D42`, `#0F172A`).
-  - Văn bản phụ (Secondary / Muted Text): Dùng xám trung tính mềm (`#64748B`, `#6B7280`), đảm bảo tỷ lệ tương phản đạt chuẩn WCAG AA/AAA ($\ge 4.5:1$) mà mắt nhìn dễ chịu liên tục hàng giờ.
-- **Saturation Cap $\le 75\%$ & Không Dùng Màu Neon**:
+  - Văn bản phụ (Secondary / Muted Text): Dùng xám trung tính mềm (`#64748B`, `#6B7280`), đảm bảo tỷ lệ tương phản đạt chuẩn WCAG AA/AAA (>= 4.5:1) mà mắt nhìn dễ chịu liên tục hàng giờ.
+- **Saturation Cap <= 75% & Không Dùng Màu Neon**:
   - TUYỆT ĐỐI KHÔNG dùng các gam màu neon chói lọi (Electric Lime, Hot Pink, Cyberpunk Yellow, Pure Cyan) trên các nút bấm lớn hoặc diện tích rộng.
-  - Màu nhấn (Accent Color) phải được giảm độ bão hòa (Desaturated / Muted, Saturation $\le 75\%$) để võng mạc không bị kích thích quá độ.
+  - Màu nhấn (Accent Color) phải được giảm độ bão hòa (Desaturated / Muted, Saturation <= 75%) để võng mạc không bị kích thích quá độ.
 - **1 Accent Rule & Tỷ Lệ 60-30-10**:
   - Chọn duy nhất 1 màu nhấn (1 Accent Rule) xuyên suốt toàn bộ website.
   - Áp dụng nghiêm ngặt tỷ lệ phân bổ thị giác: **60% Nền dịu mắt (Canvas Neutral)** - **30% Bề mặt cấu trúc (Cards/Containers)** - **10% Điểm nhấn tương tác (Primary CTA/Active Elements)**.

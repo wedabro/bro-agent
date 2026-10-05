@@ -21,6 +21,7 @@ from bro_skills.validators import validate_agent_structure
 from bro_skills.registry import (
     SKILLS_REGISTRY, WORKFLOWS_REGISTRY, PROJECT_TYPES,
     get_skills_for_project_type, get_workflows_for_project_type,
+    resolve_skill_alias,
 )
 
 
@@ -35,6 +36,57 @@ def _is_real_windows_console():
         return kernel32.GetConsoleMode(h, ctypes.byref(mode)) != 0
     except Exception:
         return True
+
+def _numeric_fallback(options, title="", lang="en", multi=False):
+    """Fallback to standard numeric input if stdin is not a real tty/console."""
+    if title:
+        print(f"\n{title}")
+    for i, opt in enumerate(options):
+        label = opt[2] if lang == "vi" else opt[1]
+        print(f"  [{i + 1}] {label}")
+
+    while True:
+        try:
+            if lang == "vi":
+                prompt = f"Nhập lựa chọn (chọn nhiều cách nhau bởi dấu phẩy, vd: 1,2) hoặc 'q' để hủy: " if multi else f"Nhập lựa chọn của bạn (1-{len(options)}) hoặc 'q' để hủy: "
+            else:
+                prompt = f"Enter choice (multiple choices separated by comma, e.g. 1,2) or 'q' to cancel: " if multi else f"Enter your choice (1-{len(options)}) or 'q' to cancel: "
+            val = input(prompt).strip()
+            if val.lower() in ('q', 'cancel'):
+                return "cancel"
+
+            if multi:
+                parts = [p.strip() for p in val.replace(" ", ",").split(",") if p.strip()]
+                selected_vals = []
+                is_back_or_cancel = False
+                for part in parts:
+                    if part.lower() in ('q', 'cancel'):
+                        return "cancel"
+                    idx = int(part) - 1
+                    if 0 <= idx < len(options):
+                        opt_val = options[idx][0]
+                        if opt_val in ("back", "cancel"):
+                            is_back_or_cancel = opt_val
+                        else:
+                            selected_vals.append(opt_val)
+                if is_back_or_cancel and not selected_vals:
+                    return is_back_or_cancel
+                if selected_vals:
+                    return ",".join(selected_vals)
+            else:
+                idx = int(val) - 1
+                if 0 <= idx < len(options):
+                    return options[idx][0]
+        except (ValueError, IndexError):
+            pass
+        except (KeyboardInterrupt, EOFError):
+            return "cancel"
+
+        if lang == "vi":
+            print("❌ Lựa chọn không hợp lệ, vui lòng chọn lại.")
+        else:
+            print("❌ Invalid choice, please try again.")
+
 
 def select_menu(options, title="", lang="en", multi=False):
     """
@@ -51,52 +103,7 @@ def select_menu(options, title="", lang="en", multi=False):
     # Fallback to standard numeric input if stdin is not a real tty/console
     # (e.g. running in Git Bash/mintty on Windows without winpty)
     if not sys.stdin.isatty() or not _is_real_windows_console():
-        print(f"\n{title}")
-        for i, opt in enumerate(options):
-            label = opt[2] if lang == "vi" else opt[1]
-            print(f"  [{i + 1}] {label}")
-        
-        while True:
-            try:
-                if lang == "vi":
-                    prompt = f"Nhập lựa chọn (chọn nhiều cách nhau bởi dấu phẩy, vd: 1,2) hoặc 'q' để hủy: " if multi else f"Nhập lựa chọn của bạn (1-{len(options)}) hoặc 'q' để hủy: "
-                else:
-                    prompt = f"Enter choice (multiple choices separated by comma, e.g. 1,2) or 'q' to cancel: " if multi else f"Enter your choice (1-{len(options)}) or 'q' to cancel: "
-                val = input(prompt).strip()
-                if val.lower() in ('q', 'cancel'):
-                    return "cancel"
-                
-                if multi:
-                    parts = [p.strip() for p in val.replace(" ", ",").split(",") if p.strip()]
-                    selected_vals = []
-                    is_back_or_cancel = False
-                    for part in parts:
-                        if part.lower() in ('q', 'cancel'):
-                            return "cancel"
-                        idx = int(part) - 1
-                        if 0 <= idx < len(options):
-                            opt_val = options[idx][0]
-                            if opt_val in ("back", "cancel"):
-                                is_back_or_cancel = opt_val
-                            else:
-                                selected_vals.append(opt_val)
-                    if is_back_or_cancel and not selected_vals:
-                        return is_back_or_cancel
-                    if selected_vals:
-                        return ",".join(selected_vals)
-                else:
-                    idx = int(val) - 1
-                    if 0 <= idx < len(options):
-                        return options[idx][0]
-            except (ValueError, IndexError):
-                pass
-            except (KeyboardInterrupt, EOFError):
-                return "cancel"
-            
-            if lang == "vi":
-                print("❌ Lựa chọn không hợp lệ, vui lòng chọn lại.")
-            else:
-                print("❌ Invalid choice, please try again.")
+        return _numeric_fallback(options, title, lang, multi)
 
     selected_idx = 0
     selected_indices = set()
@@ -216,7 +223,7 @@ def select_menu(options, title="", lang="en", multi=False):
                 fd = sys.stdin.fileno()
                 old_settings = termios.tcgetattr(fd)
             except Exception:
-                return _numeric_fallback()
+                return _numeric_fallback(options, title, lang, multi)
             try:
                 tty.setraw(fd)
                 while True:
@@ -381,15 +388,15 @@ def cmd_init(args):
     print(f"  📛 Project: {name}")
     print(f"{'─' * 55}\n")
 
-    # Check for legacy .agents/ folder to migrate
+    # Check for legacy .agent/ folder to migrate
     if os.path.exists(legacy_agent_dir) and not os.path.exists(agent_dir):
-        print("🔍 Detected legacy .agents/ folder, auto-migrating to .agents/...")
+        print("🔍 Detected legacy .agent/ folder, auto-migrating to .agents/...")
         try:
             import shutil
             shutil.move(legacy_agent_dir, agent_dir)
-            print("  ✅ Migrated .agents/ ➔ .agents/")
+            print("  ✅ Migrated .agent/ ➔ .agents/")
         except Exception as e:
-            print(f"  ⚠️ Could not auto-move .agents/: {e}")
+            print(f"  ⚠️ Could not auto-move .agent/: {e}")
 
     # MIGRATION AUDIT LOGIC
     existing_config = {}
@@ -608,12 +615,13 @@ def cmd_init(args):
             s_clean = s.strip().lower()
             if not s_clean:
                 continue
-            if s_clean in registry_names:
-                normalized_selected.add(s_clean)
-            elif f"speckit.{s_clean}" in registry_names:
-                normalized_selected.add(f"speckit.{s_clean}")
+            s_resolved = resolve_skill_alias(s_clean)
+            if s_resolved in registry_names:
+                normalized_selected.add(s_resolved)
+            elif f"speckit.{s_resolved}" in registry_names:
+                normalized_selected.add(f"speckit.{s_resolved}")
             else:
-                normalized_selected.add(s_clean)
+                normalized_selected.add(s_resolved)
         
         filtered_skills = [
             s for s in SKILLS_REGISTRY
@@ -623,7 +631,7 @@ def cmd_init(args):
         active_skill_names = {s["name"] for s in filtered_skills}
         filtered_workflows = [
             w for w in WORKFLOWS_REGISTRY
-            if all(s_name in active_skill_names for s_name in w.get("skills", []))
+            if all(resolve_skill_alias(s_name) in active_skill_names for s_name in w.get("skills", []))
         ]
     else:
         filtered_skills = get_skills_for_project_type(project_type)
@@ -794,10 +802,25 @@ def _audit_existing_agent(agent_dir):
         report["is_legacy"] = True
         report["items"].append({"name": item, "status": "NON-STANDARD", "action": "Backup & Move"})
 
-    # 3. Skills/Workflows always need core updates
-    report["is_legacy"] = True
-    report["items"].append({"name": "skills/", "status": "NEED UPDATE", "action": "Core upgrade"})
-    report["items"].append({"name": "workflows/", "status": "NEED UPDATE", "action": "Core upgrade"})
+    # 3. Check skills/workflows version from project.json
+    project_json_path = os.path.join(agent_dir, "project.json")
+    installed_version = None
+    if os.path.exists(project_json_path):
+        try:
+            import json
+            with open(project_json_path, "r", encoding="utf-8") as f:
+                pdata = json.load(f)
+                installed_version = pdata.get("version") or pdata.get("bro_skills_version")
+        except Exception:
+            pass
+
+    if not installed_version or installed_version != __version__:
+        report["is_legacy"] = True
+        report["items"].append({"name": "skills/", "status": "NEED UPDATE", "action": f"Upgrade to v{__version__}"})
+        report["items"].append({"name": "workflows/", "status": "NEED UPDATE", "action": f"Upgrade to v{__version__}"})
+    else:
+        report["items"].append({"name": "skills/", "status": "OK", "action": "Up to date"})
+        report["items"].append({"name": "workflows/", "status": "OK", "action": "Up to date"})
 
     return report
 
@@ -862,6 +885,7 @@ def cmd_validate(args):
         print("✅ All checks are PASSED!\n")
     else:
         print("❌ Some tests FAILED. See details above.\n")
+        sys.exit(1)
 
 
 def cmd_version(args):
@@ -1219,12 +1243,10 @@ def cmd_uninstall(args):
         ".github/copilot-instructions.md",
         ".aiassistant/rules/bro-skills.md",
         ".kiro/steering/tech.md",
-        ".kiro/settings/mcp.json",
         ".kiro/skills",
         ".qoder/rules/bro-skills.md",
         ".opencode/rules/bro-skills.md",
         ".gemini/rules/bro-skills.md",
-        ".continue/config.json",
     ]
 
     deleted_count = 0

@@ -289,7 +289,6 @@ class ProjectGenerator:
                                 print(f"  🧹 Cleaned obsolete UI standard: ui_ux_standards.md (backed up)")
                             except Exception:
                                 pass
-                                pass
 
     def _create_ide_rules(self):
         """Create rule files selectively for chosen IDE/Agent or all of them."""
@@ -433,12 +432,12 @@ class ProjectGenerator:
             print("  ✅ Continue     → .continue/config.json")
 
         # ─── 14. Codex ──────────────────────────────────────
-        if agent in ("codex", "all"):
+        if agent == "codex":
             self._write_file(
-                os.path.join(self.target_dir, ".agents", "AGENTS.md"),
+                os.path.join(self.target_dir, "AGENTS.md"),
                 doc_agents_md_template(name, self.use_docker, self.is_soft_rules, self.lang)
             )
-            print("  ✅ Codex        → .agents/AGENTS.md")
+            print("  ✅ Codex        → AGENTS.md")
 
     def _create_kiro_mcp(self):
         """Create/merge .kiro/settings/mcp.json (merge-safe)."""
@@ -851,7 +850,8 @@ No tag -> inferred from keyword + project_type.
             self._write_file(filepath, script_fn())
             try:
                 os.chmod(filepath, os.stat(filepath).st_mode | stat.S_IEXEC)
-            except: pass
+            except OSError:
+                pass
             self.stats["scripts"] += 1
 
     def _create_project_config(self):

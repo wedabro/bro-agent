@@ -49,7 +49,7 @@ def validate_agent_structure(agent_dir: str) -> list:
         ptype = cfg["project_type"]
         attrs = cfg.get("attributes") or None
         expected_skills = get_skills_for_project_type(ptype, attrs)
-        expected_workflows = get_workflows_for_project_type(ptype)
+        expected_workflows = get_workflows_for_project_type(ptype, attrs)
     else:
         expected_skills = SKILLS_REGISTRY
         expected_workflows = WORKFLOWS_REGISTRY

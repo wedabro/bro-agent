@@ -416,10 +416,10 @@ def doc_ui_ux_standards_template():
 - **Eye-Friendly Contrast (Tương Phản Êm Dịu Bảo Vệ Mắt: Tỷ Lệ 7:1 – 12:1)**:
   - **TUYỆT ĐỐI CẤM dùng chữ đen tuyền 100% (`#000000`) trên nền trắng**: Chữ đen tuyệt đối tạo độ tương phản quá gắt (21:1), gây ra hiệu ứng quầng sáng (Halation) làm mỏi cơ mắt khi đọc lâu.
   - Văn bản chính (Body Text & Headings) BẮT BUỘC dùng tông **Deep Charcoal / Off-Black / Slate** mềm mại (ví dụ: `#1E293B`, `#111827`, `#2B2D42`, `#0F172A`).
-  - Văn bản phụ (Secondary / Muted Text): Dùng xám trung tính mềm (`#64748B`, `#6B7280`), đảm bảo tỷ lệ tương phản đạt chuẩn WCAG AA/AAA ($\ge 4.5:1$) mà mắt nhìn dễ chịu liên tục hàng giờ.
-- **Saturation Cap $\le 75\%$ & Không Dùng Màu Neon**:
+  - Văn bản phụ (Secondary / Muted Text): Dùng xám trung tính mềm (`#64748B`, `#6B7280`), đảm bảo tỷ lệ tương phản đạt chuẩn WCAG AA/AAA (>= 4.5:1) mà mắt nhìn dễ chịu liên tục hàng giờ.
+- **Saturation Cap <= 75% & Không Dùng Màu Neon**:
   - TUYỆT ĐỐI KHÔNG dùng các gam màu neon chói lọi (Electric Lime, Hot Pink, Cyberpunk Yellow, Pure Cyan) trên các nút bấm lớn hoặc diện tích rộng.
-  - Màu nhấn (Accent Color) phải được giảm độ bão hòa (Desaturated / Muted, Saturation $\le 75\%$) để võng mạc không bị kích thích quá độ.
+  - Màu nhấn (Accent Color) phải được giảm độ bão hòa (Desaturated / Muted, Saturation <= 75%) để võng mạc không bị kích thích quá độ.
 - **1 Accent Rule & Tỷ Lệ 60-30-10**:
   - Chọn duy nhất 1 màu nhấn (1 Accent Rule) xuyên suốt toàn bộ website.
   - Áp dụng nghiêm ngặt tỷ lệ phân bổ thị giác: **60% Nền dịu mắt (Canvas Neutral)** - **30% Bề mặt cấu trúc (Cards/Containers)** - **10% Điểm nhấn tương tác (Primary CTA/Active Elements)**.
@@ -685,7 +685,7 @@ def _core_rules_content(project_name="Project", use_docker=True, is_soft_rules=F
 - {forbidden_label_vi} chạy lệnh `docker compose down -v` trên môi trường Production.
 - Tự động tạo script (`.agents/scripts/`) cho các lỗi lặp đi lặp lại.
 - Kiểm tra logs ngay lập tức khi xảy ra lỗi: `docker compose logs -f <service>`.
-- **Tự động Commit**: BẮT BUỘC thực hiện git commit & push ngay sau khi hoàn thành bất kỳ tính năng hoặc tác vụ nào theo chuẩn Conventional Commits.
+- **Auto-Commit**: BẮT BUỘC thực hiện git commit sau khi hoàn thành tính năng hoặc tác vụ theo chuẩn Conventional Commits. Chỉ thực hiện push code khi người dùng yêu cầu rõ ràng.
 
 ## 5. ĐỒNG BỘ HÓA ĐỒNG THỜI (Chỉ Antigravity)
 - **Theo dõi tác vụ**: Sử dụng lệnh `task_boundary` để đồng bộ trạng thái với `@speckit.tasks` (tasks.md).

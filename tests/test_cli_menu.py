@@ -101,6 +101,19 @@ class TestSelectMenu(unittest.TestCase):
             res = cli.select_menu(options, title="Select:")
             self.assertEqual(res, "opt3")
 
+    def test_select_menu_linux_fallback_on_termios_exception(self):
+        options = [
+            ("opt1", "Option 1", "Lựa chọn 1"),
+            ("opt2", "Option 2", "Lựa chọn 2"),
+        ]
+        with patch("sys.platform", "linux"), \
+             patch.object(sys.stdout, "isatty", return_value=True), \
+             patch.object(sys.stdin, "isatty", return_value=True), \
+             patch("termios.tcgetattr", side_effect=Exception("ioctl error")), \
+             patch("builtins.input", return_value="2"):
+            res = cli.select_menu(options, title="Select:")
+            self.assertEqual(res, "opt2")
+
 
 if __name__ == "__main__":
     unittest.main()

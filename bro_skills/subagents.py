@@ -9,8 +9,6 @@ from typing import Dict
 
 def generate_subagent_profiles(project_name: str = "Project", project_type: str = "fullstack", lang: str = "dynamic") -> Dict[str, str]:
     """Generate specialized markdown profiles for all core subagents."""
-    is_vi = lang.strip().lower() in ("vi", "vietnamese")
-
     profiles = {}
 
     # 1. Orchestrator

@@ -101,6 +101,7 @@ SKILL_ALIASES = {
     # 4. Micro-skills kỹ thuật
     "async-python-patterns": "speckit.backend",
     "k8s-manifest-generator": "speckit.devops",
+    "speckit.3d": "speckit.game-native-js",
     # 5. Extension loop
     "bro-mcp-loop": "bro-mcp-loop",
 }
