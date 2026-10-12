@@ -4,7 +4,6 @@ services:
       context: .
     environment:
       - PYTHONPATH=/app
-    volumes:
-      - .:/app
     command: pytest -q -p no:cacheprovider
     user: "10001:10001"
+
