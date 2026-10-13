@@ -55,6 +55,31 @@ PROJECT_TYPES = {
         "description": "Game (Unity/Unreal/Godot/Phaser) — GDD Core Loop, Game UI/UX, Audio, Save & Steam/ASO",
         "includes_skills": ["all", "game"],
     },
+    "ai_agent_swarm": {
+        "label": "AI Agent Swarm & Autonomous Systems",
+        "description": "Multi-Agent System, RAG Pipelines, Tool-Calling Guardrails, Vector DB, Autonomous Workflows",
+        "includes_skills": ["all", "microservices"],
+    },
+    "data_engineering": {
+        "label": "Data Engineering & Stream Pipelines",
+        "description": "ETL/ELT, Stream Processing (Kafka/Redpanda), Analytical Storage (DuckDB/ClickHouse), Data Quality",
+        "includes_skills": ["all", "microservices"],
+    },
+    "monorepo": {
+        "label": "Enterprise Monorepo Workspace",
+        "description": "Multi-Package Monorepo (Turborepo, Nx, PNPM/Cargo Workspaces) — Shared Packages & Selective CI",
+        "includes_skills": ["all", "web_ui", "microservices"],
+    },
+    "iot_embedded": {
+        "label": "IoT, Embedded & Edge Computing",
+        "description": "Embedded Devices, Edge WASM, Hardware-level Protocols (MQTT, Serial, BLE), Rust/C++ Zero-Allocation",
+        "includes_skills": ["all"],
+    },
+    "desktop_app": {
+        "label": "Desktop Application (GUI)",
+        "description": "Tauri v2, Electron, Native Desktop GUI — Local System Access, Window Lifecycle, Offline-first",
+        "includes_skills": ["all", "web_ui"],
+    },
     "simple_script": {
         "label": "Simple Script / Automation",
         "description": "Small Python/Bash/JS scripts — No Docker, No Next.js, Ultra-lightweight",
@@ -710,8 +735,13 @@ BASE_BUILDERS_BY_TYPE = {
     "wordpress":    ["speckit.wordpress", "speckit.uiux"],
     "microservices":["speckit.backend", "speckit.database", "speckit.devops", "speckit.sre-observability", "speckit.event-realtime", "speckit.architecture", "speckit.security"],
     "desktop_cli":  ["speckit.frontend", "speckit.uiux"],
+    "desktop_app":  ["speckit.frontend", "speckit.uiux", "speckit.security"],
     "mobile_app":   ["speckit.mobile"],
     "game":         ["speckit.gamedev", "speckit.3d"],
+    "ai_agent_swarm": ["speckit.ai-engineer", "speckit.backend", "speckit.database", "speckit.event-realtime", "speckit.sre-observability", "speckit.security"],
+    "data_engineering": ["speckit.data", "speckit.database", "speckit.backend", "speckit.devops", "speckit.sre-observability"],
+    "monorepo":     ["speckit.architecture", "speckit.frontend", "speckit.backend", "speckit.devops", "speckit.database"],
+    "iot_embedded": ["speckit.backend", "speckit.architecture", "speckit.security", "speckit.devops"],
     "simple_script": [],
     "custom_infra": [],
 }
@@ -722,6 +752,7 @@ MODIFIERS = {
         "monolith": [],
         "microservices": ["speckit.devops", "speckit.database", "speckit.backend"],
         "serverless": ["speckit.devops", "speckit.backend"],
+        "event_driven": ["speckit.event-realtime", "speckit.backend", "speckit.sre-observability"],
     },
     "platforms": {
         "web": ["speckit.frontend", "speckit.uiux"],
@@ -740,9 +771,13 @@ MODIFIERS = {
         "ml": ["speckit.data"],
         "3d": ["speckit.3d"],
         "ai_llm": ["speckit.ai-engineer", "speckit.data"],
+        "ai_agent": ["speckit.ai-engineer", "speckit.event-realtime"],
         "observability": ["speckit.sre-observability", "speckit.devops"],
         "realtime": ["speckit.event-realtime", "speckit.backend"],
         "payment": ["speckit.payment-fintech", "speckit.security", "speckit.database"],
+        "etl": ["speckit.data", "speckit.database"],
+        "monorepo": ["speckit.architecture", "speckit.devops"],
+        "edge_wasm": ["speckit.backend", "speckit.devops"],
     },
 }
 
@@ -831,12 +866,18 @@ def get_skills_for_project_type(project_type, attributes=None):
 
 
 def get_project_type_info(project_type):
-    """Get the metadata of the project type."""
-    return PROJECT_TYPES.get(project_type, {
-        "label": "Unknown",
-        "use_docker": True,
-        "is_soft_rules": False
-    })
+    """Get the normalized metadata of the project type."""
+    raw = PROJECT_TYPES.get(project_type)
+    if not raw:
+        return {
+            "label": "Unknown",
+            "use_docker": True,
+            "is_soft_rules": False,
+        }
+    info = dict(raw)
+    info.setdefault("use_docker", True)
+    info.setdefault("is_soft_rules", False)
+    return info
 
 
 def get_workflows_for_project_type(project_type, attributes=None):

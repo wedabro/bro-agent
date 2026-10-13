@@ -316,6 +316,11 @@ def _ask_project_type(lang="en"):
         "desktop_cli": ("Desktop WebApp / Công cụ CLI", "Electron, Tauri, WPF, công cụ dòng lệnh CLI — Không cần SEO"),
         "mobile_app": ("Ứng dụng Di động (Mobile App)", "iOS/Android (React Native, Flutter, Swift, Kotlin) — Cần ASO, không cần SEO"),
         "game": ("Phát triển Game (Game Dev Full Lifecycle)", "Unity/Unreal/Godot/Phaser — GDD Core Loop, Game UI/UX, Audio, Save/Load, Steam/ASO"),
+        "ai_agent_swarm": ("Hệ thống AI Đa Tác Nhân Tự Trị (AI Swarm)", "Multi-Agent System, RAG Pipelines, Tool-Calling Guardrails, Vector DB, Autonomous Workflows"),
+        "data_engineering": ("Kỹ thuật Dữ liệu & Stream Pipelines", "ETL/ELT, Xử lý luồng (Kafka/Redpanda), Analytical DB (DuckDB/ClickHouse), Data Quality"),
+        "monorepo": ("Kiến trúc Đa Gói Doanh Nghiệp (Monorepo)", "Turborepo, Nx, PNPM/Cargo Workspaces — Quản lý chia sẻ gói & Selective CI/Cache"),
+        "iot_embedded": ("Hệ thống Nhúng & Điện Toán Biên (IoT/Edge)", "Thiết bị nhúng, Edge WASM, Giao thức phần cứng (MQTT, Serial, BLE), Rust/C++ Zero-Allocation"),
+        "desktop_app": ("Ứng dụng Desktop Đa Nền Tảng (GUI)", "Tauri v2, Electron, Native Desktop GUI — Truy cập hệ thống cục bộ, Offline-first"),
         "simple_script": ("Script đơn giản / Tự động hóa", "Script Python/Bash/JS nhỏ — Không Docker, không Next.js"),
         "custom_infra": ("Hạ tầng tùy chỉnh (Custom)", "Dự án có hạ tầng riêng — Không bắt buộc chuẩn Docker mặc định"),
     }
